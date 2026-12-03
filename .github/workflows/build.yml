@@ -1,7 +1,8 @@
 name: Build kernel packages
 
-# Disabled on GitHub for now (gh workflow disable). Enable with:
-#   gh workflow enable build.yml
+# Builds only the distros in CI_DISTROS (the ones tested on real systems).
+# A manual run can override them with the "distros" input ("all" = every target).
+# Turn off/on with: gh workflow disable build.yml / gh workflow enable build.yml
 on:
   workflow_dispatch:
     inputs:
@@ -14,6 +15,9 @@ on:
       revision:
         description: "Package revision"
         default: "1"
+      distros:
+        description: "Space-separated distros, or 'all' (empty = CI_DISTROS)"
+        default: ""
   schedule:
     - cron: "0 3 * * 1"   # Mondays 03:00 UTC: pick up new point releases
 
@@ -24,6 +28,8 @@ permissions:
 env:
   PKG_MAINTAINER_NAME: Philipp Lopaur
   PKG_MAINTAINER_EMAIL: pl@loon.at
+  # Distros built by scheduled runs and by manual runs without "distros".
+  CI_DISTROS: debian-wheezy-7 debian-buster-10 ubuntu-trusty-14.04
 
 jobs:
   resolve:
@@ -42,7 +48,16 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "Kernel version: $v" >> "$GITHUB_STEP_SUMMARY"
       - id: d
-        run: echo "distros=$(./build.sh --list | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+        env:
+          WANTED: ${{ inputs.distros }}
+        run: |
+          wanted=${WANTED:-$CI_DISTROS}
+          [ "$wanted" = all ] && wanted=$(./build.sh --list)
+          for d in $wanted; do
+            ./build.sh --list | grep -qx "$d" || { echo "::error::unknown distro '$d'"; exit 1; }
+          done
+          echo "distros=$(printf '%s\n' $wanted | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+          echo "Distros: $wanted" >> "$GITHUB_STEP_SUMMARY"
 
   build:
     needs: resolve

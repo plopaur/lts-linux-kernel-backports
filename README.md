@@ -158,17 +158,21 @@ Build host needs `rpmbuild` (`sudo apt install rpm`).
 
 ## GitHub Actions
 
-`.github/workflows/build.yml` builds every distro in parallel on GitHub-hosted
-runners and uploads the packages as workflow artifacts (kept 30 days). It runs
-weekly (Mondays 03:00 UTC) to pick up new point releases, or manually with an
-optional series/version/revision.
+`.github/workflows/build.yml` builds the distros listed in `CI_DISTROS` in
+parallel on GitHub-hosted runners and uploads the packages as workflow
+artifacts (kept 30 days). It runs weekly (Mondays 03:00 UTC) to pick up new
+point releases, or manually with an optional series/version/revision/distros.
 
-The workflow is currently **disabled**. To turn it on and start a build:
+`CI_DISTROS` currently holds the targets tested on real systems:
+`debian-wheezy-7`, `debian-buster-10` and `ubuntu-trusty-14.04`. Add more there
+once they are tested.
 
 ```sh
-gh workflow enable build.yml
-gh workflow run build.yml                    # latest 6.12.x
+gh workflow run build.yml                                   # latest 6.12.x, CI_DISTROS
 gh workflow run build.yml -f version=6.12.120
+gh workflow run build.yml -f distros="centos-7 rocky-9"     # other targets, once
+gh workflow run build.yml -f distros=all                    # every target
+gh workflow disable build.yml                               # turn it off again
 ```
 
 ## Layout
