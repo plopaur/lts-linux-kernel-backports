@@ -180,9 +180,11 @@ parallel on GitHub-hosted runners and uploads the packages as workflow
 artifacts (kept 30 days). It runs weekly (Mondays 03:00 UTC) to pick up new
 point releases, or manually with an optional series/version/revision/distros.
 
-Each job first frees disk space (the runner only guarantees 14 GB) and ends
-with a short report in the run summary: build time, peak disk use and package
-size. GitHub-hosted jobs are limited to 6 hours each; builds are free for
+Each job ends with a short report in the run summary: build time, peak disk
+use and package size. A build takes about 1.5-2 hours per distro (first run:
+wheezy 1h 26m, trusty 1h 43m, buster 1h 53m). A disk cleanup step is included
+but disabled, since the runners currently have far more free disk than the
+build needs. GitHub-hosted jobs are limited to 6 hours each; builds are free for
 public repositories.
 
 `CI_DISTROS` currently holds the targets tested on real systems:

@@ -70,9 +70,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The runner only guarantees 14 GB of disk; a full kernel build needs
-      # roughly 10-15 GB. Remove preinstalled toolchains the build never uses.
+      # Disabled: GitHub documents only 14 GB of disk, but the runners had a
+      # 145 GB disk with 87 GB free (first run, Dec 2026), and a full kernel
+      # build needs roughly 10-15 GB. Set "if: true" if disk gets tight again.
       - name: Free disk space
+        if: false
         run: |
           df -h /
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
