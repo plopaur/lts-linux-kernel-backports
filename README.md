@@ -20,6 +20,8 @@ boots on old distributions whose own kernels are long out of support.
 | CentOS 7              | `configs/centos-7.config`            | `-centos7`     | .rpm   | config only   |
 | CentOS 8 / Stream 8   | `configs/centos-8.config`            | `-centos8`     | .rpm   | config only   |
 | CentOS Stream 9       | `configs/centos-stream-9.config`     | `-centos9`     | .rpm   | config only   |
+| Rocky Linux 9         | `configs/rocky-9.config`             | `-rocky9`      | .rpm   | config only   |
+| AlmaLinux 9           | `configs/almalinux-9.config`         | `-alma9`       | .rpm   | config only   |
 
 **Tested**: "yes" means the packages were installed and booted on that
 distribution. Those packages were built with the same steps `build.sh` now runs
@@ -92,28 +94,28 @@ resolved config back to `configs/`, then review and commit the diff.
    ```
    (`CONFIG=path` overrides the config file location; `=n` means "not set".)
 
-## CentOS / RPM
+## CentOS, Rocky Linux, AlmaLinux (RPM)
 
 `lib/rpm.sh` builds with `make binrpm-pkg` and makes the packages readable by
 rpm 4.11 (CentOS 7) and later: rpm v4 package format, gzip payload and sha256
-file digests. It produces `kernel-<ver>_centos<N>`, `kernel-headers` and
+file digests. It produces `kernel-<ver>_<suffix>` (e.g. `_centos7`, `_rocky9`), `kernel-headers` and
 `kernel-devel`.
 
-The CentOS configs differ from the Debian/Ubuntu ones only in the LSM:
+The RPM configs differ from the Debian/Ubuntu ones only in the LSM:
 SELinux is the active default (`CONFIG_LSM=...,selinux,...`) instead of AppArmor,
 so file labels keep being maintained as with the stock kernel.
 
 CentOS 8 and Stream 9 check nftables (`NF_TABLES`, `NFT_COMPAT`) instead of
 legacy iptables, because firewalld uses nftables there. Stream 9 also checks
-`CGROUP_BPF`, which cgroup v2 (its default) needs for device control. The
-Stream 9 packages should also work on Rocky Linux and AlmaLinux 9, and the
-CentOS 8 ones on Rocky Linux and AlmaLinux 8.
+`CGROUP_BPF`, which cgroup v2 (its default) needs for device control. Rocky
+Linux 9 and AlmaLinux 9 have their own targets with the same checks as Stream
+9. The CentOS 8 packages should also work on Rocky Linux and AlmaLinux 8.
 
-Installing (all CentOS versions):
+Installing (all RPM targets):
 
 ```sh
 rpm -ivh kernel-6.12.*_centos7-*.x86_64.rpm   # -i, not -U: the stock kernel stays as fallback
-                                              # (use the _centos8 / _centos9 package there)
+                                              # (or the _centos8 / _centos9 / _rocky9 / _alma9 package)
 grubby --default-kernel                       # %post ran kernel-install (dracut + boot entry); check the default
 ```
 
