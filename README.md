@@ -163,6 +163,11 @@ parallel on GitHub-hosted runners and uploads the packages as workflow
 artifacts (kept 30 days). It runs weekly (Mondays 03:00 UTC) to pick up new
 point releases, or manually with an optional series/version/revision/distros.
 
+Each job first frees disk space (the runner only guarantees 14 GB) and ends
+with a short report in the run summary: build time, peak disk use and package
+size. GitHub-hosted jobs are limited to 6 hours each; builds are free for
+public repositories.
+
 `CI_DISTROS` currently holds the targets tested on real systems:
 `debian-wheezy-7`, `debian-buster-10` and `ubuntu-trusty-14.04`. Add more there
 once they are tested.

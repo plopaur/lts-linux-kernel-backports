@@ -70,6 +70,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The runner only guarantees 14 GB of disk; a full kernel build needs
+      # roughly 10-15 GB. Remove preinstalled toolchains the build never uses.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
+
+      # Sample disk usage every 30 s; the report step at the end reads it.
+      - name: Start resource monitor
+        run: |
+          echo "BUILD_START=$(date +%s)" >> "$GITHUB_ENV"
+          echo "DISK_BASE=$(df -B1 --output=used / | tail -n1)" >> "$GITHUB_ENV"
+          nohup sh -c 'while :; do df -B1 --output=used / | tail -n1; sleep 30; done' \
+            > "$RUNNER_TEMP/disk.log" 2>/dev/null &
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -89,6 +107,22 @@ jobs:
           VERSION: ${{ needs.resolve.outputs.version }}
           REVISION: ${{ inputs.revision || '1' }}
         run: ./build.sh -d "${{ matrix.distro }}" -v "$VERSION" -r "$REVISION"
+
+      - name: Build time and disk report
+        if: always()
+        run: |
+          secs=$(( $(date +%s) - BUILD_START ))
+          peak=$(sort -n "$RUNNER_TEMP/disk.log" | tail -n1)
+          gib() { awk -v b="$1" 'BEGIN { printf "%.1f GiB", b / 1073741824 }'; }
+          {
+            echo "### ${{ matrix.distro }}"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Build time (deps + build) | $((secs / 3600))h $((secs % 3600 / 60))m |"
+            echo "| Peak extra disk used | $(gib $((peak - DISK_BASE))) |"
+            echo "| Disk free at end | $(df -h --output=avail / | tail -n1 | tr -d ' ') |"
+            echo "| Packages | $(du -ch out/*/* 2>/dev/null | tail -n1 | cut -f1) |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
