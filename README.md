@@ -19,6 +19,8 @@ Freexian ELTS for Debian, Ubuntu Pro/ESM for Ubuntu) also covers userspace.
 Test each kernel on a non-critical system first and keep the distribution's
 own kernel installed as a fallback.
 
+## Targets
+
 | Distro                | Config                               | Package suffix | Format | Tested        |
 |-----------------------|--------------------------------------|----------------|--------|---------------|
 | Debian 7 "wheezy"     | `configs/debian-wheezy-7.config`     | `-wheezy`      | .deb   | yes, 6.12.118 |
