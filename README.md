@@ -16,6 +16,7 @@ boots on old distributions whose own kernels are long out of support.
 | Debian 9 "stretch"    | `configs/debian-stretch-9.config`   | `-stretch`     | .deb   |
 | Debian 10 "buster"    | `configs/debian-buster-10.config`   | `-buster`      | .deb   |
 | Debian 11 "bullseye"  | `configs/debian-bullseye-11.config` | `-bullseye`    | .deb   |
+| Debian 12 "bookworm"  | `configs/debian-bookworm-12.config` | `-bookworm`    | .deb   |
 | CentOS 7              | `configs/centos-7.config`           | `-centos7`     | .rpm   |
 
 ## Usage
