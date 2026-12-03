@@ -6,6 +6,7 @@ boots on old distributions whose own kernels are long out of support.
 | Distro                | Config                              | Package suffix | Format |
 |-----------------------|-------------------------------------|----------------|--------|
 | Debian 7 "wheezy"     | `configs/debian-wheezy-7.config`    | `-wheezy`      | .deb   |
+| Debian 8 "jessie"     | `configs/debian-jessie-8.config`    | `-jessie`      | .deb   |
 | Ubuntu 14.04 "trusty" | `configs/ubuntu-trusty-14.04.config`| `-trusty`      | .deb   |
 | Ubuntu 16.04 "xenial" | `configs/ubuntu-xenial-16.04.config`| `-xenial`      | .deb   |
 | Debian 9 "stretch"    | `configs/debian-stretch-9.config`   | `-stretch`     | .deb   |
