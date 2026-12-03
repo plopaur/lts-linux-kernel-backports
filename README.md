@@ -97,6 +97,21 @@ obsoletes CentOS's own `kernel-headers`, which glibc-headers is built against.
 
 Build host needs `rpmbuild` (`sudo apt install rpm`).
 
+## GitHub Actions
+
+`.github/workflows/build.yml` builds every distro in parallel on GitHub-hosted
+runners and uploads the packages as workflow artifacts (kept 30 days). It runs
+weekly (Mondays 03:00 UTC) to pick up new point releases, or manually with an
+optional series/version/revision.
+
+The workflow is currently **disabled**. To turn it on and start a build:
+
+```sh
+gh workflow enable build.yml
+gh workflow run build.yml                    # latest 6.12.x
+gh workflow run build.yml -f version=6.12.120
+```
+
 ## Layout
 
 ```

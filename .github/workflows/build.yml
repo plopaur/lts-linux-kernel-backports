@@ -1,0 +1,73 @@
+name: Build kernel packages
+
+# Disabled on GitHub for now (gh workflow disable). Enable with:
+#   gh workflow enable build.yml
+on:
+  workflow_dispatch:
+    inputs:
+      series:
+        description: "Kernel LTS series to track"
+        default: "6.12"
+      version:
+        description: "Exact version (empty = latest of the series)"
+        default: ""
+      revision:
+        description: "Package revision"
+        default: "1"
+  schedule:
+    - cron: "0 3 * * 1"   # Mondays 03:00 UTC: pick up new point releases
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      distros: ${{ steps.d.outputs.distros }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          SERIES: ${{ inputs.series || '6.12' }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$VERSION" ]; then v=$VERSION; else v=$(./build.sh -s "$SERIES" --print-version); fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Kernel version: $v" >> "$GITHUB_STEP_SUMMARY"
+      - id: d
+        run: echo "distros=$(./build.sh --list | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: ${{ fromJSON(needs.resolve.outputs.distros) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bc flex bison libelf-dev libssl-dev \
+            dpkg-dev debhelper fakeroot rsync cpio xz-utils curl gnupg kmod python3 rpm
+
+      - name: Build ${{ matrix.distro }}
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          REVISION: ${{ inputs.revision || '1' }}
+        run: ./build.sh -d "${{ matrix.distro }}" -v "$VERSION" -r "$REVISION"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ needs.resolve.outputs.version }}-${{ matrix.distro }}
+          path: |
+            out/${{ matrix.distro }}/*.deb
+            out/${{ matrix.distro }}/*.rpm
+          if-no-files-found: error
+          retention-days: 30
