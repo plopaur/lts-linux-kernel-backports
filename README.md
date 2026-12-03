@@ -73,9 +73,32 @@ Build trees are deleted after a successful build unless you pass `--keep-build`.
 ```sh
 sudo apt install build-essential bc flex bison libelf-dev libssl-dev \
     dpkg-dev rsync cpio xz-utils curl gnupg kmod python3
-# for rpm output later:
+# for rpm targets (CentOS, Rocky Linux, AlmaLinux):
 sudo apt install rpm
 ```
+
+### Package maintainer name and email
+
+The packages record who built them. Set this before building, otherwise your
+login name and the build host's hostname end up in the packages:
+
+```sh
+export DEBFULLNAME="Your Name"
+export DEBEMAIL="you@example.org"
+./build.sh
+```
+
+- **.deb:** `DEBFULLNAME` and `DEBEMAIL` become the `Maintainer:` field of
+  every package and the `debian/changelog` entry (see `scripts/package/mkdebian`
+  in the kernel source). Without them it is `<login> <<login>@<hostname>>`.
+- **.rpm:** the spec changelog entry uses `git config user.name` and
+  `git config user.email` of the build host (see `scripts/package/mkspec`),
+  with the same `<login>@<hostname>` fallback.
+
+The email is visible to anyone who gets the packages, e.g. via `dpkg-deb -f
+<file>.deb Maintainer` or `rpm -qp --changelog <file>.rpm`. Use an address you
+are happy to publish. GitHub Actions builds would show the runner's login and
+hostname unless these variables are set in the workflow.
 
 ## Compatibility options
 
