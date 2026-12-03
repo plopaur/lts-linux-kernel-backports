@@ -1,7 +1,8 @@
-# linux-for-old-distributions
+# lts-linux-kernel-backports
 
-Build a current longterm (LTS) Linux kernel and package it so it installs and
-boots on old distributions whose own kernels are long out of support.
+Build the latest longterm (LTS) Linux kernel and package it so it installs and
+boots on older Debian, Ubuntu and RHEL-family releases, including ones whose own
+kernels are long out of support.
 
 | Distro                | Config                               | Package suffix | Format | Tested        |
 |-----------------------|--------------------------------------|----------------|--------|---------------|
@@ -32,6 +33,11 @@ distribution. Those packages were built with the same steps `build.sh` now runs
 compatibility checks, but no package has been tried on that distribution yet.
 
 ## Usage
+
+```sh
+git clone https://github.com/plopaur/lts-linux-kernel-backports.git
+cd lts-linux-kernel-backports
+```
 
 ```sh
 ./build.sh                          # newest 6.12.x for all distros
