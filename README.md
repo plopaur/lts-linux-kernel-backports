@@ -4,6 +4,21 @@ Build the latest longterm (LTS) Linux kernel and package it so it installs and
 boots on older Debian, Ubuntu and RHEL-family releases, including ones whose own
 kernels are long out of support.
 
+## Why
+
+New Linux kernel vulnerabilities (CVEs) are published constantly, and the
+kernels of end-of-life distributions no longer receive fixes. Running a
+current LTS kernel on such a system closes the kernel-side issues and is
+better than doing nothing while important applications and services are
+being migrated to a supported distribution.
+
+It is a stopgap, not a replacement for migration: everything outside the
+kernel (glibc, OpenSSL, OpenSSH, servers, libraries) stays unpatched on an
+unsupported release. Where available, extended security support (e.g.
+Freexian ELTS for Debian, Ubuntu Pro/ESM for Ubuntu) also covers userspace.
+Test each kernel on a non-critical system first and keep the distribution's
+own kernel installed as a fallback.
+
 | Distro                | Config                               | Package suffix | Format | Tested        |
 |-----------------------|--------------------------------------|----------------|--------|---------------|
 | Debian 7 "wheezy"     | `configs/debian-wheezy-7.config`     | `-wheezy`      | .deb   | yes, 6.12.118 |
