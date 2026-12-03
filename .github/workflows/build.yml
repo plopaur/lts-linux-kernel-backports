@@ -20,6 +20,11 @@ on:
 permissions:
   contents: read
 
+# Maintainer recorded in the packages (.deb Maintainer field, .rpm changelog).
+env:
+  PKG_MAINTAINER_NAME: Philipp Lopaur
+  PKG_MAINTAINER_EMAIL: pl@loon.at
+
 jobs:
   resolve:
     runs-on: ubuntu-latest
@@ -57,8 +62,15 @@ jobs:
             build-essential bc flex bison libelf-dev libssl-dev \
             dpkg-dev debhelper fakeroot rsync cpio xz-utils curl gnupg kmod python3 rpm
 
+      - name: Set package maintainer
+        run: |
+          git config --global user.name "$PKG_MAINTAINER_NAME"
+          git config --global user.email "$PKG_MAINTAINER_EMAIL"
+
       - name: Build ${{ matrix.distro }}
         env:
+          DEBFULLNAME: ${{ env.PKG_MAINTAINER_NAME }}
+          DEBEMAIL: ${{ env.PKG_MAINTAINER_EMAIL }}
           VERSION: ${{ needs.resolve.outputs.version }}
           REVISION: ${{ inputs.revision || '1' }}
         run: ./build.sh -d "${{ matrix.distro }}" -v "$VERSION" -r "$REVISION"

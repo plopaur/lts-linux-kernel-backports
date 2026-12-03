@@ -97,8 +97,9 @@ export DEBEMAIL="you@example.org"
 
 The email is visible to anyone who gets the packages, e.g. via `dpkg-deb -f
 <file>.deb Maintainer` or `rpm -qp --changelog <file>.rpm`. Use an address you
-are happy to publish. GitHub Actions builds would show the runner's login and
-hostname unless these variables are set in the workflow.
+are happy to publish. The GitHub Actions workflow sets both (see
+`PKG_MAINTAINER_NAME` and `PKG_MAINTAINER_EMAIL` in
+`.github/workflows/build.yml`).
 
 ## Compatibility options
 
