@@ -7,6 +7,7 @@ boots on old distributions whose own kernels are long out of support.
 |-----------------------|-------------------------------------|----------------|--------|
 | Debian 7 "wheezy"     | `configs/debian-wheezy-7.config`    | `-wheezy`      | .deb   |
 | Ubuntu 14.04 "trusty" | `configs/ubuntu-trusty-14.04.config`| `-trusty`      | .deb   |
+| Ubuntu 16.04 "xenial" | `configs/ubuntu-xenial-16.04.config`| `-xenial`      | .deb   |
 | Debian 10 "buster"    | `configs/debian-buster-10.config`   | `-buster`      | .deb   |
 | Debian 11 "bullseye"  | `configs/debian-bullseye-11.config` | `-bullseye`    | .deb   |
 | CentOS 7              | `configs/centos-7.config`           | `-centos7`     | .rpm   |
