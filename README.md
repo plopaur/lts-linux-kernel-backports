@@ -12,6 +12,7 @@ boots on old distributions whose own kernels are long out of support.
 | Ubuntu 18.04 "bionic" | `configs/ubuntu-bionic-18.04.config`| `-bionic`      | .deb   |
 | Ubuntu 20.04 "focal"  | `configs/ubuntu-focal-20.04.config` | `-focal`       | .deb   |
 | Ubuntu 22.04 "jammy"  | `configs/ubuntu-jammy-22.04.config` | `-jammy`       | .deb   |
+| Ubuntu 24.04 "noble"  | `configs/ubuntu-noble-24.04.config` | `-noble`       | .deb   |
 | Debian 9 "stretch"    | `configs/debian-stretch-9.config`   | `-stretch`     | .deb   |
 | Debian 10 "buster"    | `configs/debian-buster-10.config`   | `-buster`      | .deb   |
 | Debian 11 "bullseye"  | `configs/debian-bullseye-11.config` | `-bullseye`    | .deb   |
