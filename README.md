@@ -109,3 +109,8 @@ lib/rpm.sh        .rpm packaging (CentOS 7)
 configs/          kernel configs per distro
 distros/          per-distro settings
 ```
+
+## License
+
+The scripts in this repository are released under the [MIT License](LICENSE).
+The Linux kernel they download and build is licensed under GPL-2.0.
