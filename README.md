@@ -19,6 +19,8 @@ boots on old distributions whose own kernels are long out of support.
 | Ubuntu 24.04 "noble"  | `configs/ubuntu-noble-24.04.config`  | `-noble`       | .deb   | config only   |
 | CentOS 7              | `configs/centos-7.config`            | `-centos7`     | .rpm   | config only   |
 | CentOS 8 / Stream 8   | `configs/centos-8.config`            | `-centos8`     | .rpm   | config only   |
+| Rocky Linux 8         | `configs/rocky-8.config`             | `-rocky8`      | .rpm   | config only   |
+| AlmaLinux 8           | `configs/almalinux-8.config`         | `-alma8`       | .rpm   | config only   |
 | CentOS Stream 9       | `configs/centos-stream-9.config`     | `-centos9`     | .rpm   | config only   |
 | Rocky Linux 9         | `configs/rocky-9.config`             | `-rocky9`      | .rpm   | config only   |
 | AlmaLinux 9           | `configs/almalinux-9.config`         | `-alma9`       | .rpm   | config only   |
@@ -108,14 +110,14 @@ so file labels keep being maintained as with the stock kernel.
 CentOS 8 and Stream 9 check nftables (`NF_TABLES`, `NFT_COMPAT`) instead of
 legacy iptables, because firewalld uses nftables there. Stream 9 also checks
 `CGROUP_BPF`, which cgroup v2 (its default) needs for device control. Rocky
-Linux 9 and AlmaLinux 9 have their own targets with the same checks as Stream
-9. The CentOS 8 packages should also work on Rocky Linux and AlmaLinux 8.
+Linux and AlmaLinux 8 and 9 have their own targets with the same checks as
+CentOS 8 and Stream 9 respectively.
 
 Installing (all RPM targets):
 
 ```sh
 rpm -ivh kernel-6.12.*_centos7-*.x86_64.rpm   # -i, not -U: the stock kernel stays as fallback
-                                              # (or the _centos8 / _centos9 / _rocky9 / _alma9 package)
+                                              # (or _centos8, _centos9, _rocky8/9, _alma8/9)
 grubby --default-kernel                       # %post ran kernel-install (dracut + boot entry); check the default
 ```
 
