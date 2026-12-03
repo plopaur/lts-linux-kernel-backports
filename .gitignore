@@ -1,0 +1,9 @@
+/downloads/
+/build/
+/out/
+*.deb
+*.rpm
+*.buildinfo
+*.changes
+*.tar.xz
+*.tar.sign

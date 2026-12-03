@@ -1,0 +1,39 @@
+# shellcheck shell=bash
+# Apply a distro config to a kernel tree and check compatibility options.
+
+# apply_config <srcdir> <config-file>
+apply_config() {
+    local src=$1 cfg=$2
+    log "applying $(basename "$cfg")"
+    cp "$cfg" "$src/.config"
+    make -C "$src" -s olddefconfig
+    # Never sign modules with a key from the original build host; a fresh one is generated.
+    "$src/scripts/config" --file "$src/.config" \
+        --set-str SYSTEM_TRUSTED_KEYS "" --set-str SYSTEM_REVOCATION_KEYS "" \
+        --set-str LOCALVERSION "" --disable LOCALVERSION_AUTO
+    make -C "$src" -s olddefconfig
+}
+
+# check_required <srcdir> <opt>...
+# Each opt is "CONFIG_FOO=y", "CONFIG_FOO=m", or "CONFIG_FOO=n" (= not set).
+check_required() {
+    local src=$1; shift
+    local opt name want have failed=0
+    for opt in "$@"; do
+        name=${opt%%=*} want=${opt#*=}
+        have=$(sed -n "s/^$name=//p" "$src/.config")
+        [ -n "$have" ] || have=n
+        if [ "$have" != "$want" ]; then
+            warn "compat option $name: want '$want', got '$have'"
+            failed=1
+        fi
+    done
+    [ "$failed" = 0 ] || die "compatibility check failed; adjust configs/ or the distro's REQUIRED_OPTS"
+    log "compatibility options OK (${#} checked)"
+}
+
+# save_config <srcdir> <config-file>: store resolved config back into the repo.
+save_config() {
+    cp "$1/.config" "$2"
+    log "saved resolved config to ${2#"$ROOT_DIR"/}"
+}

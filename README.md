@@ -1,0 +1,111 @@
+# linux-for-old-distributions
+
+Build a current longterm (LTS) Linux kernel and package it so it installs and
+boots on old distributions whose own kernels are long out of support.
+
+| Distro                | Config                              | Package suffix | Format |
+|-----------------------|-------------------------------------|----------------|--------|
+| Debian 7 "wheezy"     | `configs/debian-wheezy-7.config`    | `-wheezy`      | .deb   |
+| Ubuntu 14.04 "trusty" | `configs/ubuntu-trusty-14.04.config`| `-trusty`      | .deb   |
+| Debian 10 "buster"    | `configs/debian-buster-10.config`   | `-buster`      | .deb   |
+| CentOS 7              | `configs/centos-7.config`           | `-centos7`     | .rpm   |
+
+## Usage
+
+```sh
+./build.sh                          # newest 6.12.x for all distros
+./build.sh -d debian-wheezy-7       # one distro (repeat -d for several)
+./build.sh -s 6.6                   # track another LTS series
+./build.sh -v 6.12.119              # exact version
+./build.sh --print-version          # only show what would be built
+./build.sh -d debian-buster-10 --config-only   # config + checks, no compile
+./build.sh --help
+```
+
+What it does:
+
+1. Looks up the newest release of the series (default `6.12`) in
+   `https://www.kernel.org/releases.json`; if the series has dropped out of that
+   list, it falls back to the `cdn.kernel.org` directory index.
+2. Downloads the tarball into `downloads/` (cached) and checks its GPG
+   signature. The kernel.org keys of Linus Torvalds and Greg Kroah-Hartman are
+   imported via WKD the first time. Use `--no-verify` to skip the check.
+3. Unpacks into `build/<distro>/`, copies the distro config in and runs `make olddefconfig`.
+4. Checks the compatibility options listed in `distros/<distro>.conf`
+   (`REQUIRED_OPTS`) and stops if a new kernel version changed one of them.
+5. Builds packages into `out/<distro>/`: `make bindeb-pkg KDEB_COMPRESS=gzip`
+   for deb targets, `make binrpm-pkg` for rpm targets (see below).
+   Gzip keeps the packages installable with old dpkg (1.16 on wheezy, 1.17 on
+   trusty), which cannot read the zstd-compressed members that newer build hosts
+   produce by default.
+
+Build trees are deleted after a successful build unless you pass `--keep-build`.
+
+## Requirements (build host)
+
+```sh
+sudo apt install build-essential bc flex bison libelf-dev libssl-dev \
+    dpkg-dev rsync cpio xz-utils curl gnupg kmod python3
+# for rpm output later:
+sudo apt install rpm
+```
+
+## Compatibility options
+
+These are checked on every build (see `distros/*.conf`):
+
+- `MODULE_COMPRESS` off, because old kmod/module-init-tools cannot load compressed modules
+- `RD_GZIP`, because initramfs-tools on these releases builds gzip initrds
+- `LEGACY_VSYSCALL_XONLY` and `X86_VSYSCALL_EMULATION`, because old glibc still calls the vsyscall page
+- `DEVTMPFS` and `DEVTMPFS_MOUNT`, `UEVENT_HELPER`, `FW_LOADER_USER_HELPER`, for old udev
+- `IP_NF_IPTABLES_LEGACY=m`, because old iptables uses the legacy interface
+- `DEBUG_INFO_NONE`, to keep packages small
+
+When a new kernel series adds options, run with `--save-config` to write the
+resolved config back to `configs/`, then review and commit the diff.
+
+## Adding a distro
+
+1. Copy a config to `configs/<name>.config`.
+2. Create `distros/<name>.conf`:
+   ```sh
+   PKG=deb            # or rpm
+   LOCALVERSION=-foo
+   REQUIRED_OPTS=( CONFIG_DEVTMPFS=y CONFIG_MODULE_COMPRESS=n ... )
+   ```
+   (`CONFIG=path` overrides the config file location; `=n` means "not set".)
+
+## CentOS 7 / RPM
+
+`lib/rpm.sh` builds with `make binrpm-pkg` and makes the packages readable by
+rpm 4.11: rpm v4 package format, gzip payload and sha256 file digests. It
+produces `kernel-<ver>_centos7`, `kernel-headers` and `kernel-devel`.
+
+The CentOS 7 config differs from the Debian/Ubuntu ones only in the LSM:
+SELinux is the active default (`CONFIG_LSM=...,selinux,...`) instead of AppArmor,
+so file labels keep being maintained as with the stock kernel.
+
+Installing on CentOS 7:
+
+```sh
+rpm -ivh kernel-6.12.*_centos7-*.x86_64.rpm   # -i, not -U: the stock kernel stays as fallback
+grubby --default-kernel                       # %post ran kernel-install (dracut + grubby); check the default
+```
+
+Do **not** install the `kernel-headers` rpm unless you really need it: it
+obsoletes CentOS's own `kernel-headers`, which glibc-headers is built against.
+
+Build host needs `rpmbuild` (`sudo apt install rpm`).
+
+## Layout
+
+```
+build.sh          entry point
+lib/common.sh     paths, logging, distro loading, prerequisite check
+lib/fetch.sh      version lookup, download, signature check, unpacking
+lib/config.sh     olddefconfig and compatibility checks
+lib/deb.sh        .deb packaging
+lib/rpm.sh        .rpm packaging (CentOS 7)
+configs/          kernel configs per distro
+distros/          per-distro settings
+```
