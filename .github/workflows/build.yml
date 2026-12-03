@@ -56,7 +56,7 @@ jobs:
       release: ${{ steps.check.outputs.release }}
       tag: ${{ steps.check.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: v
         env:
           SERIES: ${{ inputs.series || '6.12' }}
@@ -120,7 +120,7 @@ jobs:
       matrix:
         distro: ${{ fromJSON(needs.resolve.outputs.distros) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Disabled: GitHub documents only 14 GB of disk, but the runners had a
       # 145 GB disk with 87 GB free (first run, Dec 2026), and a full kernel
