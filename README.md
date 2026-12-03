@@ -3,21 +3,27 @@
 Build a current longterm (LTS) Linux kernel and package it so it installs and
 boots on old distributions whose own kernels are long out of support.
 
-| Distro                | Config                              | Package suffix | Format |
-|-----------------------|-------------------------------------|----------------|--------|
-| Debian 7 "wheezy"     | `configs/debian-wheezy-7.config`    | `-wheezy`      | .deb   |
-| Debian 8 "jessie"     | `configs/debian-jessie-8.config`    | `-jessie`      | .deb   |
-| Ubuntu 14.04 "trusty" | `configs/ubuntu-trusty-14.04.config`| `-trusty`      | .deb   |
-| Ubuntu 16.04 "xenial" | `configs/ubuntu-xenial-16.04.config`| `-xenial`      | .deb   |
-| Ubuntu 18.04 "bionic" | `configs/ubuntu-bionic-18.04.config`| `-bionic`      | .deb   |
-| Ubuntu 20.04 "focal"  | `configs/ubuntu-focal-20.04.config` | `-focal`       | .deb   |
-| Ubuntu 22.04 "jammy"  | `configs/ubuntu-jammy-22.04.config` | `-jammy`       | .deb   |
-| Ubuntu 24.04 "noble"  | `configs/ubuntu-noble-24.04.config` | `-noble`       | .deb   |
-| Debian 9 "stretch"    | `configs/debian-stretch-9.config`   | `-stretch`     | .deb   |
-| Debian 10 "buster"    | `configs/debian-buster-10.config`   | `-buster`      | .deb   |
-| Debian 11 "bullseye"  | `configs/debian-bullseye-11.config` | `-bullseye`    | .deb   |
-| Debian 12 "bookworm"  | `configs/debian-bookworm-12.config` | `-bookworm`    | .deb   |
-| CentOS 7              | `configs/centos-7.config`           | `-centos7`     | .rpm   |
+| Distro                | Config                               | Package suffix | Format | Tested        |
+|-----------------------|--------------------------------------|----------------|--------|---------------|
+| Debian 7 "wheezy"     | `configs/debian-wheezy-7.config`     | `-wheezy`      | .deb   | yes, 6.12.118 |
+| Debian 8 "jessie"     | `configs/debian-jessie-8.config`     | `-jessie`      | .deb   | config only   |
+| Debian 9 "stretch"    | `configs/debian-stretch-9.config`    | `-stretch`     | .deb   | config only   |
+| Debian 10 "buster"    | `configs/debian-buster-10.config`    | `-buster`      | .deb   | yes, 6.12.119 |
+| Debian 11 "bullseye"  | `configs/debian-bullseye-11.config`  | `-bullseye`    | .deb   | config only   |
+| Debian 12 "bookworm"  | `configs/debian-bookworm-12.config`  | `-bookworm`    | .deb   | config only   |
+| Ubuntu 14.04 "trusty" | `configs/ubuntu-trusty-14.04.config` | `-trusty`      | .deb   | yes, 6.12.118 |
+| Ubuntu 16.04 "xenial" | `configs/ubuntu-xenial-16.04.config` | `-xenial`      | .deb   | config only   |
+| Ubuntu 18.04 "bionic" | `configs/ubuntu-bionic-18.04.config` | `-bionic`      | .deb   | config only   |
+| Ubuntu 20.04 "focal"  | `configs/ubuntu-focal-20.04.config`  | `-focal`       | .deb   | config only   |
+| Ubuntu 22.04 "jammy"  | `configs/ubuntu-jammy-22.04.config`  | `-jammy`       | .deb   | config only   |
+| Ubuntu 24.04 "noble"  | `configs/ubuntu-noble-24.04.config`  | `-noble`       | .deb   | config only   |
+| CentOS 7              | `configs/centos-7.config`            | `-centos7`     | .rpm   | config only   |
+
+**Tested**: "yes" means the packages were installed and booted on that
+distribution. Those packages were built with the same steps `build.sh` now runs
+(`olddefconfig` plus `bindeb-pkg KDEB_COMPRESS=gzip`), but by hand, before
+`build.sh` existed. "config only" means `build.sh --config-only` passes the
+compatibility checks, but no package has been tried on that distribution yet.
 
 ## Usage
 
