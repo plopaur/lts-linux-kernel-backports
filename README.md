@@ -191,11 +191,26 @@ public repositories.
 `debian-wheezy-7`, `debian-buster-10` and `ubuntu-trusty-14.04`. Add more there
 once they are tested.
 
+### Releases
+
+The weekly run first checks whether a GitHub Release `v<version>-<revision>`
+(e.g. `v6.12.121-1`) already exists. If it does, nothing is built. If not, it
+builds the packages and, when all builds succeed, publishes a release with
+every package and a `SHA256SUMS` file. If a build fails, no release is made
+and the next weekly run tries again.
+
+Manual runs always build; they only publish a release with `-f release=true`.
+To re-release a version (e.g. after a config change), raise the revision.
+`linux-libc-dev` has the same file name for every distro, so in releases it is
+prefixed with the distro name.
+
 ```sh
 gh workflow run build.yml                                   # latest 6.12.x, CI_DISTROS
 gh workflow run build.yml -f version=6.12.120
 gh workflow run build.yml -f distros="centos-7 rocky-9"     # other targets, once
 gh workflow run build.yml -f distros=all                    # every target
+gh workflow run build.yml -f release=true                   # build and publish a release
+gh workflow run build.yml -f release=true -f revision=2     # re-release the same version
 gh workflow disable build.yml                               # turn it off again
 ```
 

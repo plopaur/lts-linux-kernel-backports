@@ -2,6 +2,11 @@ name: Build kernel packages
 
 # Builds only the distros in CI_DISTROS (the ones tested on real systems).
 # A manual run can override them with the "distros" input ("all" = every target).
+#
+# Releases: the weekly run first checks whether a release v<version>-<revision>
+# already exists. If it does, nothing is built. If not, it builds and publishes
+# a GitHub Release with all packages. Manual runs always build and publish a
+# release only when "release" is ticked.
 # Turn off/on with: gh workflow disable build.yml / gh workflow enable build.yml
 on:
   workflow_dispatch:
@@ -18,11 +23,20 @@ on:
       distros:
         description: "Space-separated distros, or 'all' (empty = CI_DISTROS)"
         default: ""
+      release:
+        description: "Publish a GitHub Release with the packages"
+        type: boolean
+        default: false
   schedule:
     - cron: "0 3 * * 1"   # Mondays 03:00 UTC: pick up new point releases
 
 permissions:
   contents: read
+
+# Never run two builds of the same branch at once (avoids duplicate releases).
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
 
 # Maintainer recorded in the packages (.deb Maintainer field, .rpm changelog).
 env:
@@ -36,17 +50,23 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
+      revision: ${{ steps.v.outputs.revision }}
       distros: ${{ steps.d.outputs.distros }}
+      build: ${{ steps.check.outputs.build }}
+      release: ${{ steps.check.outputs.release }}
+      tag: ${{ steps.check.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - id: v
         env:
           SERIES: ${{ inputs.series || '6.12' }}
           VERSION: ${{ inputs.version }}
+          REVISION: ${{ inputs.revision || '1' }}
         run: |
           if [ -n "$VERSION" ]; then v=$VERSION; else v=$(./build.sh -s "$SERIES" --print-version); fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
-          echo "Kernel version: $v" >> "$GITHUB_STEP_SUMMARY"
+          echo "revision=$REVISION" >> "$GITHUB_OUTPUT"
+          echo "Kernel version: $v-$REVISION" >> "$GITHUB_STEP_SUMMARY"
       - id: d
         env:
           WANTED: ${{ inputs.distros }}
@@ -58,9 +78,41 @@ jobs:
           done
           echo "distros=$(printf '%s\n' $wanted | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
           echo "Distros: $wanted" >> "$GITHUB_STEP_SUMMARY"
+      - id: check
+        name: Check for an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          WANT_RELEASE: ${{ inputs.release }}
+          TAG: v${{ steps.v.outputs.version }}-${{ steps.v.outputs.revision }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then exists=true; else exists=false; fi
+          if [ "$EVENT" = schedule ]; then
+            # Weekly run: only build and release versions that have no release yet.
+            if [ "$exists" = true ]; then build=false; release=false; else build=true; release=true; fi
+          else
+            build=true
+            release=${WANT_RELEASE:-false}
+            if [ "$release" = true ] && [ "$exists" = true ]; then
+              echo "::error::release $TAG already exists; use another revision"
+              exit 1
+            fi
+          fi
+          {
+            echo "tag=$TAG"
+            echo "build=$build"
+            echo "release=$release"
+          } >> "$GITHUB_OUTPUT"
+          if [ "$build" = false ]; then
+            echo "Release $TAG already exists, nothing to build." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Build: yes, release: $release ($TAG)" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   build:
     needs: resolve
+    if: needs.resolve.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -107,7 +159,7 @@ jobs:
           DEBFULLNAME: ${{ env.PKG_MAINTAINER_NAME }}
           DEBEMAIL: ${{ env.PKG_MAINTAINER_EMAIL }}
           VERSION: ${{ needs.resolve.outputs.version }}
-          REVISION: ${{ inputs.revision || '1' }}
+          REVISION: ${{ needs.resolve.outputs.revision }}
         run: ./build.sh -d "${{ matrix.distro }}" -v "$VERSION" -r "$REVISION"
 
       - name: Build time and disk report
@@ -134,3 +186,65 @@ jobs:
             out/${{ matrix.distro }}/*.rpm
           if-no-files-found: error
           retention-days: 30
+
+  # Runs only when every build job succeeded; otherwise the next weekly run retries.
+  release:
+    needs: [resolve, build]
+    if: needs.resolve.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: linux-${{ needs.resolve.outputs.version }}-*
+          path: artifacts
+
+      - name: Collect packages
+        run: |
+          mkdir dist
+          for dir in artifacts/linux-*; do
+            distro=${dir#artifacts/linux-${{ needs.resolve.outputs.version }}-}
+            for f in "$dir"/*; do
+              name=$(basename "$f")
+              # linux-libc-dev has the same file name for every distro.
+              case $name in linux-libc-dev_*) name="${distro}_$name" ;; esac
+              cp "$f" "dist/$name"
+            done
+          done
+          (cd dist && sha256sum * > SHA256SUMS)
+          ls -l dist
+
+      - name: Write release notes
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          DISTROS: ${{ needs.resolve.outputs.distros }}
+        run: |
+          major=${VERSION%%.*}
+          {
+            echo "Linux $VERSION (LTS) packaged for older distributions."
+            echo
+            echo "**Distros:** $(echo "$DISTROS" | jq -r 'join(", ")')"
+            echo
+            echo "Kernel changes: https://cdn.kernel.org/pub/linux/kernel/v$major.x/ChangeLog-$VERSION"
+            echo
+            echo "Install (Debian/Ubuntu), keeping the distribution's own kernel as fallback:"
+            echo '```sh'
+            echo "sudo dpkg -i linux-image-$VERSION-<suffix>_*.deb linux-headers-$VERSION-<suffix>_*.deb"
+            echo '```'
+            echo "Verify downloads with \`sha256sum -c SHA256SUMS --ignore-missing\`."
+            echo "See the README for the tested status of each distro and the CentOS/rpm instructions."
+          } > notes.md
+          cat notes.md
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          gh release create "$TAG" dist/* \
+            --target "$GITHUB_SHA" \
+            --title "Linux $VERSION" \
+            --notes-file notes.md
