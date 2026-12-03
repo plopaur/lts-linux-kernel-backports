@@ -9,6 +9,7 @@ boots on old distributions whose own kernels are long out of support.
 | Debian 8 "jessie"     | `configs/debian-jessie-8.config`    | `-jessie`      | .deb   |
 | Ubuntu 14.04 "trusty" | `configs/ubuntu-trusty-14.04.config`| `-trusty`      | .deb   |
 | Ubuntu 16.04 "xenial" | `configs/ubuntu-xenial-16.04.config`| `-xenial`      | .deb   |
+| Ubuntu 18.04 "bionic" | `configs/ubuntu-bionic-18.04.config`| `-bionic`      | .deb   |
 | Debian 9 "stretch"    | `configs/debian-stretch-9.config`   | `-stretch`     | .deb   |
 | Debian 10 "buster"    | `configs/debian-buster-10.config`   | `-buster`      | .deb   |
 | Debian 11 "bullseye"  | `configs/debian-bullseye-11.config` | `-bullseye`    | .deb   |
