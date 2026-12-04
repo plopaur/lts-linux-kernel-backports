@@ -158,7 +158,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential bc flex bison libelf-dev libssl-dev \
-            dpkg-dev debhelper fakeroot rsync cpio xz-utils curl gnupg kmod python3 rpm
+            dpkg-dev debhelper fakeroot rsync cpio xz-utils curl gnupg kmod python3 rpm \
+            qemu-system-x86
 
       - name: Set package maintainer
         run: |
@@ -176,6 +177,18 @@ jobs:
           args=()
           for d in $DISTROS; do args+=(-d "$d"); done
           ./build.sh "${args[@]}" -v "$VERSION" -r "$REVISION"
+
+      # The kernel must start on the oldest x86-64 CPU model. Catches a compiler
+      # that targets a newer CPU level (6.12.120-1 needed x86-64-v3 and reset at
+      # boot on older CPUs). A failure stops the job before upload and release.
+      - name: Boot test on baseline x86-64 CPU
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          for pkg in out/$VARIANT/linux-image-*.deb out/$VARIANT/kernel-[0-9]*.rpm; do
+            [ -e "$pkg" ] || continue
+            tests/boot-test.sh "$pkg"
+          done
 
       - name: Build time and disk report
         if: always()

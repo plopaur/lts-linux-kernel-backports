@@ -111,6 +111,7 @@ else
     for fmt in $FORMATS; do check_prereqs "$fmt"; done
 fi
 fetch_kernel "$VERSION" "$VERIFY"
+use_baseline_gcc
 
 for v in "${VARIANTS[@]}"; do
     load_variant "$v"

@@ -52,8 +52,9 @@ default security module, so every distro of a variant gets the same packages:
 | AlmaLinux 9           | `el`    | config only   |
 
 **Tested**: "yes" means the packages were installed and booted on that
-distribution. Wheezy runs the release packages of that version
-(`6.12.120-plopaur-lts-deb`). The buster and trusty tests used packages built
+distribution. Wheezy ran the first 6.12.120-1 release packages
+(`6.12.120-plopaur-lts-deb`, since withdrawn because they needed an x86-64-v3
+CPU, see "CPU level"; the wheezy test machine has such a CPU). The buster and trusty tests used packages built
 with the same steps `build.sh` now runs (`olddefconfig` plus `bindeb-pkg
 KDEB_COMPRESS=gzip`), but by hand, before `build.sh` existed, with a per-distro
 suffix (e.g. `6.12.118-trusty`) and the same config as today's `deb` variant.
@@ -178,6 +179,22 @@ What it does:
 
 Build trees are deleted after a successful build unless you pass `--keep-build`.
 
+### CPU level
+
+The kernels run on any 64-bit x86 CPU (baseline x86-64). With
+`CONFIG_GENERIC_CPU` the kernel build passes no `-march`, so the compiler's
+default CPU level decides which CPUs can boot the result; some current
+toolchains default to x86-64-v3 (AVX2/BMI2, Intel Haswell and newer). Such a
+kernel resets right at boot on older CPUs, which happened with the first
+6.12.120-1 release (withdrawn). `build.sh` therefore puts a `gcc` wrapper first
+in `PATH` that adds `-march=x86-64` to every compiler call (also the boot
+decompressor and the calls inside `dpkg-buildpackage`/`rpmbuild`), checks that
+the result really targets baseline x86-64, and logs the compiler's own default.
+
+`tests/boot-test.sh <package>` boots the kernel of a built package in QEMU on
+the oldest x86-64 CPU model (`qemu64`); it passes when the kernel gets as far as
+"Unable to mount root fs" (there is no disk). CI runs it after every build.
+
 ## Requirements (build host)
 
 ```sh
@@ -185,6 +202,8 @@ sudo apt install build-essential bc flex bison libelf-dev libssl-dev \
     dpkg-dev rsync cpio xz-utils curl gnupg kmod python3
 # for rpm targets (CentOS, Rocky Linux, AlmaLinux):
 sudo apt install rpm
+# for tests/boot-test.sh:
+sudo apt install qemu-system-x86
 ```
 
 ### Package maintainer name and email
@@ -330,6 +349,7 @@ lib/rpm.sh        .rpm packaging (CentOS 7 and later)
 configs/          kernel configs per variant (deb.config, el.config)
 variants/         per-variant settings: format, kernel suffix, config
 distros/          per-distro settings: variant, compatibility checks
+tests/boot-test.sh  boots a built kernel in QEMU on a baseline x86-64 CPU
 ```
 
 ## License

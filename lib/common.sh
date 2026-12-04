@@ -56,6 +56,30 @@ load_variant() {
     [ -f "$CONFIG" ] || die "config file '$CONFIG' for variant '$name' not found"
 }
 
+# Make every gcc call build for the baseline x86-64 CPU.
+# With CONFIG_GENERIC_CPU the kernel passes only -mtune=generic, never -march, so
+# the compiler's default -march decides which CPUs can boot the result. A
+# compiler that defaults to x86-64-v3 (as on GitHub's ubuntu-latest runner,
+# Dec 2026) produces a kernel that resets right at boot on CPUs without
+# AVX2/BMI2 (before Intel Haswell). A gcc wrapper first in PATH also covers the
+# boot decompressor and the make calls inside dpkg-buildpackage and rpmbuild,
+# which KCFLAGS would not reach.
+use_baseline_gcc() {
+    local real dir=$BUILD_DIR/.toolchain default
+    real=$(command -v gcc) || die "gcc not found"
+    default=$("$real" -Q --help=target 2>/dev/null | awk '$1 == "-march=" { print $2; exit }')
+    mkdir -p "$dir"
+    printf '#!/bin/sh\nexec %s -march=x86-64 "$@"\n' "$real" > "$dir/gcc"
+    chmod +x "$dir/gcc"
+    PATH=$dir:$PATH
+    export PATH
+    # Anything above baseline x86-64 (SSE3 and newer) must be off now.
+    if echo | gcc -dM -E -x c - | grep -qE '^#define __(SSE3|SSSE3|SSE4_1|SSE4_2|POPCNT|AVX|AVX2|BMI|BMI2|MOVBE)__ '; then
+        die "gcc still targets a CPU above baseline x86-64; refusing to build"
+    fi
+    log "compiler: $("$real" --version | head -n1); default -march=${default:-unknown}, building for -march=x86-64"
+}
+
 # Check that build prerequisites exist. $1 = package format (deb|rpm).
 check_prereqs() {
     local fmt=$1 missing=() cmd
