@@ -7,6 +7,7 @@ BUILD_DIR=${BUILD_DIR:-$ROOT_DIR/build}
 OUT_DIR=${OUT_DIR:-$ROOT_DIR/out}
 CONFIG_DIR=$ROOT_DIR/configs
 DISTRO_DIR=$ROOT_DIR/distros
+VARIANT_DIR=$ROOT_DIR/variants
 
 log()  { printf '\033[1;34m==>\033[0m %s\n' "$*" >&2; }
 warn() { printf '\033[1;33mWARN:\033[0m %s\n' "$*" >&2; }
@@ -21,17 +22,38 @@ list_distros() {
     done
 }
 
-# Load a distro definition into the current shell. Resets known vars first.
+# List all build variant names (basename of variants/*.conf).
+list_variants() {
+    local f
+    for f in "$VARIANT_DIR"/*.conf; do
+        [ -e "$f" ] || continue
+        basename "$f" .conf
+    done
+}
+
+# Load a distro definition (VARIANT, REQUIRED_OPTS) and then its variant.
 load_distro() {
     local name=$1 file=$DISTRO_DIR/$1.conf
     [ -f "$file" ] || die "unknown distro '$name' (available: $(list_distros | tr '\n' ' '))"
-    PKG=deb LOCALVERSION="" CONFIG="" REQUIRED_OPTS=() DESCRIPTION=""
+    VARIANT="" REQUIRED_OPTS=()
     # shellcheck source=/dev/null
     . "$file"
+    [ -n "$VARIANT" ] || die "distro '$name' sets no VARIANT"
+    load_variant "$VARIANT"
+}
+
+# Load a build variant (PKG, LOCALVERSION, CONFIG). All distros of one variant
+# share a single kernel build and the same packages.
+load_variant() {
+    local name=$1 file=$VARIANT_DIR/$1.conf
+    [ -f "$file" ] || die "unknown variant '$name' (available: $(list_variants | tr '\n' ' '))"
+    PKG=deb LOCALVERSION="" CONFIG=""
+    # shellcheck source=/dev/null
+    . "$file"
+    [ -n "$LOCALVERSION" ] || die "variant '$name' sets no LOCALVERSION"
     CONFIG=${CONFIG:-$CONFIG_DIR/$name.config}
     case $CONFIG in /*) ;; *) CONFIG=$ROOT_DIR/$CONFIG ;; esac
-    [ -f "$CONFIG" ] || die "config file '$CONFIG' for distro '$name' not found"
-    LOCALVERSION=${LOCALVERSION:--${name%%-[0-9]*}}
+    [ -f "$CONFIG" ] || die "config file '$CONFIG' for variant '$name' not found"
 }
 
 # Check that build prerequisites exist. $1 = package format (deb|rpm).

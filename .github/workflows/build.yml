@@ -2,6 +2,8 @@ name: Build kernel packages
 
 # Builds only the distros in CI_DISTROS (the ones tested on real systems).
 # A manual run can override them with the "distros" input ("all" = every target).
+# Distros are grouped by build variant (variants/*.conf): each variant is compiled
+# once, in its own job, and its packages serve all of its distros.
 #
 # Releases: the weekly run first checks whether a release v<version>-<revision>
 # already exists. If it does, nothing is built. If not, it builds and publishes
@@ -52,6 +54,7 @@ jobs:
       version: ${{ steps.v.outputs.version }}
       revision: ${{ steps.v.outputs.revision }}
       distros: ${{ steps.d.outputs.distros }}
+      matrix: ${{ steps.d.outputs.matrix }}
       build: ${{ steps.check.outputs.build }}
       release: ${{ steps.check.outputs.release }}
       tag: ${{ steps.check.outputs.tag }}
@@ -78,6 +81,14 @@ jobs:
           done
           echo "distros=$(printf '%s\n' $wanted | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
           echo "Distros: $wanted" >> "$GITHUB_STEP_SUMMARY"
+          # One build job per variant: {"include":[{variant,format,suffix,distros}, ...]}
+          args=()
+          for d in $wanted; do args+=(-d "$d"); done
+          matrix=$(./build.sh --print-variants "${args[@]}" | jq -Rsc '
+            split("\n") | map(select(length > 0) | split("\t")
+              | {variant: .[0], format: .[1], suffix: .[2], distros: .[3]}) | {include: .}')
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "Variants: $(jq -r '[.include[].variant] | join(" ")' <<<"$matrix")" >> "$GITHUB_STEP_SUMMARY"
       - id: check
         name: Check for an existing release
         env:
@@ -117,8 +128,7 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      matrix:
-        distro: ${{ fromJSON(needs.resolve.outputs.distros) }}
+      matrix: ${{ fromJSON(needs.resolve.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
 
@@ -154,13 +164,17 @@ jobs:
           git config --global user.name "$PKG_MAINTAINER_NAME"
           git config --global user.email "$PKG_MAINTAINER_EMAIL"
 
-      - name: Build ${{ matrix.distro }}
+      - name: Build ${{ matrix.variant }} (${{ matrix.distros }})
         env:
           DEBFULLNAME: ${{ env.PKG_MAINTAINER_NAME }}
           DEBEMAIL: ${{ env.PKG_MAINTAINER_EMAIL }}
           VERSION: ${{ needs.resolve.outputs.version }}
           REVISION: ${{ needs.resolve.outputs.revision }}
-        run: ./build.sh -d "${{ matrix.distro }}" -v "$VERSION" -r "$REVISION"
+          DISTROS: ${{ matrix.distros }}
+        run: |
+          args=()
+          for d in $DISTROS; do args+=(-d "$d"); done
+          ./build.sh "${args[@]}" -v "$VERSION" -r "$REVISION"
 
       - name: Build time and disk report
         if: always()
@@ -169,7 +183,7 @@ jobs:
           peak=$(sort -n "$RUNNER_TEMP/disk.log" | tail -n1)
           gib() { awk -v b="$1" 'BEGIN { printf "%.1f GiB", b / 1073741824 }'; }
           {
-            echo "### ${{ matrix.distro }}"
+            echo "### ${{ matrix.variant }} (${{ matrix.suffix }})"
             echo "| | |"
             echo "|---|---|"
             echo "| Build time (deps + build) | $((secs / 3600))h $((secs % 3600 / 60))m |"
@@ -180,10 +194,10 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: linux-${{ needs.resolve.outputs.version }}-${{ matrix.distro }}
+          name: linux-${{ needs.resolve.outputs.version }}-${{ matrix.variant }}
           path: |
-            out/${{ matrix.distro }}/*.deb
-            out/${{ matrix.distro }}/*.rpm
+            out/${{ matrix.variant }}/*.deb
+            out/${{ matrix.variant }}/*.rpm
           if-no-files-found: error
           retention-days: 30
 
@@ -203,14 +217,11 @@ jobs:
       - name: Collect packages
         run: |
           mkdir dist
-          for dir in artifacts/linux-*; do
-            distro=${dir#artifacts/linux-${{ needs.resolve.outputs.version }}-}
-            for f in "$dir"/*; do
-              name=$(basename "$f")
-              # linux-libc-dev has the same file name for every distro.
-              case $name in linux-libc-dev_*) name="${distro}_$name" ;; esac
-              cp "$f" "dist/$name"
-            done
+          for f in artifacts/linux-*/*; do
+            name=$(basename "$f")
+            # Variants must not produce packages with the same file name.
+            [ ! -e "dist/$name" ] || { echo "::error::duplicate package $name"; exit 1; }
+            cp "$f" "dist/$name"
           done
           (cd dist && sha256sum * > SHA256SUMS)
           ls -l dist
@@ -218,20 +229,27 @@ jobs:
       - name: Write release notes
         env:
           VERSION: ${{ needs.resolve.outputs.version }}
-          DISTROS: ${{ needs.resolve.outputs.distros }}
+          MATRIX: ${{ needs.resolve.outputs.matrix }}
         run: |
           major=${VERSION%%.*}
           {
             echo "Linux $VERSION (LTS) packaged for older distributions."
             echo
-            echo "**Distros:** $(echo "$DISTROS" | jq -r 'join(", ")')"
-            echo
             echo "Kernel changes: https://cdn.kernel.org/pub/linux/kernel/v$major.x/ChangeLog-$VERSION"
             echo
-            echo "Install (Debian/Ubuntu), keeping the distribution's own kernel as fallback:"
-            echo '```sh'
-            echo "sudo dpkg -i linux-image-$VERSION-<suffix>_*.deb linux-headers-$VERSION-<suffix>_*.deb"
-            echo '```'
+            echo "Install with the distribution's own kernel kept as fallback:"
+            jq -r '.include[] | [.format, .suffix, .distros] | @tsv' <<<"$MATRIX" |
+            while IFS=$'\t' read -r fmt suffix distros; do
+              echo
+              echo "**\`$VERSION$suffix\`** for $(echo $distros | sed 's/ /, /g'):"
+              echo '```sh'
+              case $fmt in
+                deb) echo "sudo dpkg -i linux-image-$VERSION${suffix}_*.deb linux-headers-$VERSION${suffix}_*.deb" ;;
+                rpm) echo "sudo rpm -ivh kernel-$VERSION${suffix//-/_}-*.x86_64.rpm" ;;
+              esac
+              echo '```'
+            done
+            echo
             echo "Verify downloads with \`sha256sum -c SHA256SUMS --ignore-missing\`."
             echo "See the README for the tested status of each distro and the CentOS/rpm instructions."
           } > notes.md

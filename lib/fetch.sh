@@ -67,12 +67,12 @@ verify_kernel() {
     log "good signature from $(sed -n 's/^\[GNUPG:\] GOODSIG [0-9A-F]* //p' <<<"$status")"
 }
 
-# Extract into BUILD_DIR/<distro>/ and print the source path.
+# Extract into BUILD_DIR/<name>/ (name = build variant) and print the source path.
 extract_kernel() {
-    local ver=$1 distro=$2 dest=$BUILD_DIR/$2
+    local ver=$1 name=$2 dest=$BUILD_DIR/$2
     rm -rf "$dest"
     mkdir -p "$dest"
-    log "extracting linux-$ver into build/$distro/"
+    log "extracting linux-$ver into build/$name/"
     tar -xf "$DOWNLOAD_DIR/linux-$ver.tar.xz" -C "$dest"
     printf '%s\n' "$dest/linux-$ver"
 }
