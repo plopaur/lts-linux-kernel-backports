@@ -103,10 +103,9 @@ grep -E ' linux-(image|headers)-6.12.120-plopaur-lts-deb_' SHA256SUMS | sha256su
 
 # copy to the old target
 scp linux-image-6.12.120-plopaur-lts-deb_6.12.120-2_amd64.deb \
-    linux-headers-6.12.120-plopaur-lts-deb_6.12.120-2_amd64.deb root@old-host:/root/
+    linux-headers-6.12.120-plopaur-lts-deb_6.12.120-2_amd64.deb old-host:
 
-# on the old target
-cd /root
+# on the old target (the files are in your home directory)
 sudo dpkg -i linux-image-6.12.120-plopaur-lts-deb_6.12.120-2_amd64.deb \
              linux-headers-6.12.120-plopaur-lts-deb_6.12.120-2_amd64.deb
 ```
@@ -122,10 +121,9 @@ curl -fL --remote-name-all \
 grep ' kernel-6.12.120_plopaur_lts_el-' SHA256SUMS | sha256sum -c -
 
 # copy to the old target
-scp kernel-6.12.120_plopaur_lts_el-2.x86_64.rpm root@old-host:/root/
+scp kernel-6.12.120_plopaur_lts_el-2.x86_64.rpm old-host:
 
-# on the old target
-cd /root
+# on the old target (the files are in your home directory)
 sudo rpm -ivh kernel-6.12.120_plopaur_lts_el-2.x86_64.rpm
 ```
 
