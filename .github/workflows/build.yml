@@ -253,8 +253,10 @@ jobs:
             echo
             echo "Kernel changes: https://cdn.kernel.org/pub/linux/kernel/v$major.x/ChangeLog-$VERSION"
             echo
-            echo "Download the packages and \`SHA256SUMS\` with curl, check them and install"
-            echo "them; the distribution's own kernel stays installed as fallback."
+            echo "It is easiest to download and check the packages on a recent machine and copy"
+            echo "them to the old target with \`scp\`: old releases often fail to download from"
+            echo "GitHub over HTTPS because their SSL libraries and CA certificates are outdated."
+            echo "The distribution's own kernel stays installed as fallback."
             jq -r '.include[] | [.format, .suffix, .distros] | @tsv' <<<"$MATRIX" |
             while IFS=$'\t' read -r fmt suffix distros; do
               case $fmt in
@@ -272,17 +274,21 @@ jobs:
               echo
               echo "**\`$VERSION$suffix\`** for $(echo $distros | sed 's/ /, /g'):"
               echo '```sh'
+              echo "# on a recent machine: download and check"
               echo "base=$url"
               echo "curl -fL --remote-name-all \\"
               for n in "${names[@]}"; do echo "     \"\$base/$n\" \\"; done
               echo "     \"\$base/SHA256SUMS\""
               echo "$check"
+              echo
+              echo "# copy to the old target"
+              echo "scp ${names[*]} old-host:"
+              echo
+              echo "# on the old target (the files are in your home directory)"
               echo "$install ${names[*]}"
               echo '```'
             done
             echo
-            echo "Debian 7 wheezy: add \`--cacert <file>\` with a current CA bundle copied from an"
-            echo "up-to-date machine; wheezy's own bundle is too old for GitHub (see the README)."
             echo "The \`grep | sha256sum -c -\` check also works with the old coreutils of"
             echo "wheezy, trusty and CentOS 7, which lack \`sha256sum --ignore-missing\`."
             echo "See the README for the tested status of each distro and the CentOS/rpm instructions."
