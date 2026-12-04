@@ -110,11 +110,31 @@ Replace the version with the one from the release you want. Notes:
   `sha256sum -c SHA256SUMS --ignore-missing` would be shorter, but
   `--ignore-missing` needs coreutils 8.25 or later, which wheezy (8.13),
   trusty (8.21) and CentOS 7 (8.22) do not have.
-- On very old releases (e.g. wheezy, trusty) `wget` may fail with a
-  certificate error because the system's CA bundle or OpenSSL is too old for
-  GitHub. Download on a newer machine and copy the files over (e.g. with
-  `scp`) instead of using `--no-check-certificate`: `SHA256SUMS` would come
-  over the same unverified connection, so the check would prove nothing.
+- **Debian 7 wheezy:** `wget` (1.13.4, GnuTLS) cannot download from GitHub at
+  all: its CA bundle (2013) does not know GitHub's certificate authority, and
+  even with a current bundle GitHub's download server
+  (`release-assets.githubusercontent.com`) rejects the old GnuTLS handshake
+  ("Unable to establish SSL connection"). `curl` (7.26, OpenSSL) works if it
+  gets a current CA bundle. Copy one from a trusted, up-to-date machine
+  (Debian/Ubuntu: `/etc/ssl/certs/ca-certificates.crt`, RHEL family:
+  `/etc/pki/tls/certs/ca-bundle.crt`), then:
+
+  ```sh
+  # on the up-to-date machine:
+  scp /etc/ssl/certs/ca-certificates.crt root@wheezy-host:/root/ca.crt
+  # on wheezy (apt-get install curl if missing):
+  base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v6.12.120-1
+  curl -fL --cacert /root/ca.crt --remote-name-all \
+       "$base/linux-image-6.12.120-plopaur-lts-deb_6.12.120-1_amd64.deb" \
+       "$base/linux-headers-6.12.120-plopaur-lts-deb_6.12.120-1_amd64.deb" \
+       "$base/SHA256SUMS"
+  ```
+
+  Or download on the other machine and copy the packages over with `scp`.
+  Do not use `--no-check-certificate` / `-k`: `SHA256SUMS` would come over the
+  same unverified connection, so the check would prove nothing.
+  Ubuntu 14.04 trusty (`wget` 1.15) and CentOS 7 (`curl`) download fine
+  with their last ca-certificates updates installed.
 - `linux-headers` / `kernel-devel` are only needed to build external modules
   (e.g. DKMS). Do not install the rpm `kernel-headers` unless needed (see the
   RPM section below).
