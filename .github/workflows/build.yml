@@ -238,20 +238,26 @@ jobs:
             echo
             echo "Kernel changes: https://cdn.kernel.org/pub/linux/kernel/v$major.x/ChangeLog-$VERSION"
             echo
-            echo "Install with the distribution's own kernel kept as fallback:"
+            echo "Download the packages and \`SHA256SUMS\` into one directory, check them and"
+            echo "install them; the distribution's own kernel stays installed as fallback."
             jq -r '.include[] | [.format, .suffix, .distros] | @tsv' <<<"$MATRIX" |
             while IFS=$'\t' read -r fmt suffix distros; do
               echo
               echo "**\`$VERSION$suffix\`** for $(echo $distros | sed 's/ /, /g'):"
               echo '```sh'
               case $fmt in
-                deb) echo "sudo dpkg -i linux-image-$VERSION${suffix}_*.deb linux-headers-$VERSION${suffix}_*.deb" ;;
-                rpm) echo "sudo rpm -ivh kernel-$VERSION${suffix//-/_}-*.x86_64.rpm" ;;
+                deb)
+                  echo "grep -E ' linux-(image|headers)-$VERSION${suffix}_' SHA256SUMS | sha256sum -c -"
+                  echo "sudo dpkg -i linux-image-$VERSION${suffix}_*.deb linux-headers-$VERSION${suffix}_*.deb" ;;
+                rpm)
+                  echo "grep ' kernel-$VERSION${suffix//-/_}-' SHA256SUMS | sha256sum -c -"
+                  echo "sudo rpm -ivh kernel-$VERSION${suffix//-/_}-*.x86_64.rpm" ;;
               esac
               echo '```'
             done
             echo
-            echo "Verify downloads with \`sha256sum -c SHA256SUMS --ignore-missing\`."
+            echo "The \`grep | sha256sum -c -\` check also works with the old coreutils of"
+            echo "wheezy, trusty and CentOS 7, which lack \`sha256sum --ignore-missing\`."
             echo "See the README for the tested status of each distro and the CentOS/rpm instructions."
           } > notes.md
           cat notes.md

@@ -77,6 +77,48 @@ Releases up to 6.12.120 used one suffix per distro (`6.12.120-buster`,
 `6.12.120-trusty`, ...). The new packages install alongside those; remove old
 ones when no longer needed, e.g. `sudo apt purge linux-image-6.12.120-buster`.
 
+## Installing from a release
+
+Ready-built packages are on the
+[releases page](https://github.com/plopaur/lts-linux-kernel-backports/releases).
+Download the packages and `SHA256SUMS` into one directory, check them, then
+install; the distribution's own kernel stays installed as fallback.
+
+Debian / Ubuntu:
+
+```sh
+base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v6.12.120-1
+wget "$base/linux-image-6.12.120-plopaur-lts-deb_6.12.120-1_amd64.deb" \
+     "$base/linux-headers-6.12.120-plopaur-lts-deb_6.12.120-1_amd64.deb" \
+     "$base/SHA256SUMS"
+grep -E ' linux-(image|headers)-6.12.120-plopaur-lts-deb_' SHA256SUMS | sha256sum -c -
+sudo dpkg -i linux-image-6.12.120-plopaur-lts-deb_*.deb linux-headers-6.12.120-plopaur-lts-deb_*.deb
+```
+
+CentOS / Rocky Linux / AlmaLinux:
+
+```sh
+base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v6.12.120-1
+wget "$base/kernel-6.12.120_plopaur_lts_el-1.x86_64.rpm" "$base/SHA256SUMS"
+grep ' kernel-6.12.120_plopaur_lts_el-' SHA256SUMS | sha256sum -c -
+sudo rpm -ivh kernel-6.12.120_plopaur_lts_el-1.x86_64.rpm
+```
+
+Replace the version with the one from the release you want. Notes:
+
+- The `grep ... | sha256sum -c -` check works with any coreutils.
+  `sha256sum -c SHA256SUMS --ignore-missing` would be shorter, but
+  `--ignore-missing` needs coreutils 8.25 or later, which wheezy (8.13),
+  trusty (8.21) and CentOS 7 (8.22) do not have.
+- On very old releases (e.g. wheezy, trusty) `wget` may fail with a
+  certificate error because the system's CA bundle or OpenSSL is too old for
+  GitHub. Download on a newer machine and copy the files over (e.g. with
+  `scp`) instead of using `--no-check-certificate`: `SHA256SUMS` would come
+  over the same unverified connection, so the check would prove nothing.
+- `linux-headers` / `kernel-devel` are only needed to build external modules
+  (e.g. DKMS). Do not install the rpm `kernel-headers` unless needed (see the
+  RPM section below).
+
 ## Usage
 
 ```sh
