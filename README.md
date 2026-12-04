@@ -31,7 +31,7 @@ default security module, so every distro of a variant gets the same packages:
 
 | Distro                | Variant | Tested        |
 |-----------------------|---------|---------------|
-| Debian 7 "wheezy"     | `deb`   | yes, 6.12.118 |
+| Debian 7 "wheezy"     | `deb`   | yes, 6.12.120 |
 | Debian 8 "jessie"     | `deb`   | config only   |
 | Debian 9 "stretch"    | `deb`   | config only   |
 | Debian 10 "buster"    | `deb`   | yes, 6.12.119 |
@@ -52,12 +52,13 @@ default security module, so every distro of a variant gets the same packages:
 | AlmaLinux 9           | `el`    | config only   |
 
 **Tested**: "yes" means the packages were installed and booted on that
-distribution. Those packages were built with the same steps `build.sh` now runs
-(`olddefconfig` plus `bindeb-pkg KDEB_COMPRESS=gzip`), but by hand, before
-`build.sh` existed, with a per-distro suffix (e.g. `6.12.118-wheezy`) and the
-same config as today's `deb` variant. "config only" means `build.sh --config-only`
-passes the compatibility checks, but no package has been tried on that
-distribution yet.
+distribution. Wheezy runs the release packages of that version
+(`6.12.120-plopaur-lts-deb`). The buster and trusty tests used packages built
+with the same steps `build.sh` now runs (`olddefconfig` plus `bindeb-pkg
+KDEB_COMPRESS=gzip`), but by hand, before `build.sh` existed, with a per-distro
+suffix (e.g. `6.12.118-trusty`) and the same config as today's `deb` variant.
+"config only" means `build.sh --config-only` passes the compatibility checks,
+but no package has been tried on that distribution yet.
 
 ### Package names
 
