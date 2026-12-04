@@ -122,6 +122,7 @@ jobs:
           fi
 
   build:
+    name: build (${{ matrix.variant }})
     needs: resolve
     if: needs.resolve.outputs.build == 'true'
     runs-on: ubuntu-latest
