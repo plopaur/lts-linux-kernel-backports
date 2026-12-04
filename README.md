@@ -80,61 +80,58 @@ ones when no longer needed, e.g. `sudo apt purge linux-image-6.12.120-buster`.
 ## Installing from a release
 
 Ready-built packages are on the
-[releases page](https://github.com/plopaur/lts-linux-kernel-backports/releases).
-Download the packages and `SHA256SUMS` into one directory, check them, then
-install; the distribution's own kernel stays installed as fallback.
+[releases page](https://github.com/plopaur/lts-linux-kernel-backports/releases);
+each release's notes contain these commands with the right file names.
+Download the packages and `SHA256SUMS` with `curl` into one directory, check
+them, then install; the distribution's own kernel stays installed as fallback.
+(Install curl first if it is missing: `apt-get install curl` / `yum install curl`.)
 
 Debian / Ubuntu:
 
 ```sh
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v6.12.120-1
-wget "$base/linux-image-6.12.120-plopaur-lts-deb_6.12.120-1_amd64.deb" \
+curl -fL --remote-name-all \
+     "$base/linux-image-6.12.120-plopaur-lts-deb_6.12.120-1_amd64.deb" \
      "$base/linux-headers-6.12.120-plopaur-lts-deb_6.12.120-1_amd64.deb" \
      "$base/SHA256SUMS"
 grep -E ' linux-(image|headers)-6.12.120-plopaur-lts-deb_' SHA256SUMS | sha256sum -c -
-sudo dpkg -i linux-image-6.12.120-plopaur-lts-deb_*.deb linux-headers-6.12.120-plopaur-lts-deb_*.deb
+sudo dpkg -i linux-image-6.12.120-plopaur-lts-deb_6.12.120-1_amd64.deb \
+             linux-headers-6.12.120-plopaur-lts-deb_6.12.120-1_amd64.deb
 ```
 
 CentOS / Rocky Linux / AlmaLinux:
 
 ```sh
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v6.12.120-1
-wget "$base/kernel-6.12.120_plopaur_lts_el-1.x86_64.rpm" "$base/SHA256SUMS"
+curl -fL --remote-name-all \
+     "$base/kernel-6.12.120_plopaur_lts_el-1.x86_64.rpm" \
+     "$base/SHA256SUMS"
 grep ' kernel-6.12.120_plopaur_lts_el-' SHA256SUMS | sha256sum -c -
 sudo rpm -ivh kernel-6.12.120_plopaur_lts_el-1.x86_64.rpm
 ```
 
 Replace the version with the one from the release you want. Notes:
 
-- The `grep ... | sha256sum -c -` check works with any coreutils.
-  `sha256sum -c SHA256SUMS --ignore-missing` would be shorter, but
-  `--ignore-missing` needs coreutils 8.25 or later, which wheezy (8.13),
-  trusty (8.21) and CentOS 7 (8.22) do not have.
-- **Debian 7 wheezy:** `wget` (1.13.4, GnuTLS) cannot download from GitHub at
-  all: its CA bundle (2013) does not know GitHub's certificate authority, and
-  even with a current bundle GitHub's download server
-  (`release-assets.githubusercontent.com`) rejects the old GnuTLS handshake
-  ("Unable to establish SSL connection"). `curl` (7.26, OpenSSL) works if it
-  gets a current CA bundle. Copy one from a trusted, up-to-date machine
-  (Debian/Ubuntu: `/etc/ssl/certs/ca-certificates.crt`, RHEL family:
-  `/etc/pki/tls/certs/ca-bundle.crt`), then:
+- **Debian 7 wheezy:** its CA bundle (2013) does not know GitHub's certificate
+  authority, so curl needs a current one. Copy it from a trusted, up-to-date
+  machine (Debian/Ubuntu: `/etc/ssl/certs/ca-certificates.crt`, RHEL family:
+  `/etc/pki/tls/certs/ca-bundle.crt`) and pass it with `--cacert`:
 
   ```sh
   # on the up-to-date machine:
   scp /etc/ssl/certs/ca-certificates.crt root@wheezy-host:/root/ca.crt
-  # on wheezy (apt-get install curl if missing):
-  base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v6.12.120-1
-  curl -fL --cacert /root/ca.crt --remote-name-all \
-       "$base/linux-image-6.12.120-plopaur-lts-deb_6.12.120-1_amd64.deb" \
-       "$base/linux-headers-6.12.120-plopaur-lts-deb_6.12.120-1_amd64.deb" \
-       "$base/SHA256SUMS"
+  # on wheezy: the same curl command as above, plus --cacert
+  curl -fL --cacert /root/ca.crt --remote-name-all "$base/..." "$base/SHA256SUMS"
   ```
 
-  Or download on the other machine and copy the packages over with `scp`.
-  Do not use `--no-check-certificate` / `-k`: `SHA256SUMS` would come over the
-  same unverified connection, so the check would prove nothing.
-  Ubuntu 14.04 trusty (`wget` 1.15) and CentOS 7 (`curl`) download fine
-  with their last ca-certificates updates installed.
+  Do not use `-k` / `--insecure` instead: `SHA256SUMS` would come over the
+  same unverified connection, so the check would prove nothing. Ubuntu 14.04
+  trusty and CentOS 7 work without this when their last ca-certificates
+  update is installed.
+- The `grep ... | sha256sum -c -` check works with any coreutils.
+  `sha256sum -c SHA256SUMS --ignore-missing` would be shorter, but
+  `--ignore-missing` needs coreutils 8.25 or later, which wheezy (8.13),
+  trusty (8.21) and CentOS 7 (8.22) do not have.
 - `linux-headers` / `kernel-devel` are only needed to build external modules
   (e.g. DKMS). Do not install the rpm `kernel-headers` unless needed (see the
   RPM section below).

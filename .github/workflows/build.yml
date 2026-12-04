@@ -231,31 +231,45 @@ jobs:
         env:
           VERSION: ${{ needs.resolve.outputs.version }}
           MATRIX: ${{ needs.resolve.outputs.matrix }}
+          TAG: ${{ needs.resolve.outputs.tag }}
         run: |
           major=${VERSION%%.*}
+          url=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG
           {
             echo "Linux $VERSION (LTS) packaged for older distributions."
             echo
             echo "Kernel changes: https://cdn.kernel.org/pub/linux/kernel/v$major.x/ChangeLog-$VERSION"
             echo
-            echo "Download the packages and \`SHA256SUMS\` into one directory, check them and"
-            echo "install them; the distribution's own kernel stays installed as fallback."
+            echo "Download the packages and \`SHA256SUMS\` with curl, check them and install"
+            echo "them; the distribution's own kernel stays installed as fallback."
             jq -r '.include[] | [.format, .suffix, .distros] | @tsv' <<<"$MATRIX" |
             while IFS=$'\t' read -r fmt suffix distros; do
+              case $fmt in
+                deb) files=(dist/linux-image-$VERSION${suffix}_*.deb dist/linux-headers-$VERSION${suffix}_*.deb)
+                     check="grep -E ' linux-(image|headers)-$VERSION${suffix}_' SHA256SUMS | sha256sum -c -"
+                     install="sudo dpkg -i" ;;
+                rpm) files=(dist/kernel-$VERSION${suffix//-/_}-*.x86_64.rpm)
+                     check="grep ' kernel-$VERSION${suffix//-/_}-' SHA256SUMS | sha256sum -c -"
+                     install="sudo rpm -ivh" ;;
+              esac
+              for f in "${files[@]}"; do
+                [ -e "$f" ] || { echo "::error::missing package $f" >&2; exit 1; }
+              done
+              names=("${files[@]##*/}")
               echo
               echo "**\`$VERSION$suffix\`** for $(echo $distros | sed 's/ /, /g'):"
               echo '```sh'
-              case $fmt in
-                deb)
-                  echo "grep -E ' linux-(image|headers)-$VERSION${suffix}_' SHA256SUMS | sha256sum -c -"
-                  echo "sudo dpkg -i linux-image-$VERSION${suffix}_*.deb linux-headers-$VERSION${suffix}_*.deb" ;;
-                rpm)
-                  echo "grep ' kernel-$VERSION${suffix//-/_}-' SHA256SUMS | sha256sum -c -"
-                  echo "sudo rpm -ivh kernel-$VERSION${suffix//-/_}-*.x86_64.rpm" ;;
-              esac
+              echo "base=$url"
+              echo "curl -fL --remote-name-all \\"
+              for n in "${names[@]}"; do echo "     \"\$base/$n\" \\"; done
+              echo "     \"\$base/SHA256SUMS\""
+              echo "$check"
+              echo "$install ${names[*]}"
               echo '```'
             done
             echo
+            echo "Debian 7 wheezy: add \`--cacert <file>\` with a current CA bundle copied from an"
+            echo "up-to-date machine; wheezy's own bundle is too old for GitHub (see the README)."
             echo "The \`grep | sha256sum -c -\` check also works with the old coreutils of"
             echo "wheezy, trusty and CentOS 7, which lack \`sha256sum --ignore-missing\`."
             echo "See the README for the tested status of each distro and the CentOS/rpm instructions."
