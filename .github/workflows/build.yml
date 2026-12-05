@@ -1,6 +1,6 @@
 name: Build kernel packages
 
-# Builds only the distros in CI_DISTROS (the ones tested on real systems).
+# Builds only the distros in CI_DISTROS (the ones booted in a VM or on hardware, see README).
 # A manual run can override them with the "distros" input ("all" = every target).
 # Distros are grouped by build variant (variants/*.conf): each variant is compiled
 # once, in its own job, and its packages serve all of its distros.
@@ -154,12 +154,21 @@ jobs:
             > "$RUNNER_TEMP/disk.log" 2>/dev/null &
 
       - name: Install build dependencies
+        env:
+          VARIANT: ${{ matrix.variant }}
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential bc flex bison libelf-dev libssl-dev \
-            dpkg-dev debhelper fakeroot rsync cpio xz-utils curl gnupg kmod python3 rpm \
+            dpkg-dev debhelper fakeroot rsync cpio xz-utils zstd curl gnupg kmod python3 gawk rpm \
             qemu-system-x86
+          # 32-bit variants: cross compiler, and i386 OpenSSL to rebuild the host
+          # programs (sign-file etc.) that go into the i386 linux-headers package.
+          if grep -q '^CROSS_COMPILE=i686-linux-gnu-' "variants/$VARIANT.conf"; then
+            sudo dpkg --add-architecture i386
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends gcc-i686-linux-gnu libc6-dev:i386 libssl-dev:i386
+          fi
 
       - name: Set package maintainer
         run: |
@@ -173,15 +182,18 @@ jobs:
           VERSION: ${{ needs.resolve.outputs.version }}
           REVISION: ${{ needs.resolve.outputs.revision }}
           DISTROS: ${{ matrix.distros }}
+          VARIANT: ${{ matrix.variant }}
         run: |
           args=()
           for d in $DISTROS; do args+=(-d "$d"); done
-          ./build.sh "${args[@]}" -v "$VERSION" -r "$REVISION"
+          # -V: these distros may also list other variants, built in their own jobs.
+          ./build.sh "${args[@]}" -V "$VARIANT" -v "$VERSION" -r "$REVISION"
 
-      # The kernel must start on the oldest x86-64 CPU model. Catches a compiler
-      # that targets a newer CPU level (6.12.120-1 needed x86-64-v3 and reset at
-      # boot on older CPUs). A failure stops the job before upload and release.
-      - name: Boot test on baseline x86-64 CPU
+      # The kernel must start on the oldest CPU model it targets (x86-64, or i686
+      # with PAE). Catches a compiler that targets a newer CPU level (6.12.120-1
+      # needed x86-64-v3 and reset at boot on older CPUs). A failure stops the
+      # job before upload and release.
+      - name: Boot test on baseline CPU
         env:
           VARIANT: ${{ matrix.variant }}
         run: |
@@ -189,6 +201,52 @@ jobs:
             [ -e "$pkg" ] || continue
             tests/boot-test.sh "$pkg"
           done
+
+      # Boot each distro's real userspace (container image + its init system, udev
+      # and initrd tool) with the new kernel in QEMU, see tests/distro-test.sh.
+      # A boot that does not finish fails the job (no release). A setup problem
+      # (archive mirror or image not reachable) is only a warning.
+      - name: Userspace boot test per distro
+        env:
+          VARIANT: ${{ matrix.variant }}
+          DISTROS: ${{ matrix.distros }}
+        run: |
+          # KVM for the runner user, so the VMs run at native speed.
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
+          mkdir -p distro-logs
+          failed=() skipped=()
+          {
+            echo "### Userspace boot test ($VARIANT)"
+            echo "| Distro | Result |"
+            echo "|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for d in $DISTROS; do
+            grep -q '^TEST_IMAGE=' "distros/$d.conf" || { echo "| $d | no test image |" >> "$GITHUB_STEP_SUMMARY"; continue; }
+            echo "::group::$d"
+            rc=0
+            TEST_LOG=distro-logs/$d.log tests/distro-test.sh "$d" "out/$VARIANT" || rc=$?
+            echo "::endgroup::"
+            case $rc in
+              0) res=passed ;;
+              3) res="setup failed (not a kernel problem)"; skipped+=("$d")
+                 echo "::warning::userspace boot test for $d could not be set up" ;;
+              *) res="**FAILED**"; failed+=("$d")
+                 echo "::error::$d did not boot with the $VARIANT kernel" ;;
+            esac
+            echo "| $d | $res |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          [ ${#failed[@]} -eq 0 ] || exit 1
+
+      - name: Upload userspace boot logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: distro-boot-logs-${{ needs.resolve.outputs.version }}-${{ matrix.variant }}
+          path: distro-logs/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Build time and disk report
         if: always()
@@ -223,6 +281,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      # For the test status in the release notes (tests/tested-summary.sh reads README.md).
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           pattern: linux-${{ needs.resolve.outputs.version }}-*
@@ -257,8 +317,8 @@ jobs:
             echo "them to the old target with \`scp\`: old releases often fail to download from"
             echo "GitHub over HTTPS because their SSL libraries and CA certificates are outdated."
             echo "The distribution's own kernel stays installed as fallback."
-            jq -r '.include[] | [.format, .suffix, .distros] | @tsv' <<<"$MATRIX" |
-            while IFS=$'\t' read -r fmt suffix distros; do
+            jq -r '.include[] | [.variant, .format, .suffix, .distros] | @tsv' <<<"$MATRIX" |
+            while IFS=$'\t' read -r variant fmt suffix distros; do
               case $fmt in
                 deb) files=(dist/linux-image-$VERSION${suffix}_*.deb dist/linux-headers-$VERSION${suffix}_*.deb)
                      check="grep -E ' linux-(image|headers)-$VERSION${suffix}_' SHA256SUMS | sha256sum -c -"
@@ -272,7 +332,11 @@ jobs:
               done
               names=("${files[@]##*/}")
               echo
-              echo "**\`$VERSION$suffix\`** for $(echo $distros | sed 's/ /, /g'):"
+              case $variant in
+                *-686-pae) what=" (32-bit i386, CPU with PAE)" ;;
+                *)         what="" ;;
+              esac
+              echo "**\`$VERSION$suffix\`**$what for $(echo $distros | sed 's/ /, /g'):"
               echo '```sh'
               echo "# on a recent machine: download and check"
               echo "base=$url"
@@ -286,12 +350,20 @@ jobs:
               echo
               echo "# on the old target (the files are in your home directory)"
               echo "$install ${names[*]}"
+              # openSUSE: kernel-install leaves no initrd where GRUB looks, and
+              # GRUB ignores its boot entries (see README).
+              if [ "$variant" = suse ]; then
+                echo "sudo dracut -f /boot/initrd-$VERSION$suffix $VERSION$suffix"
+                echo "sudo grub2-mkconfig -o /boot/grub2/grub.cfg"
+              fi
               echo '```'
             done
             echo
+            tests/tested-summary.sh README.md
+            echo
             echo "The \`grep | sha256sum -c -\` check also works with the old coreutils of"
             echo "wheezy, trusty and CentOS 7, which lack \`sha256sum --ignore-missing\`."
-            echo "See the README for the tested status of each distro and the CentOS/rpm instructions."
+            echo "See the README for the tested status of each distro and the rpm notes (CentOS, openSUSE)."
           } > notes.md
           cat notes.md
 

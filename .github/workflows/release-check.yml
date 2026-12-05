@@ -1,0 +1,51 @@
+name: Release permission check
+
+# Manual diagnostic for "HTTP 403: Resource not accessible by integration" when
+# the build workflow publishes a release. Tries, with GITHUB_TOKEN, to create a
+# draft release, a tag and a published release, prints GitHub's full answer for
+# each (the X-Accepted-GitHub-Permissions header names a missing permission),
+# and deletes everything it created. Takes seconds, builds nothing.
+# Run with: gh workflow run release-check.yml
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Try release operations
+        run: |
+          tag=release-check-$GITHUB_RUN_ID
+          ok=0
+          try() {  # try <label> <gh api args...>: print status, headers and body
+            local label=$1; shift
+            echo "::group::$label"
+            if gh api -i "$@" > out.txt 2>&1; then res=ok; ok=$((ok + 1)); else res=FAILED; fi
+            grep -iE '^(HTTP/|x-accepted-github-permissions|x-oauth|x-github-sso)' out.txt || true
+            sed -n '/^{/,$p' out.txt | head -c 2000; echo
+            echo "::endgroup::"
+            echo "$label: $res" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          id_of() { sed -n '/^{/,$p' out.txt | jq -r '.id // empty'; }
+
+          try "1 draft release" -X POST "repos/$REPO/releases" \
+            -f tag_name="$tag-draft" -f target_commitish="$GITHUB_SHA" -F draft=true -f name="$tag"
+          id=$(id_of); [ -z "$id" ] || gh api -X DELETE "repos/$REPO/releases/$id"
+
+          try "2 create tag" -X POST "repos/$REPO/git/refs" \
+            -f ref="refs/tags/$tag-ref" -f sha="$GITHUB_SHA"
+          gh api -X DELETE "repos/$REPO/git/refs/tags/$tag-ref" >/dev/null 2>&1 || true
+
+          try "3 published release (new tag)" -X POST "repos/$REPO/releases" \
+            -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -F draft=false \
+            -F prerelease=true -f name="$tag"
+          id=$(id_of); [ -z "$id" ] || gh api -X DELETE "repos/$REPO/releases/$id"
+          gh api -X DELETE "repos/$REPO/git/refs/tags/$tag" >/dev/null 2>&1 || true
+
+          echo "$ok of 3 operations succeeded" | tee -a "$GITHUB_STEP_SUMMARY"

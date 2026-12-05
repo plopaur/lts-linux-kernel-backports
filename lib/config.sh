@@ -16,11 +16,14 @@ apply_config() {
 
 # check_required <srcdir> <opt>...
 # Each opt is "CONFIG_FOO=y", "CONFIG_FOO=m", or "CONFIG_FOO=n" (= not set).
+# Options listed in the variant's IGNORE_OPTS are skipped.
 check_required() {
     local src=$1; shift
     local opt name want have failed=0
     for opt in "$@"; do
         name=${opt%%=*} want=${opt#*=}
+        # Options that do not exist for the variant's architecture (IGNORE_OPTS).
+        case " ${IGNORE_OPTS[*]:-} " in *" $name "*) continue ;; esac
         have=$(sed -n "s/^$name=//p" "$src/.config")
         [ -n "$have" ] || have=n
         if [ "$have" != "$want" ]; then

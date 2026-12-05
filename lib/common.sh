@@ -31,23 +31,28 @@ list_variants() {
     done
 }
 
-# Load a distro definition (VARIANT, REQUIRED_OPTS) and then its variant.
+# Load a distro definition: VARIANT (one or more build variants, space-separated)
+# and REQUIRED_OPTS. Does not load the variants themselves.
 load_distro() {
-    local name=$1 file=$DISTRO_DIR/$1.conf
+    local name=$1 file=$DISTRO_DIR/$1.conf v
     [ -f "$file" ] || die "unknown distro '$name' (available: $(list_distros | tr '\n' ' '))"
     VARIANT="" REQUIRED_OPTS=()
     # shellcheck source=/dev/null
     . "$file"
     [ -n "$VARIANT" ] || die "distro '$name' sets no VARIANT"
-    load_variant "$VARIANT"
+    for v in $VARIANT; do
+        [ -f "$VARIANT_DIR/$v.conf" ] || die "distro '$name': unknown variant '$v' (available: $(list_variants | tr '\n' ' '))"
+    done
 }
 
-# Load a build variant (PKG, LOCALVERSION, CONFIG). All distros of one variant
-# share a single kernel build and the same packages.
+# Load a build variant (PKG, LOCALVERSION, CONFIG, KARCH, CROSS_COMPILE, MARCH,
+# IGNORE_OPTS). All distros of one variant share a single kernel build and the
+# same packages.
 load_variant() {
     local name=$1 file=$VARIANT_DIR/$1.conf
     [ -f "$file" ] || die "unknown variant '$name' (available: $(list_variants | tr '\n' ' '))"
     PKG=deb LOCALVERSION="" CONFIG=""
+    KARCH=x86_64 CROSS_COMPILE="" MARCH=x86-64 IGNORE_OPTS=()
     # shellcheck source=/dev/null
     . "$file"
     [ -n "$LOCALVERSION" ] || die "variant '$name' sets no LOCALVERSION"
@@ -56,7 +61,9 @@ load_variant() {
     [ -f "$CONFIG" ] || die "config file '$CONFIG' for variant '$name' not found"
 }
 
-# Make every gcc call build for the baseline x86-64 CPU.
+# use_baseline_gcc <compiler> <march>
+# Make every call of <compiler> (gcc, or a cross gcc such as i686-linux-gnu-gcc)
+# build for the baseline CPU <march> (x86-64 or i686).
 # With CONFIG_GENERIC_CPU the kernel passes only -mtune=generic, never -march, so
 # the compiler's default -march decides which CPUs can boot the result. A
 # compiler that defaults to x86-64-v3 (as on GitHub's ubuntu-latest runner,
@@ -65,25 +72,27 @@ load_variant() {
 # boot decompressor and the make calls inside dpkg-buildpackage and rpmbuild,
 # which KCFLAGS would not reach.
 use_baseline_gcc() {
-    local real dir=$BUILD_DIR/.toolchain default
-    real=$(command -v gcc) || die "gcc not found"
-    default=$("$real" -Q --help=target 2>/dev/null | awk '$1 == "-march=" { print $2; exit }')
+    local cc=$1 march=$2 dir=$BUILD_DIR/.toolchain real default above
+    real=$(PATH=${PATH//"$dir:"/} command -v "$cc") || die "$cc not found"
+    default=$("$real" -Q --help=target 2>/dev/null | awk '$1 == "-march=" && !m { m = $2 } END { print m }')
     mkdir -p "$dir"
-    printf '#!/bin/sh\nexec %s -march=x86-64 "$@"\n' "$real" > "$dir/gcc"
-    chmod +x "$dir/gcc"
-    PATH=$dir:$PATH
-    export PATH
-    # Anything above baseline x86-64 (SSE3 and newer) must be off now.
-    if echo | gcc -dM -E -x c - | grep -qE '^#define __(SSE3|SSSE3|SSE4_1|SSE4_2|POPCNT|AVX|AVX2|BMI|BMI2|MOVBE)__ '; then
-        die "gcc still targets a CPU above baseline x86-64; refusing to build"
+    printf '#!/bin/sh\nexec %s -march=%s "$@"\n' "$real" "$march" > "$dir/$cc"
+    chmod +x "$dir/$cc"
+    case ":$PATH:" in *":$dir:"*) ;; *) PATH=$dir:$PATH; export PATH ;; esac
+    # Anything above the baseline must be off now: SSE3 and newer for x86-64,
+    # also MMX/SSE/SSE2 for i686.
+    above='SSE3|SSSE3|SSE4_1|SSE4_2|POPCNT|AVX|AVX2|BMI|BMI2|MOVBE'
+    [ "$march" = i686 ] && above="MMX|SSE|SSE2|$above"
+    if echo | "$cc" -dM -E -x c - | grep -qE "^#define __($above)__ "; then
+        die "$cc still targets a CPU above $march; refusing to build"
     fi
-    log "compiler: $("$real" --version | head -n1); default -march=${default:-unknown}, building for -march=x86-64"
+    log "compiler: $("$real" --version | head -n1); default -march=${default:-unknown}, building for -march=$march"
 }
 
 # Check that build prerequisites exist. $1 = package format (deb|rpm).
 check_prereqs() {
     local fmt=$1 missing=() cmd
-    local cmds=(gcc make bc flex bison perl xz tar curl gpg rsync cpio)
+    local cmds=(gcc make bc flex bison perl gawk xz zstd tar curl gpg rsync cpio)
     case $fmt in
         "") ;;
         deb) cmds+=(dpkg-deb dpkg-buildpackage) ;;
@@ -98,7 +107,7 @@ check_prereqs() {
     if [ ${#missing[@]} -gt 0 ]; then
         warn "missing prerequisites: ${missing[*]}"
         warn "on Debian/Ubuntu: sudo apt install build-essential bc flex bison libelf-dev libssl-dev \\"
-        warn "    dpkg-dev rsync cpio xz-utils curl gnupg kmod python3$( [ "$fmt" = rpm ] && echo ' rpm')"
+        warn "    dpkg-dev rsync cpio xz-utils curl gnupg kmod python3 gawk zstd$( [ "$fmt" = rpm ] && echo ' rpm')"
         die "install the missing tools and retry"
     fi
 }

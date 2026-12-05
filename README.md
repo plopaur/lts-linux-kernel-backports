@@ -1,7 +1,7 @@
 # lts-linux-kernel-backports
 
 Build the latest longterm (LTS) Linux kernel and package it so it installs and
-boots on older Debian, Ubuntu and RHEL-family releases, including ones whose own
+boots on older Debian, Ubuntu, RHEL-family and openSUSE Leap releases, including ones whose own
 kernels are long out of support.
 
 ## Why
@@ -21,45 +21,54 @@ own kernel installed as a fallback.
 
 ## Targets
 
-All targets share two kernel builds (variants). Their configs differ only in the
-default security module, so every distro of a variant gets the same packages:
+All targets share four kernel builds (variants). The 64-bit configs differ only
+in the default security module; `deb-686-pae` is the `deb` config converted to
+32-bit x86 (i686, PAE). Every distro of a variant gets the same packages:
 
-| Variant | Kernel release (`uname -r`) | Config              | Format | Default LSM |
-|---------|-----------------------------|---------------------|--------|-------------|
-| `deb`   | `<version>-plopaur-lts-deb` | `configs/deb.config` | .deb   | AppArmor    |
-| `el`    | `<version>-plopaur-lts-el`  | `configs/el.config`  | .rpm   | SELinux     |
+| Variant       | Kernel release (`uname -r`)         | Config                       | Format       | Default LSM |
+|---------------|-------------------------------------|------------------------------|--------------|-------------|
+| `deb`         | `<version>-plopaur-lts-deb`         | `configs/deb.config`         | .deb, amd64  | AppArmor    |
+| `deb-686-pae` | `<version>-plopaur-lts-deb-686-pae` | `configs/deb-686-pae.config` | .deb, i386   | AppArmor    |
+| `el`          | `<version>-plopaur-lts-el`          | `configs/el.config`          | .rpm, x86_64 | SELinux     |
+| `suse`        | `<version>-plopaur-lts-suse`        | `configs/suse.config`        | .rpm, x86_64 | AppArmor    |
 
-| Distro                | Variant | Tested        |
-|-----------------------|---------|---------------|
-| Debian 7 "wheezy"     | `deb`   | yes, 6.12.120 |
-| Debian 8 "jessie"     | `deb`   | config only   |
-| Debian 9 "stretch"    | `deb`   | config only   |
-| Debian 10 "buster"    | `deb`   | yes, 6.12.119 |
-| Debian 11 "bullseye"  | `deb`   | config only   |
-| Debian 12 "bookworm"  | `deb`   | config only   |
-| Ubuntu 14.04 "trusty" | `deb`   | yes, 6.12.118 |
-| Ubuntu 16.04 "xenial" | `deb`   | config only   |
-| Ubuntu 18.04 "bionic" | `deb`   | config only   |
-| Ubuntu 20.04 "focal"  | `deb`   | config only   |
-| Ubuntu 22.04 "jammy"  | `deb`   | config only   |
-| Ubuntu 24.04 "noble"  | `deb`   | config only   |
-| CentOS 7              | `el`    | config only   |
-| CentOS 8 / Stream 8   | `el`    | config only   |
-| Rocky Linux 8         | `el`    | config only   |
-| AlmaLinux 8           | `el`    | config only   |
-| CentOS Stream 9       | `el`    | config only   |
-| Rocky Linux 9         | `el`    | config only   |
-| AlmaLinux 9           | `el`    | config only   |
+| Distro                  | Variant              | VMware     | KVM | Hardware |
+|-------------------------|----------------------|------------|-----|----------|
+| Debian 7 "wheezy"       | `deb`, `deb-686-pae` | 6.12.120-2 | -   | -        |
+| Debian 8 "jessie"       | `deb`, `deb-686-pae` | -          | -   | -        |
+| Debian 9 "stretch"      | `deb`, `deb-686-pae` | -          | -   | -        |
+| Debian 10 "buster"      | `deb`, `deb-686-pae` | 6.12.120-2 | -   | -        |
+| Debian 11 "bullseye"    | `deb`, `deb-686-pae` | -          | -   | -        |
+| Debian 12 "bookworm"    | `deb`, `deb-686-pae` | -          | -   | -        |
+| Ubuntu 14.04 "trusty"   | `deb`, `deb-686-pae` | 6.12.120-2 | -   | -        |
+| Ubuntu 16.04 "xenial"   | `deb`, `deb-686-pae` | -          | -   | -        |
+| Ubuntu 18.04 "bionic"   | `deb`, `deb-686-pae` | -          | -   | -        |
+| Ubuntu 20.04 "focal"    | `deb`                | -          | -   | -        |
+| Ubuntu 22.04 "jammy"    | `deb`                | -          | -   | -        |
+| Ubuntu 24.04 "noble"    | `deb`                | -          | -   | -        |
+| CentOS 7                | `el`                 | -          | -   | -        |
+| CentOS 8 / Stream 8     | `el`                 | -          | -   | -        |
+| Rocky Linux 8           | `el`                 | -          | -   | -        |
+| AlmaLinux 8             | `el`                 | -          | -   | -        |
+| CentOS Stream 9         | `el`                 | -          | -   | -        |
+| Rocky Linux 9           | `el`                 | -          | -   | -        |
+| AlmaLinux 9             | `el`                 | -          | -   | -        |
+| openSUSE Leap 42.3      | `suse`               | -          | -   | -        |
+| openSUSE Leap 15.0-15.6 | `suse`               | -          | -   | -        |
 
-**Tested**: "yes" means the packages were installed and booted on that
-distribution. Wheezy ran the first 6.12.120-1 release packages
-(`6.12.120-plopaur-lts-deb`, since withdrawn because they needed an x86-64-v3
-CPU, see "CPU level"; the wheezy test machine has such a CPU). The buster and trusty tests used packages built
-with the same steps `build.sh` now runs (`olddefconfig` plus `bindeb-pkg
-KDEB_COMPRESS=gzip`), but by hand, before `build.sh` existed, with a per-distro
-suffix (e.g. `6.12.118-trusty`) and the same config as today's `deb` variant.
-"config only" means `build.sh --config-only` passes the compatibility checks,
-but no package has been tried on that distribution yet.
+The Debian and Ubuntu releases that still had 32-bit kernels also get the
+`deb-686-pae` packages, which match Debian's own `686-pae` flavor: i686 CPU with
+PAE (Pentium Pro and later, except some early Pentium M and VIA C3 models;
+check with `grep -w pae /proc/cpuinfo`), up to 64 GB RAM and the NX bit.
+
+**VMware / KVM / Hardware**: the newest release (`<version>-<revision>`) whose
+packages were installed and booted on that distribution, in a VMware VM, a
+KVM/QEMU VM (`(CI)`: the userspace boot test of the CI build, see "Userspace
+boot test") or on a physical machine. A plain entry means the 64-bit packages;
+32-bit (`deb-686-pae`) tests are listed separately, e.g. `6.12.120-2, 32-bit:
+6.12.120-3`. "-" means not tested there yet; every listed distro passes the
+compatibility checks of `build.sh --config-only`. Tested a kernel? Please open
+a [test report](https://github.com/plopaur/lts-linux-kernel-backports/issues/new?template=test-report.yml).
 
 ### Package names
 
@@ -68,12 +77,15 @@ kernel comes from and it can never be mistaken for a distribution kernel:
 
 ```
 Debian/Ubuntu:  Linux host 6.12.120-plopaur-lts-deb #1 SMP PREEMPT_DYNAMIC ... x86_64 GNU/Linux
+32-bit:         Linux host 6.12.120-plopaur-lts-deb-686-pae #1 SMP PREEMPT_DYNAMIC ... i686 GNU/Linux
 RHEL family:    Linux host 6.12.120-plopaur-lts-el #1 SMP PREEMPT_DYNAMIC ... x86_64 x86_64 x86_64 GNU/Linux
+openSUSE:       Linux host 6.12.120-plopaur-lts-suse #1 SMP PREEMPT_DYNAMIC ... x86_64 x86_64 x86_64 GNU/Linux
 ```
 
 `#1` is the package revision. Packages: `linux-image-<version>-plopaur-lts-deb`,
-`linux-headers-...` and `linux-libc-dev` (deb); `kernel-<version>_plopaur_lts_el`,
-`kernel-devel` and `kernel-headers` (rpm, which does not allow `-` in versions).
+`linux-headers-...` and `linux-libc-dev` (deb); `kernel-<version>_plopaur_lts_el`
+or `kernel-<version>_plopaur_lts_suse`, `kernel-devel` and `kernel-headers` (rpm,
+which does not allow `-` in versions).
 
 Releases up to 6.12.120 used one suffix per distro (`6.12.120-buster`,
 `6.12.120-trusty`, ...). The new packages install alongside those; remove old
@@ -90,7 +102,8 @@ It is easiest to download and check the packages on a recent machine and copy
 them to the old target with `scp`: old releases often fail to download from
 GitHub over HTTPS because their SSL libraries and CA certificates are outdated.
 
-Debian / Ubuntu:
+Debian / Ubuntu (64-bit; for 32-bit installs take the `-deb-686-pae_..._i386.deb`
+files from the release notes instead):
 
 ```sh
 # on a recent machine: download and check
@@ -127,6 +140,25 @@ scp kernel-6.12.120_plopaur_lts_el-2.x86_64.rpm old-host:
 sudo rpm -ivh kernel-6.12.120_plopaur_lts_el-2.x86_64.rpm
 ```
 
+openSUSE Leap:
+
+```sh
+# on a recent machine: download and check
+base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v6.12.120-3
+curl -fL --remote-name-all \
+     "$base/kernel-6.12.120_plopaur_lts_suse-3.x86_64.rpm" \
+     "$base/SHA256SUMS"
+grep ' kernel-6.12.120_plopaur_lts_suse-' SHA256SUMS | sha256sum -c -
+
+# copy to the old target
+scp kernel-6.12.120_plopaur_lts_suse-3.x86_64.rpm old-host:
+
+# on the old target (the files are in your home directory)
+sudo rpm -ivh kernel-6.12.120_plopaur_lts_suse-3.x86_64.rpm
+sudo dracut -f /boot/initrd-6.12.120-plopaur-lts-suse 6.12.120-plopaur-lts-suse
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+```
+
 Replace the version with the one from the release you want. Notes:
 
 - The `grep ... | sha256sum -c -` check works with any coreutils.
@@ -135,7 +167,13 @@ Replace the version with the one from the release you want. Notes:
   trusty (8.21) and CentOS 7 (8.22) do not have.
 - `linux-headers` / `kernel-devel` are only needed to build external modules
   (e.g. DKMS). Do not install the rpm `kernel-headers` unless needed (see the
-  RPM section below).
+  RPM sections below).
+- On most of the old distros, external modules cannot be built against these
+  packages. Their host programs (modpost, sign-file, fixdep, ...) are compiled
+  on the build host and need glibc 2.34 or later (modpost 2.38). Building a
+  module for 6.12 also needs gcc 5.1 or later, which most target distros lack.
+  Build external modules on a recent machine against the same `linux-headers`
+  package instead, or include them in the kernel config.
 
 ## Usage
 
@@ -145,7 +183,7 @@ cd lts-linux-kernel-backports
 ```
 
 ```sh
-./build.sh                          # newest 6.12.x for all distros (both variants)
+./build.sh                          # newest 6.12.x for all distros (all variants)
 ./build.sh -d debian-wheezy-7       # one distro (repeat -d for several)
 ./build.sh --print-variants -d debian-wheezy-7 -d centos-7   # which builds that needs
 ./build.sh -s 6.6                   # track another LTS series
@@ -163,15 +201,20 @@ What it does:
 2. Downloads the tarball into `downloads/` (cached) and checks its GPG
    signature. The kernel.org keys of Linus Torvalds and Greg Kroah-Hartman are
    imported via WKD the first time. Use `--no-verify` to skip the check.
-3. Groups the requested distros by variant (`VARIANT=` in `distros/<distro>.conf`).
-   Each variant is built once, even when several of its distros are requested.
+3. Groups the requested distros by variant (`VARIANT=` in `distros/<distro>.conf`,
+   one or more). Each variant is built once, even when several of its distros
+   are requested. `-V <variant>` builds only that variant.
 4. Unpacks into `build/<variant>/`, copies `configs/<variant>.config` in and runs
    `make olddefconfig`.
 5. Checks the compatibility options of every requested distro of the variant
    (`REQUIRED_OPTS` in `distros/<distro>.conf`) and stops if a new kernel
    version changed one of them.
 6. Builds packages into `out/<variant>/`: `make bindeb-pkg KDEB_COMPRESS=gzip`
-   for `deb`, `make binrpm-pkg` for `el` (see below).
+   for `deb` and `deb-686-pae`, `make binrpm-pkg` for `el` and `suse` (see below).
+   `deb-686-pae` is cross-compiled (`ARCH=i386 CROSS_COMPILE=i686-linux-gnu-`);
+   the host programs in its `linux-headers` package (modpost, sign-file, ...)
+   are rebuilt as i386 binaries, so they match the target architecture
+   (they still need a recent glibc, see "Installing from a release").
    Gzip keeps the packages installable with old dpkg (1.16 on wheezy, 1.17 on
    trusty), which cannot read the zstd-compressed members that newer build hosts
    produce by default.
@@ -180,7 +223,8 @@ Build trees are deleted after a successful build unless you pass `--keep-build`.
 
 ### CPU level
 
-The kernels run on any 64-bit x86 CPU (baseline x86-64). With
+The 64-bit kernels run on any 64-bit x86 CPU (baseline x86-64), the
+`deb-686-pae` kernel on any i686 CPU with PAE. With
 `CONFIG_GENERIC_CPU` the kernel build passes no `-march`, so the compiler's
 default CPU level decides which CPUs can boot the result; some current
 toolchains default to x86-64-v3 (AVX2/BMI2, Intel Haswell and newer). Such a
@@ -189,20 +233,51 @@ kernel resets right at boot on older CPUs, which happened with the first
 in `PATH` that adds `-march=x86-64` to every compiler call (also the boot
 decompressor and the calls inside `dpkg-buildpackage`/`rpmbuild`), checks that
 the result really targets baseline x86-64, and logs the compiler's own default.
+For `deb-686-pae` the same is done with `i686-linux-gnu-gcc` and `-march=i686`
+(no MMX/SSE).
 
 `tests/boot-test.sh <package>` boots the kernel of a built package in QEMU on
-the oldest x86-64 CPU model (`qemu64`); it passes when the kernel gets as far as
+the oldest x86-64 CPU model (`qemu64`), or for i386 packages on a Pentium II
+with PAE (`pentium2,+pae`: i686 and MMX, no SSE); it passes when the kernel gets as far as
 "Unable to mount root fs" (there is no disk). CI runs it after every build.
+
+### Userspace boot test
+
+`tests/distro-test.sh <distro> <package-dir>` boots the kernel with the real
+userspace of a distribution: in a container of the distro's image
+(`TEST_IMAGE` in `distros/<distro>.conf`) it installs the init system, udev and
+the initrd tool (`TEST_SETUP`), then the kernel package with the distro's own
+tools (`dpkg -i` with initramfs-tools, or `rpm -i` plus `dracut`), and adds a
+boot hook (`rc.local`, a systemd unit on openSUSE). The container's file system
+becomes an ext4 disk (`mke2fs -d`, no root needed) that QEMU boots with that
+kernel and initrd. The test passes when the hook reports `LTS-BOOT-OK <uname -r>`
+on the console, i.e. initrd, root mount, init and udev all worked; failed
+systemd units are listed. It uses KVM when `/dev/kvm` is writable (about a
+minute per distro), otherwise plain emulation (a few minutes).
+
+```sh
+tests/distro-test.sh debian-buster-10 out/deb
+TEST_LOG=boot.log tests/distro-test.sh centos-7 out/el    # keep the console log
+```
+
+CI runs it, with KVM, for every distro of each build and lists the results in
+the run summary; the console logs are uploaded as `distro-boot-logs-*`. A boot
+that does not finish fails the build (no release); a setup problem (archive
+mirror or image not reachable, exit status 3) is only a warning. A passed CI
+run counts for the KVM column of the targets table, marked `(CI)`.
 
 ## Requirements (build host)
 
 ```sh
 sudo apt install build-essential bc flex bison libelf-dev libssl-dev \
-    dpkg-dev rsync cpio xz-utils curl gnupg kmod python3
+    dpkg-dev rsync cpio xz-utils zstd curl gnupg kmod python3 gawk
 # for rpm targets (CentOS, Rocky Linux, AlmaLinux):
 sudo apt install rpm
-# for tests/boot-test.sh:
-sudo apt install qemu-system-x86
+# for tests/boot-test.sh and tests/distro-test.sh (the latter also podman or docker):
+sudo apt install qemu-system-x86 podman
+# for the 32-bit variant (deb-686-pae):
+sudo dpkg --add-architecture i386 && sudo apt update
+sudo apt install gcc-i686-linux-gnu libc6-dev:i386 libssl-dev:i386
 ```
 
 ### Package maintainer name and email
@@ -248,8 +323,12 @@ resolved config back to `configs/<variant>.config`, then review and commit the d
 Create `distros/<name>.conf`:
 
 ```sh
-VARIANT=deb        # or el
+VARIANT=deb        # or el, suse; several: VARIANT="deb deb-686-pae"
 REQUIRED_OPTS=( CONFIG_DEVTMPFS=y CONFIG_MODULE_COMPRESS=n ... )
+# optional, for tests/distro-test.sh:
+TEST_IMAGE=docker.io/debian/eol:buster
+TEST_SETUP='apt-get update
+apt-get install -y --no-install-recommends systemd-sysv udev kmod initramfs-tools busybox'
 ```
 
 (`=n` means "not set".) If the distro needs an option the variant's config does
@@ -264,6 +343,10 @@ Create `variants/<name>.conf` and `configs/<name>.config`:
 PKG=deb                       # or rpm
 LOCALVERSION=-plopaur-lts-foo # becomes part of uname -r and the package names
 # CONFIG=path                 # optional, default configs/<name>.config
+# KARCH=i386                  # optional, kernel ARCH (default x86_64)
+# CROSS_COMPILE=i686-linux-gnu-  # optional cross compiler prefix
+# MARCH=i686                  # optional, baseline -march (default x86-64)
+# IGNORE_OPTS=(CONFIG_...)    # distro checks that do not apply to this arch
 ```
 
 ## CentOS, Rocky Linux, AlmaLinux (RPM)
@@ -295,6 +378,36 @@ obsoletes CentOS's own `kernel-headers`, which glibc-headers is built against.
 
 Build host needs `rpmbuild` (`sudo apt install rpm`).
 
+## openSUSE Leap (RPM)
+
+The `suse` variant is packaged exactly like `el` (same `lib/rpm.sh`, readable
+by rpm 4.11 on Leap 42.3), but AppArmor is the default LSM as on openSUSE's own
+kernels (`CONFIG_LSM=...,apparmor,...`). Both Leap targets check Btrfs (the
+default root fs, loaded from the initrd), XFS, xz-compressed initrds (openSUSE's
+dracut default), AppArmor and audit; Leap 42.3 also legacy iptables for
+SuSEfirewall2, Leap 15 also nftables for firewalld.
+
+%post copies the kernel to `/boot` and runs `kernel-install`, but on openSUSE
+that does not leave a usable initrd: Leap 15.6 writes `/boot/initrd-<version>`,
+while Leap 42.3 and older 15.x put it into `/boot/<machine-id>/<version>/initrd`,
+where openSUSE's GRUB does not look (tested in containers with the same rpm
+packaging). Create the initrd explicitly and regenerate the GRUB menu:
+
+```sh
+k=6.12.120-plopaur-lts-suse                           # uname -r of the new kernel
+rpm -ivh kernel-6.12.*_plopaur_lts_suse-*.x86_64.rpm   # -i: the stock kernel stays installed
+dracut -f /boot/initrd-$k $k                          # initrd where GRUB finds it
+grub2-mkconfig -o /boot/grub2/grub.cfg                # add the new kernel to the boot menu
+```
+
+A leftover `/boot/<machine-id>/` directory from `kernel-install` can be
+removed; uninstalling the rpm removes it too.
+
+GRUB's menu lists the newest kernel first, and the openSUSE default is
+`GRUB_DEFAULT=saved`: pick the kernel once in the menu or set it with
+`grub2-set-default`. Do **not** install the `kernel-headers` rpm: its files
+belong to `linux-glibc-devel` on openSUSE.
+
 ## GitHub Actions
 
 `.github/workflows/build.yml` builds the variants needed by the distros listed
@@ -310,7 +423,7 @@ cleanup step is included but disabled, since the runners currently have far
 more free disk than the build needs. GitHub-hosted jobs are limited to 6 hours each; builds are free for
 public repositories.
 
-`CI_DISTROS` currently holds the targets tested on real systems:
+`CI_DISTROS` currently holds the targets booted in a VM or on hardware:
 `debian-wheezy-7`, `debian-buster-10` and `ubuntu-trusty-14.04`. Add more there
 once they are tested.
 
@@ -330,7 +443,7 @@ The release notes list which distros each set of packages is for.
 gh workflow run build.yml                                   # latest 6.12.x, CI_DISTROS
 gh workflow run build.yml -f version=6.12.120
 gh workflow run build.yml -f distros="centos-7 rocky-9"     # other targets, once (builds el)
-gh workflow run build.yml -f distros=all                    # every target (builds deb and el)
+gh workflow run build.yml -f distros=all                    # every target (builds all four variants)
 gh workflow run build.yml -f release=true                   # build and publish a release
 gh workflow run build.yml -f release=true -f revision=2     # re-release the same version
 gh workflow disable build.yml                               # turn it off again
@@ -344,11 +457,14 @@ lib/common.sh     paths, logging, distro and variant loading, prerequisite check
 lib/fetch.sh      version lookup, download, signature check, unpacking
 lib/config.sh     olddefconfig and compatibility checks
 lib/deb.sh        .deb packaging
-lib/rpm.sh        .rpm packaging (CentOS 7 and later)
-configs/          kernel configs per variant (deb.config, el.config)
+lib/rpm.sh        .rpm packaging (CentOS 7, Leap 42.3 and later)
+configs/          kernel configs per variant (deb, deb-686-pae, el, suse)
 variants/         per-variant settings: format, kernel suffix, config
 distros/          per-distro settings: variant, compatibility checks
-tests/boot-test.sh  boots a built kernel in QEMU on a baseline x86-64 CPU
+tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or i686+PAE)
+tests/distro-test.sh  boots a built kernel with a distro's real userspace in QEMU
+tests/tested-summary.sh  test status from the README table, for the release notes
+.github/workflows/release-check.yml  manual check of the release permissions
 ```
 
 ## License
