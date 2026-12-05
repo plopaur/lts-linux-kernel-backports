@@ -410,11 +410,13 @@ belong to `linux-glibc-devel` on openSUSE.
 
 ## GitHub Actions
 
-`.github/workflows/build.yml` builds the variants needed by the distros listed
-in `CI_DISTROS`, one job per variant, in parallel on GitHub-hosted runners, and
-uploads the packages as workflow artifacts (kept 30 days). It runs weekly
-(Mondays 03:00 UTC) to pick up new point releases, or manually with an optional
-series/version/revision/distros.
+`.github/workflows/build.yml` builds the variants needed by the distros (all
+of them in nightly runs, those in `CI_DISTROS` in manual runs without
+`distros`), one job per variant, in parallel on GitHub-hosted runners, and
+uploads the packages as workflow artifacts (kept 30 days). It runs every
+night at 02:37 UTC (off-peak) to pick up new point releases of the series in
+`SERIES` (currently only 6.12), or manually with an optional
+version/revision/distros.
 
 Each job ends with a short report in the run summary: build time, peak disk
 use and package size. A build takes about 1.5-2 hours per variant (first runs,
@@ -423,17 +425,19 @@ cleanup step is included but disabled, since the runners currently have far
 more free disk than the build needs. GitHub-hosted jobs are limited to 6 hours each; builds are free for
 public repositories.
 
-`CI_DISTROS` currently holds the targets booted in a VM or on hardware:
-`debian-wheezy-7`, `debian-buster-10` and `ubuntu-trusty-14.04`. Add more there
-once they are tested.
+`CI_DISTROS`, the default of manual runs, currently holds the targets booted
+in a VM or on hardware: `debian-wheezy-7`, `debian-buster-10` and
+`ubuntu-trusty-14.04`. Add more there once they are tested.
 
 ### Releases
 
-The weekly run first checks whether a GitHub Release `v<version>-<revision>`
-(e.g. `v6.12.121-1`) already exists. If it does, nothing is built. If not, it
-builds the packages and, when all builds succeed, publishes a release with
-every package and a `SHA256SUMS` file. If a build fails, no release is made
-and the next weekly run tries again.
+The nightly run looks up the latest 6.12 point release on kernel.org and checks
+whether a GitHub Release of it exists, in any revision (`v6.12.121-1`,
+`v6.12.121-2`, ...). If one does, nothing is built and the run ends after a few
+seconds. If not, it builds revision 1 for every distro and, when all builds
+succeed (including the boot tests), publishes a release with every package and
+a `SHA256SUMS` file. If a build fails, no release is made and the next night's
+run tries again.
 
 Manual runs always build; they only publish a release with `-f release=true`.
 To re-release a version (e.g. after a config change), raise the revision.
