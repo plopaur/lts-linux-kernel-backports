@@ -174,16 +174,25 @@ jobs:
           VARIANT: ${{ matrix.variant }}
         run: |
           sudo apt-get update
+          # zlib1g-dev, libzstd-dev, pkgconf: static host programs in linux-headers
+          # (sign-file links libcrypto, objtool libelf; see STATIC_HOSTPROGS).
           sudo apt-get install -y --no-install-recommends \
-            build-essential bc flex bison libelf-dev libssl-dev \
+            build-essential bc flex bison libelf-dev libssl-dev zlib1g-dev libzstd-dev pkgconf \
             dpkg-dev debhelper fakeroot rsync cpio xz-utils zstd curl gnupg kmod python3 gawk rpm \
             qemu-system-x86
-          # 32-bit variants: cross compiler, and i386 OpenSSL to rebuild the host
+          # Newer Ubuntu OpenSSL links jitterentropy; its static library is separate.
+          jitter=""
+          if apt-cache show libjitterentropy3-dev >/dev/null 2>&1; then
+            jitter=libjitterentropy3-dev
+            sudo apt-get install -y --no-install-recommends "$jitter"
+          fi
+          # 32-bit variants: cross compiler, and i386 libraries to rebuild the host
           # programs (sign-file etc.) that go into the i386 linux-headers package.
           if grep -q '^CROSS_COMPILE=i686-linux-gnu-' "variants/$VARIANT.conf"; then
             sudo dpkg --add-architecture i386
             sudo apt-get update
-            sudo apt-get install -y --no-install-recommends gcc-i686-linux-gnu libc6-dev:i386 libssl-dev:i386
+            sudo apt-get install -y --no-install-recommends gcc-i686-linux-gnu \
+              libc6-dev:i386 libssl-dev:i386 zlib1g-dev:i386 libzstd-dev:i386 ${jitter:+$jitter:i386}
           fi
 
       - name: Set package maintainer

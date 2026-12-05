@@ -8,7 +8,7 @@ build_deb() {
     parent=$(dirname "$src")
     log "building .deb packages for $ver$lv with $jobs jobs"
     # gzip-compressed members: old dpkg (wheezy 1.16, trusty 1.17) can't read zstd.
-    make -C "$src" -j"$jobs" bindeb-pkg \
+    make -C "$src" -j"$jobs" bindeb-pkg "${STATIC_HOSTPROGS[@]}" \
         LOCALVERSION="$lv" KDEB_COMPRESS=gzip \
         KDEB_PKGVERSION="$ver-$rev"
     mkdir -p "$out"

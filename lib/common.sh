@@ -90,9 +90,23 @@ use_baseline_gcc() {
 }
 
 # Check that build prerequisites exist. $1 = package format (deb|rpm).
+# Make arguments for the package builds: link every host program statically
+# (fixdep, modpost, sign-file, objtool, ...). The linux-headers / kernel-devel
+# packages ship these programs; static ones also run on targets whose glibc is
+# older than the build host's.
+STATIC_HOSTPROGS=(HOSTLDFLAGS=-static "HOSTPKG_CONFIG=pkg-config --static")
+
+# static_link_ok <cc> <pkg-config modules...>: can <cc> link a static program
+# against these libraries?
+static_link_ok() {
+    local cc=$1; shift
+    printf '#include <stdio.h>\nint main(void){return 0;}\n' |
+        "$cc" -x c - -static -o /dev/null $(pkg-config --static --libs "$@" 2>/dev/null) 2>/dev/null
+}
+
 check_prereqs() {
     local fmt=$1 missing=() cmd
-    local cmds=(gcc make bc flex bison perl gawk xz zstd tar curl gpg rsync cpio)
+    local cmds=(gcc make bc flex bison perl gawk xz zstd tar curl gpg rsync cpio pkg-config)
     case $fmt in
         "") ;;
         deb) cmds+=(dpkg-deb dpkg-buildpackage) ;;
@@ -104,10 +118,15 @@ check_prereqs() {
     # Header checks (libelf, openssl) via the compiler.
     echo '#include <gelf.h>'        | gcc -E -x c - >/dev/null 2>&1 || missing+=("libelf headers")
     echo '#include <openssl/evp.h>' | gcc -E -x c - >/dev/null 2>&1 || missing+=("openssl headers")
+    # Static libraries for the host programs (sign-file: libcrypto, objtool: libelf).
+    if [ -n "$fmt" ] && command -v pkg-config >/dev/null; then
+        static_link_ok gcc libcrypto libelf || missing+=("static libcrypto/libelf (see pkg-config --static --libs libcrypto libelf)")
+    fi
     if [ ${#missing[@]} -gt 0 ]; then
         warn "missing prerequisites: ${missing[*]}"
         warn "on Debian/Ubuntu: sudo apt install build-essential bc flex bison libelf-dev libssl-dev \\"
-        warn "    dpkg-dev rsync cpio xz-utils curl gnupg kmod python3 gawk zstd$( [ "$fmt" = rpm ] && echo ' rpm')"
+        warn "    zlib1g-dev libzstd-dev pkgconf dpkg-dev rsync cpio xz-utils curl gnupg kmod python3 gawk zstd$( [ "$fmt" = rpm ] && echo ' rpm')"
+        warn "    (Ubuntu 26.04 and later also libjitterentropy3-dev)"
         die "install the missing tools and retry"
     fi
 }

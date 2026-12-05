@@ -168,12 +168,16 @@ Replace the version with the one from the release you want. Notes:
 - `linux-headers` / `kernel-devel` are only needed to build external modules
   (e.g. DKMS). Do not install the rpm `kernel-headers` unless needed (see the
   RPM sections below).
-- On most of the old distros, external modules cannot be built against these
-  packages. Their host programs (modpost, sign-file, fixdep, ...) are compiled
-  on the build host and need glibc 2.34 or later (modpost 2.38). Building a
-  module for 6.12 also needs gcc 5.1 or later, which most target distros lack.
-  Build external modules on a recent machine against the same `linux-headers`
-  package instead, or include them in the kernel config.
+- Building external modules on the target needs **gcc 14 or later**: the
+  kernel is built with gcc 15, and module builds use its compiler flags
+  (e.g. `-fmin-function-alignment`). The host programs in these packages
+  (modpost, sign-file, objtool, ...) are statically linked, so the target's
+  glibc does not matter. gcc 14 is available on Ubuntu 24.04 (`gcc-14`),
+  Rocky/AlmaLinux/CentOS Stream 8 and 9 (`gcc-toolset-14`, then
+  `source /opt/rh/gcc-toolset-14/enable`) and openSUSE Leap 15.6 (`gcc14`).
+  On Debian 7-12, Ubuntu 14.04-22.04, CentOS 7 and Leap 42.3 there is none:
+  build external modules on a recent machine against the same
+  `linux-headers` package instead, or include them in the kernel config.
 
 ## Usage
 
@@ -213,8 +217,10 @@ What it does:
    for `deb` and `deb-686-pae`, `make binrpm-pkg` for `el` and `suse` (see below).
    `deb-686-pae` is cross-compiled (`ARCH=i386 CROSS_COMPILE=i686-linux-gnu-`);
    the host programs in its `linux-headers` package (modpost, sign-file, ...)
-   are rebuilt as i386 binaries, so they match the target architecture
-   (they still need a recent glibc, see "Installing from a release").
+   are rebuilt as i386 binaries, so they match the target architecture.
+   All host programs in the headers packages are linked statically
+   (`HOSTLDFLAGS=-static`, `HOSTPKG_CONFIG="pkg-config --static"`), so they
+   run on the target's old glibc.
    Gzip keeps the packages installable with old dpkg (1.16 on wheezy, 1.17 on
    trusty), which cannot read the zstd-compressed members that newer build hosts
    produce by default.
@@ -274,14 +280,18 @@ run counts for the KVM column of the targets table, marked `(CI)`.
 
 ```sh
 sudo apt install build-essential bc flex bison libelf-dev libssl-dev \
+    zlib1g-dev libzstd-dev pkgconf \
     dpkg-dev rsync cpio xz-utils zstd curl gnupg kmod python3 gawk
+# Ubuntu 26.04 and later (OpenSSL links jitterentropy, needed for the static sign-file):
+sudo apt install libjitterentropy3-dev
 # for rpm targets (CentOS, Rocky Linux, AlmaLinux):
 sudo apt install rpm
 # for tests/boot-test.sh and tests/distro-test.sh (the latter also podman or docker):
 sudo apt install qemu-system-x86 podman
 # for the 32-bit variant (deb-686-pae):
 sudo dpkg --add-architecture i386 && sudo apt update
-sudo apt install gcc-i686-linux-gnu libc6-dev:i386 libssl-dev:i386
+sudo apt install gcc-i686-linux-gnu libc6-dev:i386 libssl-dev:i386 \
+    zlib1g-dev:i386 libzstd-dev:i386    # Ubuntu 26.04+: also libjitterentropy3-dev:i386
 ```
 
 ### Package maintainer name and email

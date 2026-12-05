@@ -116,14 +116,14 @@ for v in "${VARIANTS[@]}"; do
     load_variant "$v"
     case " $FORMATS " in *" ${FORMAT:-$PKG} "*) ;; *) FORMATS+=" ${FORMAT:-$PKG}" ;; esac
     if [ -n "$CROSS_COMPILE" ] && ! command -v "${CROSS_COMPILE}gcc" >/dev/null; then
-        die "variant $v needs ${CROSS_COMPILE}gcc (Debian/Ubuntu: sudo apt install gcc-${CROSS_COMPILE%-}; for linux-headers also libc6-dev:$KARCH libssl-dev:$KARCH after dpkg --add-architecture $KARCH)"
+        die "variant $v needs ${CROSS_COMPILE}gcc (Debian/Ubuntu: sudo apt install gcc-${CROSS_COMPILE%-}; for linux-headers also libc6-dev:$KARCH libssl-dev:$KARCH zlib1g-dev:$KARCH libzstd-dev:$KARCH after dpkg --add-architecture $KARCH)"
     fi
     # linux-headers rebuilds its host programs (modpost, sign-file, ...) with
-    # the cross compiler; find out now instead of at the end of the build.
+    # the cross compiler, statically linked; find out now instead of at the
+    # end of the build.
     if [ -n "$CROSS_COMPILE" ] && [ "$CONFIG_ONLY" != 1 ] &&
-       ! printf '#include <stdio.h>\n#include <openssl/evp.h>\nint main(void){return 0;}\n' |
-           "${CROSS_COMPILE}gcc" -x c - -o /dev/null -lcrypto 2>/dev/null; then
-        die "variant $v: ${CROSS_COMPILE}gcc cannot build a program with libc and libcrypto (Debian/Ubuntu: sudo dpkg --add-architecture $KARCH && sudo apt install libc6-dev:$KARCH libssl-dev:$KARCH)"
+       ! static_link_ok "${CROSS_COMPILE}gcc" libcrypto; then
+        die "variant $v: ${CROSS_COMPILE}gcc cannot link a static program against libcrypto (Debian/Ubuntu: sudo dpkg --add-architecture $KARCH && sudo apt install pkgconf libc6-dev:$KARCH libssl-dev:$KARCH zlib1g-dev:$KARCH libzstd-dev:$KARCH; Ubuntu 26.04 and later also libjitterentropy3-dev:$KARCH)"
     fi
 done
 

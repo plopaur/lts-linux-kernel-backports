@@ -12,7 +12,7 @@ build_rpm() {
     #  - rpm v4 package format (rpm >= 6 writes v6 by default)
     #  - gzip payload instead of zstd/xz
     #  - sha256 file digests
-    make -C "$src" -j"$jobs" binrpm-pkg \
+    make -C "$src" -j"$jobs" binrpm-pkg "${STATIC_HOSTPROGS[@]}" \
         LOCALVERSION="$lv" \
         RPMOPTS="--define '_rpmformat 4' \
 --define '_binary_payload w9.gzdio' --define '_source_payload w9.gzdio' \
