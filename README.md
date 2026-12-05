@@ -47,14 +47,14 @@ in the default security module; `deb-686-pae` is the `deb` config converted to
 | Ubuntu 22.04 "jammy"    | `deb`                | -                       | 6.12.120-3 (CI)                          | -        |
 | Ubuntu 24.04 "noble"    | `deb`                | -                       | 6.12.120-3 (CI)                          | -        |
 | CentOS 7                | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
-| CentOS 8 / Stream 8     | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
+| CentOS 8 / Stream 8     | `el`                 | -                       | 6.12.120-3 (CI, CentOS 8)                | -        |
 | Rocky Linux 8           | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
 | AlmaLinux 8             | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
 | CentOS Stream 9         | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
 | Rocky Linux 9           | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
 | AlmaLinux 9             | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
 | openSUSE Leap 42.3      | `suse`               | -                       | 6.12.120-3 (CI)                          | -        |
-| openSUSE Leap 15.0-15.6 | `suse`               | -                       | 6.12.120-3 (CI)                          | -        |
+| openSUSE Leap 15.0-15.6 | `suse`               | -                       | 6.12.120-3 (CI, 15.6)                    | -        |
 
 The Debian and Ubuntu releases that still had 32-bit kernels also get the
 `deb-686-pae` packages, which match Debian's own `686-pae` flavor: i686 CPU with
@@ -66,7 +66,9 @@ packages were installed and booted on that distribution, in a VMware VM, a
 KVM/QEMU VM or on a physical machine. `(CI)` means booted only by the
 userspace boot test of the CI build (see "Userspace boot test"): the distro's
 init and udev start with the kernel, but nothing more is known; it is not
-production use. `(production)` means the kernel runs that distro in real use.
+production use. The CI test boots one image per row; where a row covers several
+versions, the tested one is named, e.g. `(CI, 15.6)`. `(production)` means the
+kernel runs that distro in real use.
 A plain entry means the 64-bit packages; 32-bit (`deb-686-pae`) tests are
 listed separately, e.g. `6.12.120-2, 32-bit: 6.12.120-3`. "-" means not tested
 there yet; every listed distro passes the compatibility checks of
