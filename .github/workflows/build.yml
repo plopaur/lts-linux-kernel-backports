@@ -386,6 +386,10 @@ jobs:
             echo
             tests/tested-summary.sh README.md
             echo
+            echo "Tested this release on a distro, in a VM or on hardware? Please open a"
+            echo "[test report]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/new?template=test-report.yml)"
+            echo "(works or not), it goes into the tested status above."
+            echo
             echo "The \`grep | sha256sum -c -\` check also works with the old coreutils of"
             echo "wheezy, trusty and CentOS 7, which lack \`sha256sum --ignore-missing\`."
             echo "See the README for the tested status of each distro and the rpm notes (CentOS, openSUSE)."

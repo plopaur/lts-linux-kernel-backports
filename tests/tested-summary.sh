@@ -32,5 +32,7 @@ awk -F'|' '
             printf "Only config-checked so far: "
             for (i = 1; i <= m; i++) printf "%s%s", untested[i], (i < m ? ", " : ".\n")
         }
+        print ""
+        print "`(CI)`: booted only by the userspace boot test of the CI build (init and udev start), not production use; one image per row, the tested version is named where a row covers several. `(production)`: runs that distro in real use."
     }
 ' "$readme"
