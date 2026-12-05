@@ -410,9 +410,8 @@ belong to `linux-glibc-devel` on openSUSE.
 
 ## GitHub Actions
 
-`.github/workflows/build.yml` builds the variants needed by the distros (all
-of them in nightly runs, those in `CI_DISTROS` in manual runs without
-`distros`), one job per variant, in parallel on GitHub-hosted runners, and
+`.github/workflows/build.yml` builds the variants needed by all distros (or,
+in a manual run, only by those given in `distros`), one job per variant, in parallel on GitHub-hosted runners, and
 uploads the packages as workflow artifacts (kept 30 days). It runs every
 night at 02:37 UTC (off-peak) to pick up new point releases of the series in
 `SERIES` (currently only 6.12), or manually with an optional
@@ -424,10 +423,6 @@ then still per distro: wheezy 1h 26m, trusty 1h 43m, buster 1h 53m). A disk
 cleanup step is included but disabled, since the runners currently have far
 more free disk than the build needs. GitHub-hosted jobs are limited to 6 hours each; builds are free for
 public repositories.
-
-`CI_DISTROS`, the default of manual runs, currently holds the targets booted
-in a VM or on hardware: `debian-wheezy-7`, `debian-buster-10` and
-`ubuntu-trusty-14.04`. Add more there once they are tested.
 
 ### Releases
 
@@ -444,10 +439,9 @@ To re-release a version (e.g. after a config change), raise the revision.
 The release notes list which distros each set of packages is for.
 
 ```sh
-gh workflow run build.yml                                   # latest 6.12.x, CI_DISTROS
+gh workflow run build.yml                                   # latest 6.12.x, all distros (four variants)
 gh workflow run build.yml -f version=6.12.120
-gh workflow run build.yml -f distros="centos-7 rocky-9"     # other targets, once (builds el)
-gh workflow run build.yml -f distros=all                    # every target (builds all four variants)
+gh workflow run build.yml -f distros="centos-7 rocky-9"     # only these targets (builds el only)
 gh workflow run build.yml -f release=true                   # build and publish a release
 gh workflow run build.yml -f release=true -f revision=2     # re-release the same version
 gh workflow disable build.yml                               # turn it off again

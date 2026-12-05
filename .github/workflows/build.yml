@@ -1,9 +1,8 @@
 name: Build kernel packages
 
-# The nightly run builds every distro, but only when a new kernel version is out
-# (see "Releases" below). Manual runs build the distros in CI_DISTROS (the ones
-# booted in a VM or on hardware, see README) unless the "distros" input names
-# others ("all" = every target).
+# Builds every distro, the nightly run only when a new kernel version is out
+# (see "Releases" below). A manual run can build only some distros with the
+# "distros" input, e.g. for a quick test of one variant.
 # Distros are grouped by build variant (variants/*.conf): each variant is compiled
 # once, in its own job, and its packages serve all of its distros.
 #
@@ -28,7 +27,7 @@ on:
         description: "Package revision"
         default: "1"
       distros:
-        description: "Space-separated distros, or 'all' (empty = CI_DISTROS)"
+        description: "Space-separated distros (empty = all)"
         default: ""
       release:
         description: "Publish a GitHub Release with the packages"
@@ -51,8 +50,6 @@ concurrency:
 env:
   PKG_MAINTAINER_NAME: Philipp Lopaur
   PKG_MAINTAINER_EMAIL: pl@loon.at
-  # Distros built by manual runs without "distros" (nightly runs build all).
-  CI_DISTROS: debian-wheezy-7 debian-buster-10 ubuntu-trusty-14.04
   # Kernel series of the nightly run (and default of manual runs).
   SERIES: "6.12"
 
@@ -82,11 +79,10 @@ jobs:
       - id: d
         env:
           WANTED: ${{ inputs.distros }}
-          EVENT: ${{ github.event_name }}
         run: |
-          wanted=${WANTED:-$CI_DISTROS}
-          [ "$EVENT" = schedule ] && wanted=all
-          [ "$wanted" = all ] && wanted=$(./build.sh --list)
+          # Empty (also in nightly runs) or "all": every distro.
+          wanted=$WANTED
+          { [ -z "$wanted" ] || [ "$wanted" = all ]; } && wanted=$(./build.sh --list)
           for d in $wanted; do
             ./build.sh --list | grep -qx "$d" || { echo "::error::unknown distro '$d'"; exit 1; }
           done
