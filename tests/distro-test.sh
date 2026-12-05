@@ -11,7 +11,11 @@
 # adds a boot hook (rc.local, or a systemd unit on openSUSE) that prints
 # "LTS-BOOT-OK <uname -r>" and powers off. The container's file system becomes
 # an ext4 disk (mke2fs -d, no root needed), which QEMU boots with the installed
-# kernel and initrd; KVM is used when /dev/kvm is accessible.
+# kernel and initrd. 64-bit kernels run under KVM when /dev/kvm is accessible,
+# 32-bit kernels are emulated (TCG): under nested KVM on AMD hosts (e.g. the
+# GitHub runners) every 32-bit PAE kernel, also Debian's and Ubuntu's own,
+# crashes right after init starts (#PF reserved bit violation). TEST_ACCEL=kvm
+# or TEST_ACCEL=tcg overrides the choice.
 # Passes when the marker appears, i.e. init, udev, the initrd and the root file
 # system all work with the new kernel. Failed systemd units are listed.
 # TEST_LOG=<file> saves the console output, TEST_TIMEOUT the boot timeout (s).
@@ -29,6 +33,7 @@ TEST_IMAGE="" TEST_SETUP=""
 # shellcheck source=/dev/null
 . "$DISTRO_DIR/$distro.conf"
 [ -n "$TEST_IMAGE" ] || die "$distro has no TEST_IMAGE; no userspace boot test for it"
+case ${TEST_ACCEL:-auto} in kvm|tcg|auto) ;; *) die "TEST_ACCEL must be kvm, tcg or auto" ;; esac
 
 # The package in <package-dir> decides the variant (64-bit or 32-bit).
 pkg="" arch=""
@@ -150,7 +155,13 @@ mke2fs -q -F -t ext4 -O ^metadata_csum,^metadata_csum_seed,^orphan_file -L root 
     -d "$work/rootfs.tar" "$work/disk.img"
 
 accel=() cpu=max
-if [ -w /dev/kvm ]; then accel=(-enable-kvm) cpu=host; fi
+case ${TEST_ACCEL:-auto} in
+    kvm)  [ -w /dev/kvm ] || die "TEST_ACCEL=kvm, but /dev/kvm is not accessible"
+          accel=(-enable-kvm) cpu=host ;;
+    tcg)  ;;
+    auto) if [ -w /dev/kvm ] && [ "$platform" = linux/amd64 ]; then accel=(-enable-kvm) cpu=host; fi ;;
+    *)    die "TEST_ACCEL must be kvm, tcg or auto" ;;   # checked at the start already
+esac
 log "booting $kver with $distro userspace (${accel[*]:-TCG, slow})"
 # selinux=0: the image's files have no SELinux labels.
 timeout "${TEST_TIMEOUT:-1200}" "$qemu" "${accel[@]}" -cpu "$cpu" -m 2048 -smp 2 \

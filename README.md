@@ -252,15 +252,19 @@ boot hook (`rc.local`, a systemd unit on openSUSE). The container's file system
 becomes an ext4 disk (`mke2fs -d`, no root needed) that QEMU boots with that
 kernel and initrd. The test passes when the hook reports `LTS-BOOT-OK <uname -r>`
 on the console, i.e. initrd, root mount, init and udev all worked; failed
-systemd units are listed. It uses KVM when `/dev/kvm` is writable (about a
-minute per distro), otherwise plain emulation (a few minutes).
+systemd units are listed. 64-bit kernels run under KVM when `/dev/kvm` is
+writable (about a minute per distro), otherwise emulated (a few minutes).
+32-bit kernels are always emulated: under nested KVM on AMD hosts, such as the
+GitHub runners, every 32-bit PAE kernel crashes right after init starts
+(`#PF: reserved bit violation`), Debian's and Ubuntu's own as well, while they
+boot fine emulated. `TEST_ACCEL=kvm` or `TEST_ACCEL=tcg` overrides the choice.
 
 ```sh
 tests/distro-test.sh debian-buster-10 out/deb
 TEST_LOG=boot.log tests/distro-test.sh centos-7 out/el    # keep the console log
 ```
 
-CI runs it, with KVM, for every distro of each build and lists the results in
+CI runs it for every distro of each build and lists the results in
 the run summary; the console logs are uploaded as `distro-boot-logs-*`. A boot
 that does not finish fails the build (no release); a setup problem (archive
 mirror or image not reachable, exit status 3) is only a warning. A passed CI
