@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Philipp Lopaur
-# Build Debian packages (linux-image, linux-headers, linux-libc-dev).
+# Build Debian packages (linux-image, linux-headers).
 
 # build_deb <srcdir> <version> <localversion> <jobs> <outdir> <revision>
 build_deb() {
@@ -15,7 +15,11 @@ build_deb() {
         KDEB_PKGVERSION="$ver-$rev"
     mkdir -p "$out"
     for f in "$parent"/*.deb "$parent"/*.buildinfo "$parent"/*.changes; do
-        [ -e "$f" ] && mv -f "$f" "$out/"
+        [ -e "$f" ] || continue
+        # linux-libc-dev (headers for user programs) is not shipped: it would
+        # replace the distribution's own, which its programs are built against.
+        case $f in */linux-libc-dev_*.deb) rm -f "$f"; continue ;; esac
+        mv -f "$f" "$out/"
     done
     for f in "$out"/linux-image-"$ver$lv"_*.deb; do
         [ -e "$f" ] || die "no linux-image package produced"

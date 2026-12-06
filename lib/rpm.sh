@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Philipp Lopaur
-# Build RPM packages (kernel, kernel-headers, kernel-devel) for old RPM-based distros.
+# Build RPM packages (kernel, kernel-devel) for old RPM-based distros.
 
 # build_rpm <srcdir> <version> <localversion> <jobs> <outdir> <revision>
 build_rpm() {
@@ -22,6 +22,9 @@ build_rpm() {
     mkdir -p "$out"
     for f in "$src"/rpmbuild/RPMS/*/*.rpm; do
         [ -e "$f" ] || die "no rpm packages produced"
+        # kernel-headers (headers for user programs) is not shipped: it
+        # obsoletes the distribution's own, which glibc-headers is built against.
+        case $f in */kernel-headers-*.rpm) rm -f "$f"; continue ;; esac
         mv -f "$f" "$out/"
     done
     if command -v rpm >/dev/null; then

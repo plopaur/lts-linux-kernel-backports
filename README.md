@@ -123,8 +123,11 @@ sudo grubby --default-kernel     # RHEL family: %post ran kernel-install (dracut
 ### Headers and external modules
 
 `linux-headers` / `kernel-devel` are only needed to build external modules
-(e.g. DKMS). Do **not** install the rpm `kernel-headers`: it obsoletes
-CentOS's own `kernel-headers`, which glibc-headers is built against.
+(e.g. DKMS). The headers for user programs (`linux-libc-dev`, rpm
+`kernel-headers`) are not shipped: they would replace the distribution's own,
+which glibc and every program on the system are built against. To build a
+program against the new kernel's interfaces, run `make headers_install
+INSTALL_HDR_PATH=<dir>` in the kernel source attached to the release.
 
 Building external modules on the target needs **gcc 14 or later**: the kernel
 is built with gcc 15, and module builds use its compiler flags (e.g.
@@ -235,8 +238,8 @@ RHEL family:    Linux host 6.12.121-plopaur-lts-el #1 SMP PREEMPT_DYNAMIC ... x8
 
 `#1` is the package revision. Packages: `linux-image-<version>-plopaur-lts-deb`
 (or `-ubuntu`, `-deb-686-pae`),
-`linux-headers-...` and `linux-libc-dev` (deb); `kernel-<version>_plopaur_lts_el`,
-`kernel-devel` and `kernel-headers` (rpm, which does not allow `-` in versions).
+`linux-headers-...` (deb); `kernel-<version>_plopaur_lts_el` and `kernel-devel`
+(rpm, which does not allow `-` in versions).
 
 ## Building it yourself
 
