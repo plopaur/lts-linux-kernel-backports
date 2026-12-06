@@ -459,7 +459,12 @@ device tree, `COMPILE_TEST`, ...; `NEVER` in `rebase.py`).
 
 **Output:**
 
-- `configs/<variant>.config`: the resolved config, used as is by `build.sh`;
+- `configs/<variant>.config`: the resolved config, used as is by `build.sh`.
+  A header says it is generated and from which base config. Options the
+  toolchain decides (`CC_VERSION_TEXT`, `GCC_VERSION`, `CC_HAS_*`, `AS_*`, ...,
+  computed by a `$(...)` test in Kconfig) are left out: `make olddefconfig`
+  sets them for the compiler of the build, and the file does not change with
+  the gcc it was generated with;
 - `reference/REBASE.md`: per variant every option that differs from the
   distribution's config, and every module that could not be carried over, with
   the reason (mostly drivers built only for 32-bit x86 or other architectures,
@@ -470,9 +475,10 @@ device tree, `COMPILE_TEST`, ...; `NEVER` in `rebase.py`).
 
 **When to regenerate:**
 
-- A new point release of the series (6.12.x): nothing to do. `build.sh` runs
-  `make olddefconfig` on every build, and the compatibility checks catch a
-  change that matters.
+- A new point release of the series (6.12.x): usually nothing to do.
+  `build.sh` runs `make olddefconfig` on every build, and the compatibility
+  checks catch a change that matters. If the release changes what `rebase.py`
+  generates, the [config check](#config-check) fails; then regenerate.
 - After changing `REQUIRED_OPTS`, a fragment or `BASE_CONFIG`, or after adding
   a reference kernel (a line in `reference/sources.tsv`, then
   `reference/fetch.sh <distro>`).
@@ -488,10 +494,33 @@ git diff configs/ reference/REBASE.md                  # review, then commit
 ```
 
 Both scripts need only Python 3 and the kernel tree; `make olddefconfig` runs
-with the host gcc, also for the 32-bit variant. `build.sh --save-config` still
-writes the config resolved by a build back to `configs/<variant>.config`, e.g.
-to take over the defaults of a new compiler, but a later `rebase.py` run
-replaces it.
+with the host gcc, also for the 32-bit variant. A `rebase.py` run takes about
+1.5 minutes for all variants. `build.sh --save-config` writes the config
+resolved by a build back to `configs/<variant>.config`; the file is then no
+longer the generated one, and the config check reports every option that
+differs until `rebase.py` runs again.
+
+### Config check
+
+The configs stay in the repository, like a lock file: the build uses them as
+they are, a change of an input shows up as a reviewable diff of the configs,
+and the config of every release is the one at its tag. So that they do not
+drift from their inputs, `rebase.py --check` generates them again without
+writing anything and compares: the committed and the new config are both
+resolved with `make olddefconfig` in the same tree, and every option that
+differs is listed. It exits with 1 if there is one.
+
+```sh
+python3 reference/rebase.py --src /tmp/linux-6.12.121 --check   # all variants, or name some
+```
+
+`.github/workflows/config-check.yml` runs it against the latest kernel of the
+series on every push and pull request that changes `configs/`, `distros/`,
+`variants/` or `reference/`, and on demand (`gh workflow run config-check.yml`,
+optionally `-f version=6.12.120`). It downloads and verifies the kernel source
+like the build, builds no kernel and takes a few minutes. A failure means: a
+config was edited by hand, an input changed without regenerating, or a new
+point release changes the result; run `rebase.py` and commit.
 
 ## Adding a distro
 
@@ -579,13 +608,14 @@ lib/fetch.sh      version lookup, download, signature check, unpacking
 lib/config.sh     olddefconfig and compatibility checks
 lib/deb.sh        .deb packaging
 lib/rpm.sh        .rpm packaging (CentOS 7 and later)
-configs/          kernel configs per variant (deb, ubuntu, deb-686-pae, el)
+configs/          kernel configs per variant (deb, ubuntu, deb-686-pae, el), generated
 variants/         per-variant settings: format, kernel suffix, config
 distros/          per-distro settings: variant, compatibility checks, test image
 tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or i686+PAE)
 tests/distro-test.sh  boots a built kernel with a distro's real userspace in QEMU
 reference/        the distributions' own kernel configs and module lists, compared with 6.12
 .github/workflows/build.yml          build, test and release
+.github/workflows/config-check.yml   checks that configs/ matches reference/rebase.py
 .github/workflows/release-check.yml  manual check of the release permissions
 .github/ISSUE_TEMPLATE/test-report.yml  test report form
 ```

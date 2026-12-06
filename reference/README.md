@@ -142,7 +142,7 @@ binder (`ANDROID_BINDER_IPC` can only be built in upstream).
 
 ```
 reference/fetch.sh [distro...]       # download, check against SHA256SUMS, extract
-python3 reference/rebase.py --src <linux-6.12 source tree> [--tmp <dir>] [variant...]
+python3 reference/rebase.py --src <linux-6.12 source tree> [--tmp <dir>] [--check] [variant...]
 python3 reference/compare.py --src <linux-6.12 source tree> [--tmp <dir>] [distro...]
 ```
 
@@ -153,5 +153,7 @@ given source tree (under `--tmp`), maps module paths to Kconfig symbols through
 the Kbuild Makefiles and rewrites `<distro>/NOTES.md`. When a new series drops
 or renames modules, add a line to `removed.tsv` or `renamed.tsv`.
 `rebase.py` rewrites `configs/<variant>.config` and its section of `REBASE.md`;
-check the diff and the "not enabled" list before committing. Both need only
-Python 3 and the kernel tree (`make olddefconfig` with the host gcc).
+check the diff and the "not enabled" list before committing. With `--check` it
+writes nothing and only reports options in which `configs/` differs from a new
+run (exit 1 if any; CI runs this, see "Config check" in the main README). Both
+need only Python 3 and the kernel tree (`make olddefconfig` with the host gcc).

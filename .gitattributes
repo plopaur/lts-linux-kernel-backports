@@ -1,0 +1,5 @@
+# Generated files (reference/rebase.py, reference/compare.py): collapsed in
+# GitHub diffs and left out of the language statistics.
+configs/*.config linguist-generated
+reference/REBASE.md linguist-generated
+reference/*/NOTES.md linguist-generated
