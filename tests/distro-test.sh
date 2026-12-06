@@ -10,7 +10,7 @@
 # distros/<distro>.conf. In a container of that image it installs the kernel
 # package from <package-dir> (linux-image-*.deb or kernel-*.rpm, whatever the
 # distro's variant produces) with the distro's own tools, builds the initrd and
-# adds a boot hook (rc.local, or a systemd unit on openSUSE) that prints
+# adds a boot hook (rc.local) that prints
 # "LTS-BOOT-OK <uname -r>" and powers off. The container's file system becomes
 # an ext4 disk (mke2fs -d, no root needed), which QEMU boots with the installed
 # kernel and initrd. 64-bit kernels run under KVM when /dev/kvm is accessible,
@@ -133,29 +133,10 @@ sync
 poweroff -f
 HOOK
 chmod +x /usr/local/sbin/lts-boot-ok
-if [ -f /etc/SuSE-release ] || grep -qi suse /etc/os-release 2>/dev/null; then
-    # openSUSE has no rc.local, and 15.6 no longer runs after.local: own unit,
-    # started once multi-user.target is reached.
-    cat > /etc/systemd/system/lts-boot-ok.service <<'UNIT'
-[Unit]
-Description=LTS kernel boot test hook
-After=multi-user.target
-
-[Service]
-Type=oneshot
-ExecStart=/usr/local/sbin/lts-boot-ok
-
-[Install]
-WantedBy=multi-user.target
-UNIT
-    mkdir -p /etc/systemd/system/multi-user.target.wants
-    ln -sf ../lts-boot-ok.service /etc/systemd/system/multi-user.target.wants/lts-boot-ok.service
-else
-    rc=/etc/rc.local; [ -d /etc/rc.d ] && rc=/etc/rc.d/rc.local
-    printf '#!/bin/sh -e\n/usr/local/sbin/lts-boot-ok\nexit 0\n' > "$rc"
-    chmod +x "$rc"
-    [ "$rc" = /etc/rc.local ] || ln -sf rc.d/rc.local /etc/rc.local
-fi
+rc=/etc/rc.local; [ -d /etc/rc.d ] && rc=/etc/rc.d/rc.local
+printf '#!/bin/sh -e\n/usr/local/sbin/lts-boot-ok\nexit 0\n' > "$rc"
+chmod +x "$rc"
+[ "$rc" = /etc/rc.local ] || ln -sf rc.d/rc.local /etc/rc.local
 # A password-less root login on the console helps when debugging a failed boot.
 passwd -d root >/dev/null 2>&1 || true
 # Docker images disable init scripts and services; undo that.

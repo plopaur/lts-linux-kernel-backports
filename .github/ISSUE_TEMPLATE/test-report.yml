@@ -28,7 +28,7 @@ body:
     attributes:
       label: Architecture
       options:
-        - 64-bit (deb, el, suse)
+        - 64-bit (deb, el)
         - 32-bit (deb-686-pae)
     validations:
       required: true

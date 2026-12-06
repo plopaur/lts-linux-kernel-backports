@@ -379,7 +379,7 @@ jobs:
             all[$variant]=$(tr ' ' '\n' <<<"$distros" | sort | xargs)
           done < <(./build.sh --print-variants)
           {
-            echo "Linux $VERSION (LTS) for older Debian, Ubuntu, RHEL-family and openSUSE Leap releases."
+            echo "Linux $VERSION (LTS) for older Debian, Ubuntu and RHEL-family releases."
             echo
             echo -n "Kernel changes: [ChangeLog-$VERSION](https://cdn.kernel.org/pub/linux/kernel/v$major.x/ChangeLog-$VERSION)"
             if [ -n "$prev" ]; then
@@ -392,7 +392,7 @@ jobs:
             echo "distro's compatibility checks, booted in QEMU on the oldest supported CPU and"
             echo "with the distro's own userspace. This shows that each distro boots, not that it"
             echo "works in real use. Results and skipped tests: [build run]($repo/actions/runs/$GITHUB_RUN_ID)."
-            # Same order as the README: deb, deb-686-pae, el, suse.
+            # Same order as the README: deb, deb-686-pae, el.
             jq -r '.include | sort_by(.variant)[] | [.variant, .format, .suffix, .distros, .title] | @tsv' <<<"$MATRIX" |
             while IFS=$'\t' read -r variant fmt suffix distros title; do
               case $fmt in
@@ -425,12 +425,6 @@ jobs:
               echo
               echo "# on the old target"
               echo "$install ${names[*]}"
-              # openSUSE: kernel-install leaves no initrd where GRUB looks, and
-              # GRUB ignores its boot entries (see README).
-              if [ "$variant" = suse ]; then
-                echo "sudo dracut -f /boot/initrd-$VERSION$suffix $VERSION$suffix"
-                echo "sudo grub2-mkconfig -o /boot/grub2/grub.cfg"
-              fi
               echo '```'
             done
             echo

@@ -1,8 +1,8 @@
 # lts-linux-kernel-backports
 
 Build the latest longterm (LTS) Linux kernel and package it so it installs and
-boots on older Debian, Ubuntu, RHEL-family and openSUSE Leap releases,
-including ones whose own kernels are long out of support.
+boots on older Debian, Ubuntu and RHEL-family releases, including ones whose
+own kernels are long out of support.
 
 ## Why
 
@@ -45,8 +45,6 @@ and keep the distribution's own kernel installed as a fallback.
 | CentOS Stream 9         |        |     |            |       –       |     –      |         –         |
 | Rocky Linux 9           |        |     |            |       –       |     –      |         –         |
 | AlmaLinux 9             |        |     |            |       –       |     –      |         –         |
-| openSUSE Leap 42.3      |        |     |            |       –       |     –      |         –         |
-| openSUSE Leap 15.0-15.6 |        |     |            |       –       |     –      |         –         |
 
 ✅: someone installed a release (v6.12.120-2 or later) by hand on that
 distribution, in a VMware VM, a KVM/QEMU VM or on bare metal, and it booted
@@ -93,11 +91,11 @@ v=6.12.121 r=1
 sudo dpkg -i linux-*-$v-plopaur-lts-deb_$v-${r}_amd64.deb
 ```
 
-CentOS / Rocky Linux / AlmaLinux (`el`) and openSUSE Leap (`suse`):
+CentOS / Rocky Linux / AlmaLinux (`el`):
 
 ```sh
 # on a recent machine: download and check
-v=6.12.121 r=1 k=el          # k=suse for openSUSE
+v=6.12.121 r=1 k=el
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all "$base/kernel-${v}_plopaur_lts_$k-$r.x86_64.rpm" "$base/SHA256SUMS"
 grep " kernel-${v}_plopaur_lts_$k-" SHA256SUMS | sha256sum -c -
@@ -108,24 +106,6 @@ v=6.12.121 r=1 k=el
 sudo rpm -ivh kernel-${v}_plopaur_lts_$k-$r.x86_64.rpm
 sudo grubby --default-kernel     # RHEL family: %post ran kernel-install (dracut + boot entry)
 ```
-
-### openSUSE Leap: initrd and boot menu
-
-The rpm's %post runs `kernel-install`, but on openSUSE that does not leave a
-usable initrd: Leap 15.6 writes `/boot/initrd-<version>`, while Leap 42.3 and
-older 15.x put it into `/boot/<machine-id>/<version>/initrd`, where openSUSE's
-GRUB does not look. After `rpm -ivh`, create the initrd and regenerate the
-GRUB menu:
-
-```sh
-k=6.12.121-plopaur-lts-suse                     # uname -r of the new kernel
-sudo dracut -f /boot/initrd-$k $k
-sudo grub2-mkconfig -o /boot/grub2/grub.cfg
-```
-
-The openSUSE default is `GRUB_DEFAULT=saved`: pick the kernel once in the menu
-or set it with `grub2-set-default`. A leftover `/boot/<machine-id>/` directory
-from `kernel-install` can be removed; uninstalling the rpm removes it too.
 
 ### Checking the downloads
 
@@ -148,19 +128,17 @@ from `kernel-install` can be removed; uninstalling the rpm removes it too.
 
 `linux-headers` / `kernel-devel` are only needed to build external modules
 (e.g. DKMS). Do **not** install the rpm `kernel-headers`: it obsoletes
-CentOS's own `kernel-headers`, which glibc-headers is built against, and on
-openSUSE its files belong to `linux-glibc-devel`.
+CentOS's own `kernel-headers`, which glibc-headers is built against.
 
 Building external modules on the target needs **gcc 14 or later**: the kernel
 is built with gcc 15, and module builds use its compiler flags (e.g.
 `-fmin-function-alignment`). The host programs in these packages (modpost,
 sign-file, objtool, ...) are statically linked, so the target's glibc does not
 matter. gcc 14 is available on Ubuntu 24.04 (`gcc-14`), Rocky/AlmaLinux/CentOS
-Stream 8 and 9 (`gcc-toolset-14`, then `source /opt/rh/gcc-toolset-14/enable`)
-and openSUSE Leap 15.6 (`gcc14`). On Debian 7-12, Ubuntu 14.04-22.04, CentOS 7
-and Leap 42.3 there is none: build external modules on a recent machine
-against the same `linux-headers` package instead, or include them in the
-kernel config.
+Stream 8 and 9 (`gcc-toolset-14`, then `source /opt/rh/gcc-toolset-14/enable`).
+On Debian 7-12, Ubuntu 14.04-22.04 and CentOS 7 there is none: build external
+modules on a recent machine against the same `linux-headers` package instead,
+or include them in the kernel config.
 
 ### Secure Boot
 
@@ -183,7 +161,7 @@ sudo sbsign --key MOK.key --cert MOK.pem --output /boot/vmlinuz-<uname -r> /boot
 ```
 
 `sbsign` is in the `sbsigntool` package (Debian/Ubuntu) or `sbsigntools`
-(EPEL, openSUSE); keep `MOK.key` off the machine if you can.
+(EPEL); keep `MOK.key` off the machine if you can.
 
 With Secure Boot on, the kernel also loads only signed modules (the IMA
 architecture policy enforces module signatures then, although
@@ -199,7 +177,7 @@ Without Secure Boot, unsigned modules load and only taint the kernel.
 
 ## Variants
 
-All distros share four kernel builds (variants); every distro of a variant
+All distros share three kernel builds (variants); every distro of a variant
 gets the same packages, built from `configs/<variant>.config`:
 
 | Variant       | For                                     | Kernel release (`uname -r`)         | Format       | Default LSM |
@@ -207,7 +185,6 @@ gets the same packages, built from `configs/<variant>.config`:
 | `deb`         | Debian 7-12, Ubuntu 14.04-24.04         | `<version>-plopaur-lts-deb`         | .deb, amd64  | AppArmor    |
 | `deb-686-pae` | Debian 7-12, Ubuntu 14.04-18.04         | `<version>-plopaur-lts-deb-686-pae` | .deb, i386   | AppArmor    |
 | `el`          | CentOS 7-9, Rocky Linux, AlmaLinux 8-9  | `<version>-plopaur-lts-el`          | .rpm, x86_64 | SELinux     |
-| `suse`        | openSUSE Leap 42.3, 15.0-15.6           | `<version>-plopaur-lts-suse`        | .rpm, x86_64 | AppArmor    |
 
 The 64-bit configs differ only in the default security module, which is the
 one the distribution's own kernels use: with SELinux on the RHEL family, file
@@ -226,13 +203,11 @@ kernel comes from and it can never be mistaken for a distribution kernel:
 Debian/Ubuntu:  Linux host 6.12.121-plopaur-lts-deb #1 SMP PREEMPT_DYNAMIC ... x86_64 GNU/Linux
 32-bit:         Linux host 6.12.121-plopaur-lts-deb-686-pae #1 SMP PREEMPT_DYNAMIC ... i686 GNU/Linux
 RHEL family:    Linux host 6.12.121-plopaur-lts-el #1 SMP PREEMPT_DYNAMIC ... x86_64 x86_64 x86_64 GNU/Linux
-openSUSE:       Linux host 6.12.121-plopaur-lts-suse #1 SMP PREEMPT_DYNAMIC ... x86_64 x86_64 x86_64 GNU/Linux
 ```
 
 `#1` is the package revision. Packages: `linux-image-<version>-plopaur-lts-deb`,
-`linux-headers-...` and `linux-libc-dev` (deb); `kernel-<version>_plopaur_lts_el`
-or `kernel-<version>_plopaur_lts_suse`, `kernel-devel` and `kernel-headers` (rpm,
-which does not allow `-` in versions).
+`linux-headers-...` and `linux-libc-dev` (deb); `kernel-<version>_plopaur_lts_el`,
+`kernel-devel` and `kernel-headers` (rpm, which does not allow `-` in versions).
 
 ## Building it yourself
 
@@ -275,9 +250,8 @@ What it does:
      default. `deb-686-pae` is cross-compiled
      (`ARCH=i386 CROSS_COMPILE=i686-linux-gnu-`), and the host programs in its
      `linux-headers` package are built as i386 binaries.
-   - rpm (`lib/rpm.sh`): `make binrpm-pkg`, made readable by rpm 4.11 (CentOS 7,
-     Leap 42.3) and later: rpm v4 package format, gzip payload and sha256 file
-     digests.
+   - rpm (`lib/rpm.sh`): `make binrpm-pkg`, made readable by rpm 4.11 (CentOS 7)
+     and later: rpm v4 package format, gzip payload and sha256 file digests.
    - All host programs in the headers packages (modpost, sign-file, ...) are
      linked statically (`HOSTLDFLAGS=-static`,
      `HOSTPKG_CONFIG="pkg-config --static"`), so they run on the target's old
@@ -347,7 +321,7 @@ CI runs both tests below for every distro of each build. A boot that does not
 finish fails the build, and no release is made. If a distro's image or package
 mirror cannot be reached (exit status 3), its test is skipped with a warning
 in the run summary. One image per table row is booted (CentOS 8 for CentOS 8 /
-Stream 8, Leap 15.6 for Leap 15.0-15.6).
+Stream 8).
 
 ### Boot test
 
@@ -363,7 +337,7 @@ userspace of a distribution: in a container of the distro's image
 (`TEST_IMAGE` in `distros/<distro>.conf`) it installs the init system, udev and
 the initrd tool (`TEST_SETUP`), then the kernel package with the distro's own
 tools (`dpkg -i` with initramfs-tools, or `rpm -i` plus `dracut`), and adds a
-boot hook (`rc.local`, a systemd unit on openSUSE). The container's file system
+boot hook (`rc.local`). The container's file system
 becomes an ext4 disk (`mke2fs -d`, no root needed) that QEMU boots with that
 kernel and initrd. The test passes when the hook reports `LTS-BOOT-OK <uname -r>`
 on the console, i.e. initrd, root mount, init and udev all worked; failed
@@ -412,10 +386,6 @@ Distro-specific checks:
   check nftables (`NF_TABLES`, `NFT_COMPAT`) instead of legacy iptables,
   because firewalld uses nftables there. Stream 9 also checks `CGROUP_BPF`,
   which cgroup v2 (its default) needs for device control.
-- Both openSUSE Leap targets check Btrfs (the default root fs, loaded from the
-  initrd), XFS, xz-compressed initrds (openSUSE's dracut default), AppArmor and
-  audit; Leap 42.3 also legacy iptables for SuSEfirewall2, Leap 15 also
-  nftables for firewalld.
 
 When a new kernel series adds options, run with `--save-config` to write the
 resolved config back to `configs/<variant>.config`, then review and commit the diff.
@@ -425,7 +395,7 @@ resolved config back to `configs/<variant>.config`, then review and commit the d
 Create `distros/<name>.conf`:
 
 ```sh
-VARIANT=deb        # or el, suse; several: VARIANT="deb deb-686-pae"
+VARIANT=deb        # or el; several: VARIANT="deb deb-686-pae"
 REQUIRED_OPTS=( CONFIG_DEVTMPFS=y CONFIG_MODULE_COMPRESS=n ... )
 # optional, for tests/distro-test.sh:
 TEST_IMAGE=docker.io/debian/eol:buster
@@ -486,7 +456,7 @@ Manual runs always build; they only publish a release with `-f release=true`.
 To re-release a version (e.g. after a config change), raise the revision.
 
 ```sh
-gh workflow run build.yml                                   # latest 6.12.x, all distros (four variants)
+gh workflow run build.yml                                   # latest 6.12.x, all distros (three variants)
 gh workflow run build.yml -f version=6.12.120
 gh workflow run build.yml -f distros="centos-7 rocky-9"     # only these targets (builds el only)
 gh workflow run build.yml -f release=true                   # build and publish a release
@@ -502,8 +472,8 @@ lib/common.sh     paths, logging, distro and variant loading, prerequisite check
 lib/fetch.sh      version lookup, download, signature check, unpacking
 lib/config.sh     olddefconfig and compatibility checks
 lib/deb.sh        .deb packaging
-lib/rpm.sh        .rpm packaging (CentOS 7, Leap 42.3 and later)
-configs/          kernel configs per variant (deb, deb-686-pae, el, suse)
+lib/rpm.sh        .rpm packaging (CentOS 7 and later)
+configs/          kernel configs per variant (deb, deb-686-pae, el)
 variants/         per-variant settings: format, kernel suffix, config
 distros/          per-distro settings: variant, compatibility checks, test image
 tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or i686+PAE)
