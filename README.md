@@ -231,11 +231,12 @@ storage (`hv_storvsc`), network (`hv_netvsc`), keyboard, mouse, display,
 memory balloon, the integration services (`hv_utils`) and vsock. The 64-bit
 variants also have PCI passthrough and Accelerated Networking (`pci-hyperv`,
 `mana` for Azure's MANA network adapter). None of this has been booted on
-Hyper-V: CI runs QEMU, which has no VMBus devices. The
-[userspace boot test](#userspace-boot-test) only checks that `hv_vmbus` and
+real Hyper-V. The [userspace boot test](#userspace-boot-test) boots the 64-bit
+kernels on QEMU's Hyper-V emulation, which covers Hyper-V detection, its
+clocksource, the VMBus and the balloon driver, but QEMU has no Hyper-V storage
+or network devices: for those the test only checks that `hv_vmbus` and
 `hv_storvsc` are built in or in the initrd; without them the VM finds no root
-disk.
-Test reports from Hyper-V or Azure are welcome.
+disk. Test reports from Hyper-V or Azure are welcome.
 
 - **Secure Boot:** Hyper-V generation 2 VMs boot with Secure Boot on by
   default, and so do Azure Trusted Launch VMs, so the new kernel does not start
@@ -486,6 +487,16 @@ The test also lists the initrd (`lsinitramfs`, `lsinitrd`) and fails if
 finds no root disk (see [Hyper-V and Azure](#hyper-v-and-azure)), and QEMU
 cannot boot that path itself.
 
+With `TEST_HYPERV=1` (set in CI) a 64-bit kernel boots a second time, under
+KVM with Hyper-V enlightenments (`-cpu host,hv-relaxed,...,hv-synic,hv-stimer,...`)
+and QEMU's VMBus with a Hyper-V balloon (`-device vmbus-bridge -device
+hv-balloon`). The hook then checks that the kernel detected Hyper-V, offers the
+`hyperv_clocksource_tsc_page` clocksource, found devices on the VMBus and bound
+`hv_balloon` to the balloon (loaded by the distro's udev when it is a module).
+A failed check fails the test; the console log goes to
+`<TEST_LOG without .log>-hyperv.log`. It needs KVM, as QEMU's VMBus needs KVM's
+Hyper-V SynIC; 32-bit kernels skip it.
+
 64-bit kernels run under KVM when `/dev/kvm` is writable (about a minute per
 distro), otherwise emulated (a few minutes). 32-bit kernels are always
 emulated: under nested KVM on AMD hosts, such as the GitHub runners, every
@@ -496,6 +507,7 @@ boot fine emulated. `TEST_ACCEL=kvm` or `TEST_ACCEL=tcg` overrides the choice.
 ```sh
 tests/distro-test.sh debian-buster-10 out/deb
 TEST_LOG=boot.log tests/distro-test.sh centos-7 out/el    # keep the console log
+TEST_HYPERV=1 tests/distro-test.sh centos-stream-9 out/el   # also on QEMU's Hyper-V emulation (KVM)
 ```
 
 In CI the results are listed in the run summary, and the console logs are

@@ -25,7 +25,13 @@
 # initrd must contain hv_vmbus and hv_storvsc (unless built in), without which a
 # Hyper-V or Azure VM finds no root disk; QEMU cannot boot that path, so only
 # the contents are checked (listed with the distro's lsinitramfs or lsinitrd).
-# TEST_LOG=<file> saves the console output, TEST_TIMEOUT the boot timeout (s).
+# TEST_HYPERV=1 boots 64-bit kernels a second time, under KVM with Hyper-V
+# enlightenments and QEMU's VMBus with a Hyper-V balloon device, and checks
+# that the kernel detects Hyper-V, offers the Hyper-V clocksource, finds the
+# VMBus and binds hv_balloon. QEMU has no Hyper-V storage or network devices.
+# 32-bit kernels skip it; without KVM it cannot run (VMBus needs KVM's SynIC).
+# TEST_LOG=<file> saves the console output (the Hyper-V boot's goes to
+# <file without .log>-hyperv.log), TEST_TIMEOUT the boot timeout (s).
 # Exit status: 0 passed, 1 boot failed, 3 setup failed (image or mirror not
 # reachable, package install failed): says nothing about the kernel.
 # Needs podman or docker, qemu-system-x86, e2fsprogs >= 1.47.1, GNU tar.
@@ -41,6 +47,7 @@ TEST_IMAGE="" TEST_SETUP=""
 . "$DISTRO_DIR/$distro.conf"
 [ -n "$TEST_IMAGE" ] || die "$distro has no TEST_IMAGE; no userspace boot test for it"
 case ${TEST_ACCEL:-auto} in kvm|tcg|auto) ;; *) die "TEST_ACCEL must be kvm, tcg or auto" ;; esac
+case ${TEST_HYPERV:-0} in 0|1) ;; *) die "TEST_HYPERV must be 0 or 1" ;; esac
 
 # The package in <package-dir> decides the variant (64-bit or 32-bit).
 pkg="" arch=""
@@ -60,6 +67,14 @@ case $arch in
     i386|i686)    platform=linux/386   qemu=qemu-system-i386 ;;
     *)            die "unsupported architecture '$arch'" ;;
 esac
+hyperv=${TEST_HYPERV:-0}
+if [ "$hyperv" = 1 ]; then
+    if [ "$platform" != linux/amd64 ]; then
+        log "TEST_HYPERV=1: no Hyper-V boot for a 32-bit kernel"; hyperv=0
+    elif [ "${TEST_ACCEL:-auto}" = tcg ] || [ ! -w /dev/kvm ]; then
+        die "TEST_HYPERV=1 needs KVM (/dev/kvm writable, TEST_ACCEL not tcg)"
+    fi
+fi
 variant=""
 for v in $VARIANT; do
     load_variant "$v"
@@ -144,6 +159,28 @@ cat > /usr/local/sbin/lts-boot-ok <<'HOOK'
         echo "LTS-CGROUP1 $ctl $res"
         [ -z "$mnt" ] || { umount "$mnt"; rmdir "$mnt"; }
     done
+    # Hyper-V boot (lts.hyperv on the command line): QEMU's Hyper-V emulation.
+    if grep -q 'lts\.hyperv' /proc/cmdline; then
+        res=missing
+        dmesg | grep -q 'Hypervisor detected: Microsoft Hyper-V' && res=ok
+        echo "LTS-HYPERV detected $res"
+        res=missing cs=/sys/devices/system/clocksource/clocksource0
+        grep -q hyperv_clocksource_tsc_page "$cs/available_clocksource" 2>/dev/null && res=ok
+        echo "LTS-HYPERV clocksource $res (in use: $(cat "$cs/current_clocksource" 2>/dev/null))"
+        res=missing
+        [ -z "$(ls /sys/bus/vmbus/devices 2>/dev/null)" ] || res=ok
+        echo "LTS-HYPERV vmbus $res"
+        # udev loads hv_balloon for the device; give it a few seconds.
+        res=missing i=0
+        while [ $i -lt 15 ]; do
+            for l in /sys/bus/vmbus/drivers/hv_balloon/*; do
+                [ -e "$l/class_id" ] && res=ok
+            done
+            [ $res = missing ] || break
+            sleep 1; i=$((i + 1))
+        done
+        echo "LTS-HYPERV hv_balloon $res"
+    fi
 } > /dev/ttyS0 2>&1
 sync
 poweroff -f
@@ -193,18 +230,29 @@ case ${TEST_ACCEL:-auto} in
     auto) if [ -w /dev/kvm ] && [ "$platform" = linux/amd64 ]; then accel=(-enable-kvm) cpu=host; fi ;;
     *)    die "TEST_ACCEL must be kvm, tcg or auto" ;;   # checked at the start already
 esac
-log "booting $kver with $distro userspace (${accel[*]:-TCG, slow})"
-# selinux=0: the image's files have no SELinux labels.
-timeout "${TEST_TIMEOUT:-1200}" "$qemu" "${accel[@]}" -cpu "$cpu" -m 2048 -smp 2 \
-    -nographic -no-reboot -kernel "$work/boot/lts-test-vmlinuz" \
-    -initrd "$work/boot/lts-test-initrd" \
-    -drive file="$work/disk.img",if=virtio,format=raw \
-    -append "root=/dev/vda rw console=ttyS0 panic=-1 selinux=0 net.ifnames=0" \
-    </dev/null > "$work/boot.log" 2>&1 || true
-tr -d '\r' < "$work/boot.log" > "$work/boot.txt"
-# TEST_LOG=<file> keeps the console output (CI uploads it).
-[ -z "${TEST_LOG:-}" ] || cp "$work/boot.txt" "$TEST_LOG"
 
+# boot <name> <cpu> <extra kernel args> [<extra QEMU args>...]: console in
+# $work/<name>.txt, and in TEST_LOG (<name> other than boot: -<name>.log).
+boot() {
+    local name=$1 bcpu=$2 args=$3
+    shift 3
+    # selinux=0: the image's files have no SELinux labels.
+    timeout "${TEST_TIMEOUT:-1200}" "$qemu" "${accel[@]}" -cpu "$bcpu" -m 2048 -smp 2 \
+        -nographic -no-reboot -kernel "$work/boot/lts-test-vmlinuz" \
+        -initrd "$work/boot/lts-test-initrd" \
+        -drive file="$work/disk.img",if=virtio,format=raw "$@" \
+        -append "root=/dev/vda rw console=ttyS0 panic=-1 selinux=0 net.ifnames=0${args:+ $args}" \
+        </dev/null > "$work/$name.log" 2>&1 || true
+    tr -d '\r' < "$work/$name.log" > "$work/$name.txt"
+    # TEST_LOG=<file> keeps the console output (CI uploads it).
+    if [ -n "${TEST_LOG:-}" ]; then
+        if [ "$name" = boot ]; then cp "$work/$name.txt" "$TEST_LOG"
+        else cp "$work/$name.txt" "${TEST_LOG%.log}-$name.log"; fi
+    fi
+}
+
+log "booting $kver with $distro userspace (${accel[*]:-TCG, slow})"
+boot boot "$cpu" ""
 if grep -aq "^LTS-BOOT-OK $kver" "$work/boot.txt"; then
     grep -a 'LTS-FAILED-UNIT' "$work/boot.txt" | sed 's/^LTS-FAILED-UNIT /failed unit: /' >&2 || true
     grep -a '^LTS-CGROUP1 ' "$work/boot.txt" | sed 's/^LTS-CGROUP1 /cgroup v1 controller: /' >&2 || true
@@ -220,3 +268,22 @@ else
     tail -n 60 "$work/boot.txt" >&2
     die "distro test FAILED: $distro did not finish booting $kver (console above)"
 fi
+
+[ "$hyperv" = 1 ] || exit 0
+# Second boot on the same disk, with the Hyper-V enlightenments the Linux
+# Hyper-V code uses (VMBus needs SynIC and VP index, its timers stimer) and
+# QEMU's VMBus with a balloon device; log_buf_len keeps early dmesg lines.
+log "booting $kver with $distro userspace on QEMU's Hyper-V emulation"
+hv="hv-relaxed,hv-vapic,hv-spinlocks=0x1fff,hv-vpindex,hv-runtime,hv-time,hv-synic"
+hv="$hv,hv-stimer,hv-tlbflush,hv-ipi,hv-frequencies,hv-reset,hv-crash"
+boot hyperv "$cpu,$hv" "lts.hyperv log_buf_len=4M" -device vmbus-bridge -device hv-balloon
+if ! grep -aq "^LTS-BOOT-OK $kver" "$work/hyperv.txt"; then
+    tail -n 60 "$work/hyperv.txt" >&2
+    die "distro test FAILED: $distro did not finish booting $kver on QEMU's Hyper-V emulation (console above)"
+fi
+grep -a '^LTS-HYPERV ' "$work/hyperv.txt" | sed 's/^LTS-HYPERV /Hyper-V: /' >&2 || true
+if [ "$(grep -ac '^LTS-HYPERV ' "$work/hyperv.txt")" -ne 4 ] ||
+   grep -aq '^LTS-HYPERV [a-z_]* missing' "$work/hyperv.txt"; then
+    die "distro test FAILED: $distro boots $kver on QEMU's Hyper-V emulation, but a Hyper-V check failed"
+fi
+log "Hyper-V test passed: $kver detects Hyper-V and binds hv_balloon on QEMU's VMBus"
