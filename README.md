@@ -26,13 +26,13 @@ and keep the distribution's own kernel installed as a fallback.
 
 | Distro                  | VMware | KVM | Bare metal | VMware 32-bit | KVM 32-bit | Bare metal 32-bit |
 |-------------------------|:------:|:---:|:----------:|:-------------:|:----------:|:-----------------:|
-| Debian 7 "wheezy"       |   x    |     |            |               |            |                   |
+| Debian 7 "wheezy"       | [x](https://github.com/plopaur/lts-linux-kernel-backports/issues/4) |     |            |               |            |                   |
 | Debian 8 "jessie"       |        |     |            |               |            |                   |
 | Debian 9 "stretch"      |        |     |            |               |            |                   |
-| Debian 10 "buster"      |   x    |     |            |               |            |                   |
+| Debian 10 "buster"      | [x](https://github.com/plopaur/lts-linux-kernel-backports/issues/5) |     |            |               |            |                   |
 | Debian 11 "bullseye"    |        |     |            |               |            |                   |
 | Debian 12 "bookworm"    |        |     |            |               |            |                   |
-| Ubuntu 14.04 "trusty"   |   x    |     |            |               |            |                   |
+| Ubuntu 14.04 "trusty"   | [x](https://github.com/plopaur/lts-linux-kernel-backports/issues/6) |     |            |               |            |                   |
 | Ubuntu 16.04 "xenial"   |        |     |            |               |            |                   |
 | Ubuntu 18.04 "bionic"   |        |     |            |               |            |                   |
 | Ubuntu 20.04 "focal"    |        |     |            |       –       |     –      |         –         |
