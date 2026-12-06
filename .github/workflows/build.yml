@@ -1,12 +1,12 @@
 name: Build kernel packages
 
-# Builds every distro, the nightly run only when a new kernel version is out
+# Builds every distro, the scheduled run only when a new kernel version is out
 # (see "Releases" below). A manual run can build only some distros with the
 # "distros" input, e.g. for a quick test of one variant.
 # Distros are grouped by build variant (variants/*.conf): each variant is compiled
 # once, in its own job, and its packages serve all of its distros.
 #
-# Releases: the nightly run looks up the latest point release of SERIES on
+# Releases: the scheduled run looks up the latest point release of SERIES on
 # kernel.org and checks whether a release v<version>-<any revision> exists.
 # If one does, nothing is built (the run takes seconds). If not, it builds
 # revision 1 and publishes a GitHub Release with all packages. Manual runs
@@ -34,9 +34,13 @@ on:
         type: boolean
         default: false
   schedule:
-    # Every night at 02:37 UTC (03:37 CET, 04:37 CEST): off-peak, and not on the
+    # Every 3 hours from 05:37 to 20:37 UTC. kernel.org publishes stable releases
+    # between about 04:00 and 19:00 UTC (6.12.77-6.12.121, Mar-Dec 2026: mostly
+    # 09-16 UTC), so a new one is built within about 3 hours. A run without a
+    # new version ends after seconds; one that finds a build still running
+    # waits for it (concurrency below) and then finds its release. Not on the
     # full hour, when GitHub delays or drops many scheduled runs.
-    - cron: "37 2 * * *"
+    - cron: "37 5-20/3 * * *"
 
 permissions:
   contents: read
@@ -50,7 +54,7 @@ concurrency:
 env:
   PKG_MAINTAINER_NAME: Philipp Lopaur
   PKG_MAINTAINER_EMAIL: pl@loon.at
-  # Kernel series of the nightly run (and default of manual runs).
+  # Kernel series of the scheduled run (and default of manual runs).
   SERIES: "6.12"
 
 jobs:
@@ -82,7 +86,7 @@ jobs:
         env:
           WANTED: ${{ inputs.distros }}
         run: |
-          # Empty (also in nightly runs) or "all": every distro.
+          # Empty (also in scheduled runs) or "all": every distro.
           wanted=$WANTED
           { [ -z "$wanted" ] || [ "$wanted" = all ]; } && wanted=$(./build.sh --list)
           for d in $wanted; do
@@ -110,7 +114,7 @@ jobs:
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then exists=true; else exists=false; fi
           if [ "$EVENT" = schedule ]; then
-            # Nightly run: only build versions without any release yet; a later
+            # Scheduled run: only build versions without any release yet; a later
             # revision (v<version>-2, -3, ...) counts too.
             # (No pipe into grep: if listing the releases fails, the step fails
             # instead of building a duplicate release.)
@@ -305,7 +309,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  # Runs only when every build job succeeded; otherwise the next nightly run retries.
+  # Runs only when every build job succeeded; otherwise the next scheduled run retries.
   release:
     needs: [resolve, build]
     if: needs.resolve.outputs.release == 'true'

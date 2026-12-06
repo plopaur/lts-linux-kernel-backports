@@ -498,10 +498,11 @@ commit SHAs; Dependabot proposes updates monthly.
 
 `.github/workflows/build.yml` builds the variants needed by all distros (or,
 in a manual run, only by those given in `distros`), one job per variant, in parallel on GitHub-hosted runners, and
-uploads the packages as workflow artifacts (kept 30 days). It runs every
-night at 02:37 UTC (off-peak) to pick up new point releases of the series in
+uploads the packages as workflow artifacts (kept 30 days). It runs every 3
+hours from 05:37 to 20:37 UTC to pick up new point releases of the series in
 `SERIES` (currently only 6.12), or manually with an optional
-version/revision/distros.
+version/revision/distros. kernel.org publishes stable releases between about
+04:00 and 19:00 UTC, so a new one is built within about 3 hours.
 
 Each job ends with a short report in the run summary: build time, peak disk
 use and package size. A build takes about 1.5-2 hours per variant (first runs,
@@ -512,14 +513,14 @@ public repositories.
 
 ### Releases
 
-The nightly run looks up the latest 6.12 point release on kernel.org and checks
+The scheduled run looks up the latest 6.12 point release on kernel.org and checks
 whether a GitHub Release of it exists, in any revision (`v6.12.121-1`,
 `v6.12.121-2`, ...). If one does, nothing is built and the run ends after a few
 seconds. If not, it builds revision 1 for every distro and, when all builds
 succeed (including the boot tests), publishes a release with every package, the
 kernel source tarball and its signature, a `SHA256SUMS` file and a signed build
 provenance attestation for each of these files. If a build fails, no release
-is made and the next night's run tries again.
+is made and the next scheduled run tries again.
 
 Manual runs always build; they only publish a release with `-f release=true`.
 To re-release a version (e.g. after a config change), raise the revision.
