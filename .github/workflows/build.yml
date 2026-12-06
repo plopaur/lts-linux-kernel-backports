@@ -420,7 +420,15 @@ jobs:
               echo '```'
             done
             echo
-            echo "Which distros have booted which release, in CI, in VMs and on hardware, is in the"
+            echo "Checked by CI before this release, for every distro above: the packages are"
+            echo "built with the distro's compatibility checks, the kernel boots in QEMU on the"
+            echo "baseline CPU, and the distro's own userspace boots with it (installed with the"
+            echo "distro's tools; initrd, root mount, init, udev and the cgroup v1 memory and"
+            echo "cpuset controllers must work). This shows that each distro boots, not that it"
+            echo "works in real use. Details and skipped tests (image or mirror unreachable) are in"
+            echo "the summary of [the build run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+            echo
+            echo "Tests by hand in VMs and on hardware are in the"
             echo "[distro table of the README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/README.md#targets)."
             echo "Tested this release on a distro, in a VM or on hardware? Please open a"
             echo "[test report]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/new?template=test-report.yml)"
