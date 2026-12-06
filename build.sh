@@ -24,7 +24,6 @@ Usage: $(basename "$0") [options]
   -j, --jobs N          parallel make jobs (default: nproc)
   -r, --revision N      package revision, e.g. 6.12.119-N (default: 1)
       --no-verify       skip GPG signature verification
-      --save-config     write the resolved .config back to configs/<variant>.config
       --keep-build      keep build/<variant>/ after a successful build
       --config-only     stop after config + compatibility check (no compile)
       --print-version   only print the resolved kernel version and exit
@@ -46,7 +45,6 @@ FORMAT=""
 JOBS=$(nproc)
 REVISION=1
 VERIFY=1
-SAVE_CONFIG=0
 KEEP_BUILD=0
 PRINT_VERSION=0
 PRINT_VARIANTS=0
@@ -62,7 +60,6 @@ while [ $# -gt 0 ]; do
         -j|--jobs)      JOBS=${2:?}; shift ;;
         -r|--revision)  REVISION=${2:?}; shift ;;
         --no-verify)    VERIFY=0 ;;
-        --save-config)  SAVE_CONFIG=1 ;;
         --keep-build)   KEEP_BUILD=1 ;;
         --config-only)  CONFIG_ONLY=1; KEEP_BUILD=1 ;;
         --print-version) PRINT_VERSION=1 ;;
@@ -151,7 +148,6 @@ for v in "${VARIANTS[@]}"; do
         log "checking compatibility options for $d"
         check_required "$src" "${REQUIRED_OPTS[@]}"
     done
-    [ "$SAVE_CONFIG" = 1 ] && save_config "$src" "$cfg"
     if [ "$CONFIG_ONLY" = 1 ]; then
         log "config ready in ${src#"$ROOT_DIR"/}/.config"
         continue

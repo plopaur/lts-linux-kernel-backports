@@ -36,17 +36,3 @@ check_required() {
     [ "$failed" = 0 ] || die "compatibility check failed; adjust configs/ or the distro's REQUIRED_OPTS"
     log "compatibility options OK (${#} checked)"
 }
-
-# save_config <srcdir> <config-file>: store resolved config back into the repo.
-save_config() {
-    # Keep the license header of the existing file (the kernel's .config has
-    # none). Without the "# Linux/x86 <version> Kernel Configuration" line: the
-    # config is kept across versions, the line would only show when it was last
-    # saved.
-    local header=""
-    [ -f "$2" ] && header=$(sed -n '/^# \(SPDX-License-Identifier:\|Copyright \)/!q; p' "$2")
-    { [ -z "$header" ] || printf '%s\n' "$header"
-      sed '/^# Linux\/[a-z0-9_]* [0-9.]* Kernel Configuration$/d' "$1/.config"
-    } > "$2.tmp" && mv "$2.tmp" "$2"
-    log "saved resolved config to ${2#"$ROOT_DIR"/}"
-}

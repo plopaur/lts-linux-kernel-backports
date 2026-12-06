@@ -495,10 +495,7 @@ git diff configs/ reference/REBASE.md                  # review, then commit
 
 Both scripts need only Python 3 and the kernel tree; `make olddefconfig` runs
 with the host gcc, also for the 32-bit variant. A `rebase.py` run takes about
-1.5 minutes for all variants. `build.sh --save-config` writes the config
-resolved by a build back to `configs/<variant>.config`; the file is then no
-longer the generated one, and the config check reports every option that
-differs until `rebase.py` runs again.
+1.5 minutes for all variants.
 
 ### Config check
 
