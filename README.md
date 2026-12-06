@@ -224,6 +224,44 @@ with one is refused. `sudo keyctl show %:.machine` (package `keyutils`) lists
 the MOKs the kernel trusts for modules.
 Without Secure Boot, unsigned modules load and only taint the kernel.
 
+### Hyper-V and Azure
+
+All variants have the Hyper-V and Azure guest drivers as modules: VMBus,
+storage (`hv_storvsc`), network (`hv_netvsc`), keyboard, mouse, display,
+memory balloon, the integration services (`hv_utils`) and vsock. The 64-bit
+variants also have PCI passthrough and Accelerated Networking (`pci-hyperv`,
+`mana` for Azure's MANA network adapter). None of this has been booted on
+Hyper-V: CI runs QEMU, which has no VMBus devices. The
+[userspace boot test](#userspace-boot-test) only checks that `hv_vmbus` and
+`hv_storvsc` are built in or in the initrd; without them the VM finds no root
+disk.
+Test reports from Hyper-V or Azure are welcome.
+
+- **Secure Boot:** Hyper-V generation 2 VMs boot with Secure Boot on by
+  default, and so do Azure Trusted Launch VMs, so the new kernel does not start
+  there until Secure Boot is turned off in the VM's security settings or the
+  kernel is signed with a MOK (see [Secure Boot](#secure-boot)). Generation 1
+  VMs have no Secure Boot.
+- **Integration service daemons** (KVP: the host sees the guest's IP addresses
+  and name; VSS: consistent backups) come from the distribution. Debian's and
+  the RHEL family's `hyperv-daemons` work with any kernel. Ubuntu's
+  `linux-cloud-tools-common` only has wrapper scripts that start
+  `/usr/lib/linux-tools/$(uname -r)/<daemon>`, so with the new kernel they stop
+  with `hv_kvp_daemon not found for kernel ...`. The stock kernel's daemons
+  use interfaces 6.12 still has; linking them for the new kernel should work
+  (not tested):
+
+  ```sh
+  new=6.12.121-plopaur-lts-ubuntu
+  old=$(dirname "$(ls /usr/lib/linux-tools/*/hv_kvp_daemon | sort -V | tail -n 1)")
+  sudo mkdir -p /usr/lib/linux-tools/$new
+  for f in hv_kvp_daemon hv_vss_daemon lsvmbus; do sudo ln -s "$old/$f" /usr/lib/linux-tools/$new/; done
+  ```
+- **File copy from the host** (`Copy-VMFile`, guest service interface) does
+  not work with the daemons of these releases: since 6.10 the kernel has no
+  `hv_fcopy` driver any more; file copy goes through `uio_hv_generic` and the
+  new `hv_fcopy_uio_daemon`, which none of them ships.
+
 ## Variants
 
 All distros share four kernel builds (variants); every distro of a variant
@@ -441,6 +479,12 @@ hierarchy the init system mounted, or in one it mounts itself, it looks for a
 file only the v1 interface has (`memory.limit_in_bytes`, `cpuset.cpus`). A
 missing controller fails the test; `v2` in the output means the system uses
 that controller on cgroup v2, so v1 cannot be checked there.
+
+The test also lists the initrd (`lsinitramfs`, `lsinitrd`) and fails if
+`hv_vmbus` or `hv_storvsc` is neither in it nor built into the kernel
+(`modules.builtin`): without them a Hyper-V or Azure VM
+finds no root disk (see [Hyper-V and Azure](#hyper-v-and-azure)), and QEMU
+cannot boot that path itself.
 
 64-bit kernels run under KVM when `/dev/kvm` is writable (about a minute per
 distro), otherwise emulated (a few minutes). 32-bit kernels are always

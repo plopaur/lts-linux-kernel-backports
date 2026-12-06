@@ -21,7 +21,10 @@
 # Passes when the marker appears, i.e. init, udev, the initrd and the root file
 # system all work with the new kernel. Failed systemd units are listed. The
 # hook also checks that the cgroup v1 memory and cpuset controllers work
-# (CONFIG_MEMCG_V1, CONFIG_CPUSETS_V1); a missing one fails the test.
+# (CONFIG_MEMCG_V1, CONFIG_CPUSETS_V1); a missing one fails the test. The
+# initrd must contain hv_vmbus and hv_storvsc (unless built in), without which a
+# Hyper-V or Azure VM finds no root disk; QEMU cannot boot that path, so only
+# the contents are checked (listed with the distro's lsinitramfs or lsinitrd).
 # TEST_LOG=<file> saves the console output, TEST_TIMEOUT the boot timeout (s).
 # Exit status: 0 passed, 1 boot failed, 3 setup failed (image or mirror not
 # reachable, package install failed): says nothing about the kernel.
@@ -92,6 +95,16 @@ case $PKGFILE in
         dracut -f -N --add-drivers "virtio_blk virtio_pci ext4" "$initrd" "$KVER" ;;
 esac
 cp "$initrd" /boot/lts-test-initrd
+# Hyper-V root disk: each module must be built in or in the initrd.
+case $PKGFILE in
+    *.deb) lsinitramfs "$initrd" ;;
+    *.rpm) lsinitrd "$initrd" ;;
+esac > /tmp/lts-test-initrd.list
+for m in hv_vmbus hv_storvsc; do
+    if grep -q "/$m\.ko" "/lib/modules/$KVER/modules.builtin"; then echo "$m built-in"
+    elif grep -q "/$m\.ko" /tmp/lts-test-initrd.list; then echo "$m initrd"
+    else echo "$m missing"; fi
+done > /boot/lts-test-hyperv
 cp "/boot/vmlinuz-$KVER" /boot/lts-test-vmlinuz
 
 cat > /usr/local/sbin/lts-boot-ok <<'HOOK'
@@ -165,7 +178,8 @@ sh -e /inside.sh" > "$work/setup.log" 2>&1 || {
 for f in .dockerenv run/.containerenv; do
     tar --delete -f "$work/rootfs.tar" "$f" 2>/dev/null || true
 done
-tar -x -f "$work/rootfs.tar" -C "$work" boot/lts-test-vmlinuz boot/lts-test-initrd
+tar -x -f "$work/rootfs.tar" -C "$work" boot/lts-test-vmlinuz boot/lts-test-initrd \
+    boot/lts-test-hyperv
 # Features that old e2fsck versions (wheezy, trusty, CentOS 7) do not know are off.
 truncate -s 6G "$work/disk.img"
 mke2fs -q -F -t ext4 -O ^metadata_csum,^metadata_csum_seed,^orphan_file -L root \
@@ -196,6 +210,10 @@ if grep -aq "^LTS-BOOT-OK $kver" "$work/boot.txt"; then
     grep -a '^LTS-CGROUP1 ' "$work/boot.txt" | sed 's/^LTS-CGROUP1 /cgroup v1 controller: /' >&2 || true
     if grep -aq '^LTS-CGROUP1 .* missing$' "$work/boot.txt"; then
         die "distro test FAILED: $distro boots $kver, but a cgroup v1 controller is missing (CONFIG_MEMCG_V1, CONFIG_CPUSETS_V1)"
+    fi
+    sed 's/^/Hyper-V root disk module: /' "$work/boot/lts-test-hyperv" >&2
+    if grep -q ' missing$' "$work/boot/lts-test-hyperv"; then
+        die "distro test FAILED: $distro boots $kver, but a Hyper-V root disk module is neither built in nor in the initrd"
     fi
     log "distro test passed: $distro boots $kver to the end of its init sequence"
 else
