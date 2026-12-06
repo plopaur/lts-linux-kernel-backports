@@ -35,48 +35,56 @@ in the default security module; `deb-686-pae` is the `deb` config converted to
 | `el`          | `<version>-plopaur-lts-el`          | `configs/el.config`          | .rpm, x86_64 | SELinux     |
 | `suse`        | `<version>-plopaur-lts-suse`        | `configs/suse.config`        | .rpm, x86_64 | AppArmor    |
 
-| Distro                  | Variant              | VMware                  | KVM                                      | Hardware |
-|-------------------------|----------------------|-------------------------|------------------------------------------|----------|
-| Debian 7 "wheezy"       | `deb`, `deb-686-pae` | 6.12.120-2 (production) | 6.12.120-3 (CI), 32-bit: 6.12.120-3 (CI) | -        |
-| Debian 8 "jessie"       | `deb`, `deb-686-pae` | -                       | 6.12.120-3 (CI), 32-bit: 6.12.120-3 (CI) | -        |
-| Debian 9 "stretch"      | `deb`, `deb-686-pae` | -                       | 6.12.120-3 (CI), 32-bit: 6.12.120-3 (CI) | -        |
-| Debian 10 "buster"      | `deb`, `deb-686-pae` | 6.12.120-2 (production) | 6.12.120-3 (CI), 32-bit: 6.12.120-3 (CI) | -        |
-| Debian 11 "bullseye"    | `deb`, `deb-686-pae` | -                       | 6.12.120-3 (CI), 32-bit: 6.12.120-3 (CI) | -        |
-| Debian 12 "bookworm"    | `deb`, `deb-686-pae` | -                       | 6.12.120-3 (CI), 32-bit: 6.12.120-3 (CI) | -        |
-| Ubuntu 14.04 "trusty"   | `deb`, `deb-686-pae` | 6.12.120-2 (production) | 6.12.120-3 (CI), 32-bit: 6.12.120-3 (CI) | -        |
-| Ubuntu 16.04 "xenial"   | `deb`, `deb-686-pae` | -                       | 6.12.120-3 (CI), 32-bit: 6.12.120-3 (CI) | -        |
-| Ubuntu 18.04 "bionic"   | `deb`, `deb-686-pae` | -                       | 6.12.120-3 (CI), 32-bit: 6.12.120-3 (CI) | -        |
-| Ubuntu 20.04 "focal"    | `deb`                | -                       | 6.12.120-3 (CI)                          | -        |
-| Ubuntu 22.04 "jammy"    | `deb`                | -                       | 6.12.120-3 (CI)                          | -        |
-| Ubuntu 24.04 "noble"    | `deb`                | -                       | 6.12.120-3 (CI)                          | -        |
-| CentOS 7                | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
-| CentOS 8 / Stream 8     | `el`                 | -                       | 6.12.120-3 (CI, CentOS 8)                | -        |
-| Rocky Linux 8           | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
-| AlmaLinux 8             | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
-| CentOS Stream 9         | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
-| Rocky Linux 9           | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
-| AlmaLinux 9             | `el`                 | -                       | 6.12.120-3 (CI)                          | -        |
-| openSUSE Leap 42.3      | `suse`               | -                       | 6.12.120-3 (CI)                          | -        |
-| openSUSE Leap 15.0-15.6 | `suse`               | -                       | 6.12.120-3 (CI, 15.6)                    | -        |
+| Distro                  | Variant              | VMware                  | KVM | Hardware |
+|-------------------------|----------------------|-------------------------|-----|----------|
+| Debian 7 "wheezy"       | `deb`, `deb-686-pae` | 6.12.120-2 (production) | -   | -        |
+| Debian 8 "jessie"       | `deb`, `deb-686-pae` | -                       | -   | -        |
+| Debian 9 "stretch"      | `deb`, `deb-686-pae` | -                       | -   | -        |
+| Debian 10 "buster"      | `deb`, `deb-686-pae` | 6.12.120-2 (production) | -   | -        |
+| Debian 11 "bullseye"    | `deb`, `deb-686-pae` | -                       | -   | -        |
+| Debian 12 "bookworm"    | `deb`, `deb-686-pae` | -                       | -   | -        |
+| Ubuntu 14.04 "trusty"   | `deb`, `deb-686-pae` | 6.12.120-2 (production) | -   | -        |
+| Ubuntu 16.04 "xenial"   | `deb`, `deb-686-pae` | -                       | -   | -        |
+| Ubuntu 18.04 "bionic"   | `deb`, `deb-686-pae` | -                       | -   | -        |
+| Ubuntu 20.04 "focal"    | `deb`                | -                       | -   | -        |
+| Ubuntu 22.04 "jammy"    | `deb`                | -                       | -   | -        |
+| Ubuntu 24.04 "noble"    | `deb`                | -                       | -   | -        |
+| CentOS 7                | `el`                 | -                       | -   | -        |
+| CentOS 8 / Stream 8     | `el`                 | -                       | -   | -        |
+| Rocky Linux 8           | `el`                 | -                       | -   | -        |
+| AlmaLinux 8             | `el`                 | -                       | -   | -        |
+| CentOS Stream 9         | `el`                 | -                       | -   | -        |
+| Rocky Linux 9           | `el`                 | -                       | -   | -        |
+| AlmaLinux 9             | `el`                 | -                       | -   | -        |
+| openSUSE Leap 42.3      | `suse`               | -                       | -   | -        |
+| openSUSE Leap 15.0-15.6 | `suse`               | -                       | -   | -        |
 
 The Debian and Ubuntu releases that still had 32-bit kernels also get the
 `deb-686-pae` packages, which match Debian's own `686-pae` flavor: i686 CPU with
 PAE (Pentium Pro and later, except some early Pentium M and VIA C3 models;
 check with `grep -w pae /proc/cpuinfo`), up to 64 GB RAM and the NX bit.
 
-**VMware / KVM / Hardware**: the newest release (`<version>-<revision>`) whose
-packages were installed and booted on that distribution, in a VMware VM, a
-KVM/QEMU VM or on a physical machine. `(CI)` means booted only by the
-userspace boot test of the CI build (see "Userspace boot test"): the distro's
-init and udev start with the kernel, but nothing more is known; it is not
-production use. The CI test boots one image per row; where a row covers several
-versions, the tested one is named, e.g. `(CI, 15.6)`. `(production)` means the
-kernel runs that distro in real use.
-A plain entry means the 64-bit packages; 32-bit (`deb-686-pae`) tests are
-listed separately, e.g. `6.12.120-2, 32-bit: 6.12.120-3`. "-" means not tested
-there yet; every listed distro passes the compatibility checks of
-`build.sh --config-only`. Tested a kernel? Please open
-a [test report](https://github.com/plopaur/lts-linux-kernel-backports/issues/new?template=test-report.yml).
+Every release is checked by CI before it is published, for every distro in
+the table. Each variant is built with the compatibility checks of its distros
+(see "Compatibility options"), and its kernel boots in QEMU on the baseline CPU
+(`tests/boot-test.sh`). Then the userspace boot test (see "Userspace boot test")
+installs the packages in each distro's own image with the distro's tools and
+boots it: the initrd, root mount, init and udev must come up, and the cgroup v1
+memory and cpuset controllers must be there wherever the distro uses cgroup v1.
+64-bit kernels boot under KVM, 32-bit ones emulated; one image per row is
+booted (CentOS 8 for CentOS 8 / Stream 8, Leap 15.6 for Leap 15.0-15.6). A
+release is published only when all of this passes. If a distro's image or
+package mirror cannot be reached, its test is skipped with a warning in the run
+summary. This shows that a distro boots with the kernel, not that it works in
+real use.
+
+**VMware / KVM / Hardware**: the newest release (`<version>-<revision>`) that
+someone installed and booted on that distribution by hand, in a VMware VM, a
+KVM/QEMU VM or on a physical machine. `(production)` means the kernel runs that
+distro in real use. A plain entry means the 64-bit packages; 32-bit
+(`deb-686-pae`) tests are listed separately, e.g.
+`6.12.120-2, 32-bit: 6.12.120-3`. "-" means not tested there yet beyond CI.
+Tested a kernel? Please open a [test report](https://github.com/plopaur/lts-linux-kernel-backports/issues/new?template=test-report.yml).
 
 ### Package names
 
@@ -335,8 +343,7 @@ TEST_LOG=boot.log tests/distro-test.sh centos-7 out/el    # keep the console log
 CI runs it for every distro of each build and lists the results in
 the run summary; the console logs are uploaded as `distro-boot-logs-*`. A boot
 that does not finish fails the build (no release); a setup problem (archive
-mirror or image not reachable, exit status 3) is only a warning. A passed CI
-run counts for the KVM column of the targets table, marked `(CI)`.
+mirror or image not reachable, exit status 3) is only a warning.
 
 ## Requirements (build host)
 
