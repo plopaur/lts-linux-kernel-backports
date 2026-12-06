@@ -190,6 +190,40 @@ Replace the version with the one from the release you want. Notes:
   On Debian 7-12, Ubuntu 14.04-22.04, CentOS 7 and Leap 42.3 there is none:
   build external modules on a recent machine against the same
   `linux-headers` package instead, or include them in the kernel config.
+- Each release also contains the kernel source it was built from
+  (`linux-<version>.tar.xz`, unmodified from kernel.org, with its signature
+  `linux-<version>.tar.sign`); the configs and scripts are this repository at
+  the release tag.
+
+### Secure Boot
+
+The kernels are not signed for UEFI Secure Boot. On a machine or VM that boots
+with Secure Boot on (`mokutil --sb-state` shows `SecureBoot enabled`), shim and
+GRUB refuse to start them, typically with `bad shim signature`; the
+distribution's kernel stays in the menu and still boots. Either turn Secure
+Boot off in the firmware or VM settings, or sign the kernel with a key of your
+own and enroll it as a Machine Owner Key:
+
+```sh
+# once: create a key and enroll it (asks for a one-time password, which the
+# MOK manager wants at the next boot)
+openssl req -new -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=local kernel signing/" \
+    -keyout MOK.key -outform DER -out MOK.der
+sudo mokutil --import MOK.der
+# for each installed kernel
+openssl x509 -inform DER -in MOK.der -out MOK.pem
+sudo sbsign --key MOK.key --cert MOK.pem --output /boot/vmlinuz-<uname -r> /boot/vmlinuz-<uname -r>
+```
+
+`sbsign` is in the `sbsigntool` package (Debian/Ubuntu) or `sbsigntools`
+(EPEL, openSUSE); keep `MOK.key` off the machine if you can.
+
+With Secure Boot on, the kernel also loads only signed modules (the IMA
+architecture policy enforces module signatures then, although
+`CONFIG_MODULE_SIG_FORCE` is off). Its own modules are signed with a key made
+during each build; an external module (e.g. from DKMS) must be signed with an
+enrolled MOK, which the kernel trusts (`CONFIG_INTEGRITY_MACHINE_KEYRING`).
+Without Secure Boot, unsigned modules load and only taint the kernel.
 
 ## Usage
 
@@ -473,8 +507,9 @@ The nightly run looks up the latest 6.12 point release on kernel.org and checks
 whether a GitHub Release of it exists, in any revision (`v6.12.121-1`,
 `v6.12.121-2`, ...). If one does, nothing is built and the run ends after a few
 seconds. If not, it builds revision 1 for every distro and, when all builds
-succeed (including the boot tests), publishes a release with every package and
-a `SHA256SUMS` file. If a build fails, no release is made and the next night's
+succeed (including the boot tests), publishes a release with every package, the
+kernel source tarball and its signature, a `SHA256SUMS` file and a signed build
+provenance attestation for each of these files. If a build fails, no release is made and the next night's
 run tries again.
 
 Manual runs always build; they only publish a release with `-f release=true`.

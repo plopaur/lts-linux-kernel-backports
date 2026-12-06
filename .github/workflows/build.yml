@@ -324,7 +324,9 @@ jobs:
           pattern: linux-${{ needs.resolve.outputs.version }}-*
           path: artifacts
 
-      - name: Collect packages
+      - name: Collect packages and kernel source
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
         run: |
           mkdir dist
           for f in artifacts/linux-*/*; do
@@ -333,6 +335,13 @@ jobs:
             [ ! -e "dist/$name" ] || { echo "::error::duplicate package $name"; exit 1; }
             cp "$f" "dist/$name"
           done
+          # GPL-2.0: the source of the binaries goes into the same release. It is
+          # the unmodified kernel.org tarball (signature checked as in the build);
+          # config and build scripts are the repository at the release tag.
+          . lib/common.sh
+          . lib/fetch.sh
+          fetch_kernel "$VERSION" 1
+          cp "downloads/linux-$VERSION.tar.xz" "downloads/linux-$VERSION.tar.sign" dist/
           (cd dist && sha256sum * > SHA256SUMS)
           ls -l dist
 
@@ -356,6 +365,10 @@ jobs:
             echo "Linux $VERSION (LTS) packaged for older distributions."
             echo
             echo "Kernel changes: https://cdn.kernel.org/pub/linux/kernel/v$major.x/ChangeLog-$VERSION"
+            echo
+            echo "Source: \`linux-$VERSION.tar.xz\` (the unmodified kernel.org release; its signature"
+            echo "\`linux-$VERSION.tar.sign\` covers the uncompressed tar) is attached below. Kernel"
+            echo "configs and build scripts are this repository at tag \`$TAG\`."
             echo
             echo "It is easiest to download and check the packages on a recent machine and copy"
             echo "them to the old target with \`scp\`: old releases often fail to download from"
