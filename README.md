@@ -7,17 +7,20 @@ kernels are long out of support.
 ## Why
 
 New Linux kernel vulnerabilities (CVEs) are published constantly, and the
-kernels of end-of-life distributions no longer receive fixes. Running a
-current LTS kernel on such a system closes the kernel-side issues and is
-better than doing nothing while important applications and services are
-being migrated to a supported distribution.
+kernels of end-of-life distributions no longer receive fixes. A current LTS
+kernel gets the fixes that are backported to its series: 6.12 is maintained
+on kernel.org until December 2028 (projected). Running it is better than doing
+nothing while important applications and services are being migrated to a
+supported distribution as soon as possible.
 
 It is a stopgap, not a replacement for migration: everything outside the
 kernel (glibc, OpenSSL, OpenSSH, servers, libraries) stays unpatched on an
 unsupported release. Where available, extended security support (e.g.
 Freexian ELTS for Debian, Ubuntu Pro/ESM for Ubuntu) also covers userspace.
-Test each kernel on a non-critical system first and keep the distribution's
-own kernel installed as a fallback.
+The distribution vendor does not support a foreign kernel, external modules
+(DKMS, proprietary drivers) may not build for it, and it is not signed for
+[Secure Boot](#secure-boot). Test each kernel on a non-critical system first
+and keep the distribution's own kernel installed as a fallback.
 
 ## Targets
 
