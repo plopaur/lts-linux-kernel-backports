@@ -26,13 +26,13 @@ and keep the distribution's own kernel installed as a fallback.
 
 | Distro                  | VMware | KVM | Bare metal | VMware 32-bit | KVM 32-bit | Bare metal 32-bit |
 |-------------------------|:------:|:---:|:----------:|:-------------:|:----------:|:-----------------:|
-| Debian 7 "wheezy"       | [x](https://github.com/plopaur/lts-linux-kernel-backports/issues/4) |     |            |               |            |                   |
+| Debian 7 "wheezy"       | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/4) |     |            |               |            |                   |
 | Debian 8 "jessie"       |        |     |            |               |            |                   |
 | Debian 9 "stretch"      |        |     |            |               |            |                   |
-| Debian 10 "buster"      | [x](https://github.com/plopaur/lts-linux-kernel-backports/issues/5) |     |            |               |            |                   |
+| Debian 10 "buster"      | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/5) |     |            |               |            |                   |
 | Debian 11 "bullseye"    |        |     |            |               |            |                   |
 | Debian 12 "bookworm"    |        |     |            |               |            |                   |
-| Ubuntu 14.04 "trusty"   | [x](https://github.com/plopaur/lts-linux-kernel-backports/issues/6) |     |            |               |            |                   |
+| Ubuntu 14.04 "trusty"   | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/6) |     |            |               |            |                   |
 | Ubuntu 16.04 "xenial"   |        |     |            |               |            |                   |
 | Ubuntu 18.04 "bionic"   |        |     |            |               |            |                   |
 | Ubuntu 20.04 "focal"    |        |     |            |       –       |     –      |         –         |
@@ -48,9 +48,9 @@ and keep the distribution's own kernel installed as a fallback.
 | openSUSE Leap 42.3      |        |     |            |       –       |     –      |         –         |
 | openSUSE Leap 15.0-15.6 |        |     |            |       –       |     –      |         –         |
 
-**x**: someone installed a release (v6.12.120-2 or later) by hand on that
+✅: someone installed a release (v6.12.120-2 or later) by hand on that
 distribution, in a VMware VM, a KVM/QEMU VM or on bare metal, and it booted
-and worked; the x links to the test report where there is one. It stays until
+and worked; the ✅ links to the test report where there is one. It stays until
 a later report says the distro broke. "–": there is no 32-bit build for that
 distro. In production use: Debian 7, Debian 10 and Ubuntu 14.04 (64-bit, VMware).
 Tested a kernel? Please open a [test report](https://github.com/plopaur/lts-linux-kernel-backports/issues/new?template=test-report.yml),
