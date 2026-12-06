@@ -209,7 +209,10 @@ What it does:
    list, it falls back to the `cdn.kernel.org` directory index.
 2. Downloads the tarball into `downloads/` (cached) and checks its GPG
    signature. The kernel.org keys of Linus Torvalds and Greg Kroah-Hartman are
-   imported via WKD the first time. Use `--no-verify` to skip the check.
+   imported via WKD the first time. Only a signature by one of their keys counts:
+   the fingerprints from <https://www.kernel.org/signature.html> are fixed in
+   `lib/fetch.sh`, so another key in the keyring with the same name or email is
+   rejected. Use `--no-verify` to skip the check.
 3. Groups the requested distros by variant (`VARIANT=` in `distros/<distro>.conf`,
    one or more). Each variant is built once, even when several of its distros
    are requested. `-V <variant>` builds only that variant.

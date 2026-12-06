@@ -50,6 +50,12 @@ fetch_kernel() {
     fi
 }
 
+# Primary key fingerprints of the kernel.org release signers, as published on
+# https://www.kernel.org/signature.html (Linus Torvalds, Greg Kroah-Hartman).
+# A signature counts only if it was made by one of these keys, whatever else
+# is in the keyring. KERNEL_SIGNING_KEYS (space-separated) overrides the list.
+KERNEL_SIGNING_KEYS=${KERNEL_SIGNING_KEYS:-"ABAF11C65A2970B130ABE3C479BE3E4300411886 647F28654894E3BD457199BE38DBBDC86092693E"}
+
 verify_kernel() {
     local tarball=$1 sig=$2
     # Make sure the kernel.org release signing keys are available.
@@ -59,12 +65,19 @@ verify_kernel() {
             || die "could not import kernel.org signing keys (use --no-verify to skip)"
     fi
     log "verifying signature of $(basename "$tarball")"
-    local status
+    local status fpr
     status=$(xz -dc "$tarball" | LC_ALL=C gpg --batch --status-fd 1 --verify "$sig" - 2>/dev/null) || true
-    if ! grep -q '^\[GNUPG:\] GOODSIG' <<<"$status"; then
+    # VALIDSIG <fpr> <date> <timestamp> <expire> <version> <reserved> <pubkey-algo>
+    #          <hash-algo> <class> <primary-key-fpr>: the last field names the key.
+    fpr=$(sed -n 's/^\[GNUPG:\] VALIDSIG .* \([0-9A-F]\{40\}\)$/\1/p' <<<"$status" | head -n1)
+    if [ -z "$fpr" ] || ! grep -q '^\[GNUPG:\] GOODSIG' <<<"$status"; then
         die "signature verification FAILED for $tarball"
     fi
-    log "good signature from $(sed -n 's/^\[GNUPG:\] GOODSIG [0-9A-F]* //p' <<<"$status")"
+    case " $KERNEL_SIGNING_KEYS " in
+        *" $fpr "*) ;;
+        *) die "$tarball is signed by key $fpr, which is not a kernel.org release key" ;;
+    esac
+    log "good signature from $(sed -n 's/^\[GNUPG:\] GOODSIG [0-9A-F]* //p' <<<"$status") ($fpr)"
 }
 
 # Extract into BUILD_DIR/<name>/ (name = build variant) and print the source path.
