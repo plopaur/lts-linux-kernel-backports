@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Philipp Lopaur
 # Boot a built kernel with a distribution's real userspace in QEMU.
 #
 # Usage: tests/distro-test.sh <distro> <package-dir>

@@ -1,4 +1,6 @@
 # shellcheck shell=bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Philipp Lopaur
 # Apply a distro config to a kernel tree and check compatibility options.
 
 # apply_config <srcdir> <config-file>

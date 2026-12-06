@@ -1,4 +1,6 @@
 # shellcheck shell=bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Philipp Lopaur
 # Build RPM packages (kernel, kernel-headers, kernel-devel) for old RPM-based distros.
 
 # build_rpm <srcdir> <version> <localversion> <jobs> <outdir> <revision>

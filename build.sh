@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Philipp Lopaur
 # Download the latest kernel of an LTS series and package it for old distributions.
 set -euo pipefail
 

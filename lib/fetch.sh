@@ -1,4 +1,6 @@
 # shellcheck shell=bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Philipp Lopaur
 # Resolve the latest kernel of a series, download and verify it.
 
 RELEASES_URL=https://www.kernel.org/releases.json

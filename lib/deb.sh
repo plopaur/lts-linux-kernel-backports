@@ -1,4 +1,6 @@
 # shellcheck shell=bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Philipp Lopaur
 # Build Debian packages (linux-image, linux-headers, linux-libc-dev).
 
 # build_deb <srcdir> <version> <localversion> <jobs> <outdir> <revision>

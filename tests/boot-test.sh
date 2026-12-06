@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Philipp Lopaur
 # Boot the kernel from a built package in QEMU on the oldest CPU model it targets.
 #
 # Usage: tests/boot-test.sh <linux-image-*.deb | kernel-*.rpm>
