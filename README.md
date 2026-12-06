@@ -222,7 +222,12 @@ With Secure Boot on, the kernel also loads only signed modules (the IMA
 architecture policy enforces module signatures then, although
 `CONFIG_MODULE_SIG_FORCE` is off). Its own modules are signed with a key made
 during each build; an external module (e.g. from DKMS) must be signed with an
-enrolled MOK, which the kernel trusts (`CONFIG_INTEGRITY_MACHINE_KEYRING`).
+enrolled MOK. The kernel trusts MOKs for modules
+(`CONFIG_INTEGRITY_MACHINE_KEYRING`) only if shim says so with the
+`MokListTrustedRT` variable. Older shims do not set it; the MOKs then end up in
+the `.platform` keyring, which is not used for modules, and a module signed
+with one is refused. `sudo keyctl show %:.machine` (package `keyutils`) lists
+the MOKs the kernel trusts for modules.
 Without Secure Boot, unsigned modules load and only taint the kernel.
 
 ## Usage
@@ -311,8 +316,9 @@ systemd units are listed. The hook also checks the cgroup v1 memory and cpuset
 controllers: in the hierarchy the init system mounted, or in one it mounts
 itself, it looks for a file only the v1 interface has (`memory.limit_in_bytes`,
 `cpuset.cpus`). A missing controller fails the test; `v2` in the output means
-the system uses that controller on cgroup v2, so v1 cannot be checked there. 64-bit kernels run under KVM when `/dev/kvm` is
-writable (about a minute per distro), otherwise emulated (a few minutes).
+the system uses that controller on cgroup v2, so v1 cannot be checked there.
+64-bit kernels run under KVM when `/dev/kvm` is writable (about a minute per
+distro), otherwise emulated (a few minutes).
 32-bit kernels are always emulated: under nested KVM on AMD hosts, such as the
 GitHub runners, every 32-bit PAE kernel crashes right after init starts
 (`#PF: reserved bit violation`), Debian's and Ubuntu's own as well, while they
@@ -509,8 +515,8 @@ whether a GitHub Release of it exists, in any revision (`v6.12.121-1`,
 seconds. If not, it builds revision 1 for every distro and, when all builds
 succeed (including the boot tests), publishes a release with every package, the
 kernel source tarball and its signature, a `SHA256SUMS` file and a signed build
-provenance attestation for each of these files. If a build fails, no release is made and the next night's
-run tries again.
+provenance attestation for each of these files. If a build fails, no release
+is made and the next night's run tries again.
 
 Manual runs always build; they only publish a release with `-f release=true`.
 To re-release a version (e.g. after a config change), raise the revision.
