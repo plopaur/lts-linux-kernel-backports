@@ -39,6 +39,8 @@ check_required() {
 
 # save_config <srcdir> <config-file>: store resolved config back into the repo.
 save_config() {
-    cp "$1/.config" "$2"
+    # Without the "# Linux/x86 <version> Kernel Configuration" line: the config
+    # is kept across versions, the line would only show when it was last saved.
+    sed '/^# Linux\/[a-z0-9_]* [0-9.]* Kernel Configuration$/d' "$1/.config" > "$2"
     log "saved resolved config to ${2#"$ROOT_DIR"/}"
 }
