@@ -545,7 +545,6 @@ variants/         per-variant settings: format, kernel suffix, config
 distros/          per-distro settings: variant, compatibility checks
 tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or i686+PAE)
 tests/distro-test.sh  boots a built kernel with a distro's real userspace in QEMU
-tests/tested-summary.sh  test status from the README table, for the release notes
 .github/workflows/release-check.yml  manual check of the release permissions
 ```
 
