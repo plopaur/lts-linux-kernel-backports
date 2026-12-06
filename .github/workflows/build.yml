@@ -55,7 +55,7 @@ env:
 
 jobs:
   resolve:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     outputs:
       version: ${{ steps.v.outputs.version }}
       revision: ${{ steps.v.outputs.revision }}
@@ -65,7 +65,9 @@ jobs:
       release: ${{ steps.check.outputs.release }}
       tag: ${{ steps.check.outputs.tag }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - id: v
         env:
           SERIES: ${{ inputs.series || env.SERIES }}
@@ -141,13 +143,18 @@ jobs:
     name: build (${{ matrix.variant }})
     needs: resolve
     if: needs.resolve.outputs.build == 'true'
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: the runner image decides the compiler (gcc 15
+    # on 26.04), and with it the default CPU level and the gcc that external
+    # modules need on the target. Change it on purpose and re-test.
+    runs-on: ubuntu-26.04
     timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.resolve.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Disabled: GitHub documents only 14 GB of disk, but the runners had a
       # 145 GB disk with 87 GB free (first run, Dec 2026), and a full kernel
@@ -266,7 +273,7 @@ jobs:
 
       - name: Upload userspace boot logs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: distro-boot-logs-${{ needs.resolve.outputs.version }}-${{ matrix.variant }}
           path: distro-logs/
@@ -289,7 +296,7 @@ jobs:
             echo "| Packages | $(du -ch out/*/* 2>/dev/null | tail -n1 | cut -f1) |"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-${{ needs.resolve.outputs.version }}-${{ matrix.variant }}
           path: |
@@ -302,13 +309,17 @@ jobs:
   release:
     needs: [resolve, build]
     if: needs.resolve.outputs.release == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
-      contents: write
+      contents: write      # create the release
+      id-token: write      # sign the provenance attestation (Sigstore)
+      attestations: write  # store it with the repository
     steps:
       # For the test status in the release notes (tests/tested-summary.sh reads README.md).
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: linux-${{ needs.resolve.outputs.version }}-*
           path: artifacts
@@ -324,6 +335,14 @@ jobs:
           done
           (cd dist && sha256sum * > SHA256SUMS)
           ls -l dist
+
+      # Signed SLSA build provenance for every file in SHA256SUMS: shows that a
+      # package was built by this workflow from this repository and commit.
+      # Check with: gh attestation verify <file> --repo <owner>/<repo>
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: dist/SHA256SUMS
 
       - name: Write release notes
         env:
@@ -392,6 +411,10 @@ jobs:
             echo
             echo "The \`grep | sha256sum -c -\` check also works with the old coreutils of"
             echo "wheezy, trusty and CentOS 7, which lack \`sha256sum --ignore-missing\`."
+            echo "SHA256SUMS only shows that a download is complete. That a package was built"
+            echo "by this repository's workflow is shown by its signed build provenance; check"
+            echo "it with the GitHub CLI on the recent machine:"
+            echo "\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
             echo "See the README for the tested status of each distro and the rpm notes (CentOS, openSUSE)."
           } > notes.md
           cat notes.md

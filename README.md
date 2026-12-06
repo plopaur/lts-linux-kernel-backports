@@ -166,6 +166,13 @@ sudo grub2-mkconfig -o /boot/grub2/grub.cfg
 
 Replace the version with the one from the release you want. Notes:
 
+- `SHA256SUMS` comes from the same release as the packages, so it only shows
+  that a download is complete, not who built it. Every file of a release also
+  has a signed [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
+  that ties it to this repository, the commit and the workflow run that built
+  it. Check it on the recent machine with the GitHub CLI:
+  `gh attestation verify <file> --repo plopaur/lts-linux-kernel-backports`
+  (older releases, up to v6.12.120-3, have none).
 - The `grep ... | sha256sum -c -` check works with any coreutils.
   `sha256sum -c SHA256SUMS --ignore-missing` would be shorter, but
   `--ignore-missing` needs coreutils 8.25 or later, which wheezy (8.13),
@@ -440,6 +447,11 @@ GRUB's menu lists the newest kernel first, and the openSUSE default is
 belong to `linux-glibc-devel` on openSUSE.
 
 ## GitHub Actions
+
+The jobs run on `ubuntu-26.04`, not `ubuntu-latest`: the runner image decides
+the compiler and with it the CPU level and the gcc needed for external modules
+(see "CPU level"), so a new image is a deliberate change. Actions are pinned to
+commit SHAs; Dependabot proposes updates monthly.
 
 `.github/workflows/build.yml` builds the variants needed by all distros (or,
 in a manual run, only by those given in `distros`), one job per variant, in parallel on GitHub-hosted runners, and
