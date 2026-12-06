@@ -75,7 +75,7 @@ trap cleanup EXIT
 cat > "$work/inside.sh" <<'INSIDE'
 set -e
 pkg=/pkgs/$PKGFILE
-mkdir -p /boot   # minimal images (e.g. AlmaLinux 9) have none
+mkdir -p /boot   # minimal container images may have none
 case $PKGFILE in
     *.deb)
         dpkg -i "$pkg"

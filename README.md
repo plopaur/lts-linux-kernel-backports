@@ -40,11 +40,7 @@ and keep the distribution's own kernel installed as a fallback.
 | Ubuntu 24.04 "noble"    |        |     |            |       –       |     –      |         –         |
 | CentOS 7                |        |     |            |       –       |     –      |         –         |
 | CentOS 8 / Stream 8     |        |     |            |       –       |     –      |         –         |
-| Rocky Linux 8           |        |     |            |       –       |     –      |         –         |
-| AlmaLinux 8             |        |     |            |       –       |     –      |         –         |
 | CentOS Stream 9         |        |     |            |       –       |     –      |         –         |
-| Rocky Linux 9           |        |     |            |       –       |     –      |         –         |
-| AlmaLinux 9             |        |     |            |       –       |     –      |         –         |
 
 ✅: someone installed a release (v6.12.120-2 or later) by hand on that
 distribution, in a VMware VM, a KVM/QEMU VM or on bare metal, and it booted
@@ -91,7 +87,7 @@ v=6.12.121 r=1
 sudo dpkg -i linux-*-$v-plopaur-lts-deb_$v-${r}_amd64.deb
 ```
 
-CentOS / Rocky Linux / AlmaLinux (`el`):
+CentOS (`el`):
 
 ```sh
 # on a recent machine: download and check
@@ -134,8 +130,8 @@ Building external modules on the target needs **gcc 14 or later**: the kernel
 is built with gcc 15, and module builds use its compiler flags (e.g.
 `-fmin-function-alignment`). The host programs in these packages (modpost,
 sign-file, objtool, ...) are statically linked, so the target's glibc does not
-matter. gcc 14 is available on Ubuntu 24.04 (`gcc-14`), Rocky/AlmaLinux/CentOS
-Stream 8 and 9 (`gcc-toolset-14`, then `source /opt/rh/gcc-toolset-14/enable`).
+matter. gcc 14 is available on Ubuntu 24.04 (`gcc-14`) and CentOS Stream 8 and 9
+(`gcc-toolset-14`, then `source /opt/rh/gcc-toolset-14/enable`).
 On Debian 7-12, Ubuntu 14.04-22.04 and CentOS 7 there is none: build external
 modules on a recent machine against the same `linux-headers` package instead,
 or include them in the kernel config.
@@ -184,7 +180,7 @@ gets the same packages, built from `configs/<variant>.config`:
 |---------------|-----------------------------------------|-------------------------------------|--------------|-------------|
 | `deb`         | Debian 7-12, Ubuntu 14.04-24.04         | `<version>-plopaur-lts-deb`         | .deb, amd64  | AppArmor    |
 | `deb-686-pae` | Debian 7-12, Ubuntu 14.04-18.04         | `<version>-plopaur-lts-deb-686-pae` | .deb, i386   | AppArmor    |
-| `el`          | CentOS 7-9, Rocky Linux, AlmaLinux 8-9  | `<version>-plopaur-lts-el`          | .rpm, x86_64 | SELinux     |
+| `el`          | CentOS 7, 8 / Stream 8, Stream 9        | `<version>-plopaur-lts-el`          | .rpm, x86_64 | SELinux     |
 
 The 64-bit configs differ only in the default security module, which is the
 one the distribution's own kernels use: with SELinux on the RHEL family, file
@@ -382,10 +378,9 @@ These are checked on every build (see `distros/*.conf`):
 
 Distro-specific checks:
 
-- CentOS 8 and Stream 9 (and Rocky Linux and AlmaLinux 8 and 9, respectively)
-  check nftables (`NF_TABLES`, `NFT_COMPAT`) instead of legacy iptables,
-  because firewalld uses nftables there. Stream 9 also checks `CGROUP_BPF`,
-  which cgroup v2 (its default) needs for device control.
+- CentOS 8 and Stream 9 check nftables (`NF_TABLES`, `NFT_COMPAT`) instead of
+  legacy iptables, because firewalld uses nftables there. Stream 9 also checks
+  `CGROUP_BPF`, which cgroup v2 (its default) needs for device control.
 
 When a new kernel series adds options, run with `--save-config` to write the
 resolved config back to `configs/<variant>.config`, then review and commit the diff.
@@ -458,7 +453,7 @@ To re-release a version (e.g. after a config change), raise the revision.
 ```sh
 gh workflow run build.yml                                   # latest 6.12.x, all distros (three variants)
 gh workflow run build.yml -f version=6.12.120
-gh workflow run build.yml -f distros="centos-7 rocky-9"     # only these targets (builds el only)
+gh workflow run build.yml -f distros="centos-7 centos-stream-9"  # only these targets (builds el only)
 gh workflow run build.yml -f release=true                   # build and publish a release
 gh workflow run build.yml -f release=true -f revision=2     # re-release the same version
 gh workflow disable build.yml                               # turn it off (enable: turn it on)
