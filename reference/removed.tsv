@@ -1,0 +1,83 @@
+# Why modules of older kernels are missing from the new series. Python regular
+# expressions, tried in order against the module path (e.g.
+# kernel/drivers/net/irda/vlsi_ir.ko), its file name and, for config options,
+# CONFIG_<name>. The first match wins. The "last in" column of the notes shows
+# the newest reference kernel that still had the module.
+# regex	note
+(^|/)(kernel/)?zfs/|(^|/)spl/	**ZFS (OpenZFS) is not part of Linux**; Ubuntu builds it into its kernels. With this kernel ZFS needs zfs-dkms in a version that supports 6.12 (OpenZFS 2.2.7 or later); a ZFS root does not boot without it
+/aufs/	**aufs is not part of Linux** (Debian/Ubuntu patch). Docker's aufs storage driver (default on trusty and wheezy) needs a switch to overlay2 before the upgrade
+^(kernel/)?ubuntu/(dkms/)?(ipu[67]|usbio|iwlwifi|evdi|v4l2loopback|vision)/|^v4l2loopback/|/shiftfs\.ko$	Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists
+^kernel/ubuntu/	Ubuntu-only driver (ubuntu/ in Ubuntu's kernel tree, often a backport of a newer driver); not in Linux
+binder_linux\.ko$	Debian/Ubuntu build binder as a module; in Linux it can only be built in (`CONFIG_ANDROID_BINDER_IPC=y`)
+ashmem_linux\.ko$	ashmem was removed from Linux (5.18); memfd replaces it
+/drivers/net/irda/|/net/irda/|/staging/irda/	IrDA (infrared) was removed from Linux (4.17)
+/drivers/net/tokenring/	Token Ring was removed from Linux (3.5)
+/drivers/message/i2o/|dpt_i2o\.ko$	I2O was removed from Linux (4.2)
+/drivers/isdn/(i4l|hisax|hysdn|divert|act2000|icn|pcbit|sc|isdnloop)/|/staging/i4l/	the old ISDN4Linux stack (i4l, HiSax) was removed from Linux (5.3); mISDN remains
+/isdn/(capi|gigaset|hardware/(avm|eicon))/|/staging/isdn/	CAPI ISDN drivers (AVM, Gigaset, Eicon) were removed from Linux; mISDN remains
+/wimax/|/staging/gdm72xx/|/drivers/net/wimax/	WiMAX was removed from Linux
+/drivers/uwb/|/wusbcore/|hwa-hc\.ko$|whci-hcd\.ko$	Ultra Wideband / Wireless USB was removed from Linux
+/net/decnet/	DECnet was removed from Linux (6.1)
+/net/ipx/|/net/802/p8023\.ko$	IPX was removed from Linux (4.18)
+/net/appletalk/|/drivers/net/appletalk/	AppleTalk IP-over-DDP / LocalTalk drivers were removed from Linux
+/fs/ncpfs/	NCP (NetWare) file system was removed from Linux (4.18)
+/fs/logfs/	logfs was removed from Linux (4.10)
+/fs/exofs/|/scsi/osd/|/objlayout/	exofs, SCSI OSD and the pNFS object layout were removed from Linux (5.1)
+/fs/jbd/jbd\.ko$	jbd (ext3 journal) was removed with the ext3 driver (4.3); ext4 mounts ext3 file systems, and `ext3` is an alias of the ext4 module
+binfmt_aout\.ko$	a.out executables are no longer supported (removed in 5.18)
+/oprofile/	oprofile was removed from Linux (5.12); use perf
+/drivers/gpu/drm/(i810|mga|r128|savage|sis|tdfx|via)/	legacy DRI1 driver for old graphics cards, removed from Linux (6.3); the fbdev drivers remain
+drm_usb\.ko$	merged into the DRM core
+/firmware/(efi/)?efivars\.ko$	the sysfs efivars interface (/sys/firmware/efi/vars) was removed (6.0); efibootmgr and grub-install must use efivarfs (/sys/firmware/efi/efivars). **efibootmgr before 0.12 (Debian 7 and 8) only knows the old interface: on UEFI systems boot entries cannot be changed**
+/drivers/md/(faulty|multipath)\.ko$	md faulty and multipath personalities were removed from Linux (6.8); use dm-multipath
+/netfilter/(ip_queue|ip6_queue)\.ko$	ip_queue was removed from Linux (3.5); use NFQUEUE
+/netfilter/(ipt_ULOG|ebt_ulog)\.ko$	ULOG was removed from Linux; iptables rules with `-j ULOG` must change to NFLOG
+ipt_CLUSTERIP\.ko$	the CLUSTERIP target was removed from Linux (6.7); iptables rules using it fail to load
+/net/sched/(sch_cbq|sch_dsmark|sch_atm|cls_rsvp6?|cls_tcindex|act_ipt)\.ko$	traffic-control qdisc/classifier removed from Linux (CBQ, dsmark, ATM, RSVP, tcindex, act_ipt); tc scripts using them fail
+/net/(dccp/dccp_probe|sctp/sctp_probe)\.ko$	probe module replaced by tracepoints
+inet_lro\.ko$	LRO helper removed; GRO replaces it
+/drivers/media/(v4l2-core|video)/videobuf-	videobuf (version 1) was removed from Linux; drivers use videobuf2
+/staging/lustre/	Lustre was removed from staging (4.17); use the out-of-tree Lustre client
+/drivers/misc/mic/|mic_x100_dma\.ko$	Intel MIC (Xeon Phi) support was removed from Linux (5.10)
+/drivers/telephony/	telephony (ixj) drivers were removed from Linux
+/drivers/lightnvm/	LightNVM (open-channel SSD) was removed from Linux (5.15)
+/drivers/fmc/	FMC (FPGA Mezzanine Card) bus was removed from Linux (5.1)
+/soc_camera/|soc_camera|soc_mediabus|v4l2-int-device	soc_camera framework was removed from Linux (5.9)
+/media/(parport|video)/(bw-qcam|c-qcam|pms|w9966)|/media/(video|usb|pci)/(.*/)?(tm6000|usbvision|stkwebcam|zr364xx|cpia2|poseidon|tlg2300|meye|et61x251|sn9c102)	old webcam / TV / parallel-port camera driver, removed from Linux (deprecated media drivers)
+/media/rc/(ir-lirc-codec|sir_ir|ir-rc5-sz-decoder)|rc-lirc\.ko$	merged into rc-core (LIRC support is built into rc-core since 4.16)
+/drivers/atm/(ambassador|firestream|horizon|zatm|uPD98402)	old ATM adapter driver, removed from Linux
+/drivers/block/(cpqarray|DAC960|osdblk|paride/|rsxx/|skd|sx8|umem|cryptoloop)	block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt)
+/drivers/tty/(cyclades|isicom|rocket|synclink|synclinkmp|n_r3964|n_tracerouter|n_tracesink)|/serial/(mfd|mrst_max3110)	old serial multiport card / line discipline, removed from Linux
+/drivers/usb/serial/(funsoft|hp4x|moto_modem|siemens_mpi|vivopay-serial|zio|zte_ev|flashloader|suunto)	merged into usb-serial-simple
+/drivers/usb/misc/(rio500|usbled|ftdi-elan)|u132-hcd	obsolete USB device driver, removed from Linux
+/scsi/(gdth|osst|libsrp|scsi_tgt)	SCSI driver removed from Linux (gdth 5.17, osst 5.11; libsrp/scsi_tgt replaced by the LIO target)
+/video/(fbdev/)?(vermilion|auo_k19|intelfb|tmiofb)|/video/(output|display/display)\.ko$|progear_bl|cr_bllcd|generic_bl	old framebuffer/backlight driver, removed from Linux (intelfb: use i915)
+/mtd/(devices/doc200|devices/docecc|devices/docprobe|nand/alauda|nand/docg4|maps/intel_vr_nor|onenand/onenand_sim|ar7part|parsers/ar7part)	old MTD driver, removed from Linux
+/platform/x86/(asus_acpi|intel_pmc_ipc|intel_mid_|intel_menlow|peaq-wmi|mlxcpld-hotplug|surface3_button)|/platform/surface/surface3_button|/thermal/intel/intel_menlow|/power/intel_mid_battery|sfi-cpufreq|intel_mid_dma|intel-mid-touch|spi-dw-midpci|rtc-mrst	x86 platform driver removed from Linux (Intel MID/SFI platforms, old ASUS ACPI, ...)
+/drivers/net/ethernet/(dec/tulip/de4x5|icplus/ipg|intel/ixgb/|neterion/|qlogic/qlge|mellanox/mlxsw/mlxsw_switch(ib|x2)|micrel/ks8851_mll|aurora/)	Ethernet driver removed from Linux (ixgb 6.8, vxge 5.15, de4x5 6.?, ipg: use ip1000)
+/drivers/net/wan/(dscc4|lmc/|x25_asy|z85230)|/net/caif/(caif_hsi|cfspi_slave)	WAN / CAIF driver removed from Linux
+/drivers/net/wireless/(iwmc3200wifi|quantenna/qtnfmac/qtnfmac_pearl)|iwmc3200top	Wi-Fi driver removed from Linux
+/drivers/vme/|/drivers/visorbus/|/rapidio/switches/tsi5	bus driver removed or moved to staging
+/net/(bpfilter|ipv4/tcp_probe|ieee802154/af_802154)|/netfilter/nft_set_bitmap|/netfilter/nft_rt\.ko$	network module removed or merged (bpfilter 6.9; tcp_probe replaced by tracepoints; nft set/rt types built into nf_tables)
+/hid/hid-quanta|/input/tablet/gtco|/input/touchscreen/(mcs5000_ts|w90p910_ts|ucb1400_ts|cyttsp4)|/input/keyboard/mcs_touchkey|/input/misc/(gpio_tilt_polled|msm-vibrator)	input driver removed from Linux
+/hwmon/(amd_energy|smm665|twl4030-madc)|i7300_idle|mce_amd_inj|cpufreq/mperf|custom_method|clocksource/cs5535	removed from Linux
+/sound/soc/intel/snd-soc-sst-|/sound/soc/mid-x86/|snd-soc-acp-pcm|snd-soc-sn95031	old Intel/AMD SoC audio driver, replaced by SOF/avs/acp drivers
+/crypto/(asymmetric_keys/(asym_tpm|tpm_key_parser)|blake2s_generic|sm2_generic)|tpm-rng\.ko$	crypto module removed from Linux
+ahc1ec0|aaeon|/misc/ivsc/|power_ctrl_logic|gpio-novalake|intel_pmc_pwrm_telemetry|smb_compress|snd-pci-acp7x|snd-soc-es9356	Ubuntu-only driver (hardware enablement patch or newer-kernel backport in Ubuntu's tree); not in Linux 6.12
+/staging/	staging driver that was removed (or replaced by a mainline driver)
+/drivers/(net/ethernet|scsi|net/wan|block)/.*(3c501|3c503|3c505|3c507|ac3200|e2100|hp-plus|hp\.ko|depca|ni65|ewrk3|de600|de620|at1700|eth16i|hp100|eepro|eexpress|lp486e|ni52|znet|seeq8005|NCR53c406a|dtc|eata|in2000|pas16|sym53c416|t128|u14-34f|ultrastor|wd7000|xd\.ko|cosa|hostess_sv11|sealevel|sdla|dlci|sbni)	old ISA/EISA card driver, removed from Linux
+/drivers/net/wireless/(.*/)?(airo|atmel|hostap|orinoco|ray_cs|wl3501_cs|zd1201|rndis_wlan|libertas_cs|spectrum_cs)	obsolete 802.11b (PCMCIA/USB) Wi-Fi driver, removed from Linux
+/drivers/char/pcmcia/|btuart_cs\.ko$	PCMCIA serial/smart-card driver, removed from Linux
+/sound/soc/intel/(skylake|haswell|baytrail|common|atom|boards)/	old Intel SST audio driver or machine driver; replaced by the SOF and avs drivers
+/sound/soc/sof/intel/	SOF module merged or renamed
+/crypto/(rmd128|rmd256|rmd320|tgr192|salsa20|zlib|cfb|ofb|aegis128l|aegis256|morus|mcryptd|ablk_helper|glue_helper)|/x86/crypto/(salsa20|morus|aegis|ablk_helper|glue_helper|aes-i586)	crypto algorithm or helper removed from the kernel crypto API
+/infiniband/hw/(amso1100|cxgb3|ipath|nes)/|ib_ucm\.ko$	InfiniBand/iWARP hardware driver removed from Linux
+nd_blk\.ko$	BLK-mode NVDIMM support was removed from Linux (5.18)
+dax_pmem_compat\.ko$	the dax_pmem compatibility interface (/sys/class/dax) was removed
+/xen/tmem\.ko$	Xen transcendent memory was removed from Linux
+scsi_wait_scan\.ko$	removed; harmless for old initramfs-tools, which load it only if present
+xfrm[46]_mode_	merged into the kernel's IPsec core (built in)
+(amd_)?iommu_v2\.ko$	merged into the AMD IOMMU driver (built in)
+/drivers/scsi/device_handler/scsi_dh\.ko$	merged into the SCSI core
+/net/core/devlink\.ko$	built into the network core
+cpu-notifier-error-inject\.ko$|test_user_copy\.ko$	test module, removed or replaced by KUnit tests

@@ -473,6 +473,7 @@ variants/         per-variant settings: format, kernel suffix, config
 distros/          per-distro settings: variant, compatibility checks, test image
 tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or i686+PAE)
 tests/distro-test.sh  boots a built kernel with a distro's real userspace in QEMU
+reference/        the distributions' own kernel configs and module lists, compared with 6.12
 .github/workflows/build.yml          build, test and release
 .github/workflows/release-check.yml  manual check of the release permissions
 .github/ISSUE_TEMPLATE/test-report.yml  test report form

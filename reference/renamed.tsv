@@ -1,0 +1,184 @@
+# Modules of older kernels that live on under another name or inside another
+# module in the new series (module names, without .ko). reference/compare.py
+# then checks the new module against the variant config.
+# old	new	note
+6lowpan_iphc	6lowpan	merged into 6lowpan
+8250_fintek	8250_base	merged into the 8250 core
+adm1021	lm90	merged into lm90 (6.0)
+ads1015	ti-ads1015	the hwmon driver was dropped for the IIO driver
+aes-x86_64	aesni-intel	the plain x86_64 assembler AES was dropped; AES-NI or the generic aes module serve instead
+af-rxrpc	rxrpc	renamed
+aic7xxx_old	aic7xxx	the old driver was dropped; aic7xxx covers the same cards
+amd5536udc	amd5536udc_pci	renamed
+amd64_edac_mod	amd64_edac	renamed
+amdkfd	amdgpu	merged into amdgpu (4.20)
+atlas-ph-sensor	atlas-sensor	renamed
+au8522	au8522_common	split into au8522_common, au8522_decoder, au8522_dig
+bh1780gli	bh1780	moved to IIO
+blake2s-x86_64	libblake2s-x86_64	renamed (library)
+bmp085	bmp280	replaced by the IIO driver
+bmp085-i2c	bmp280-i2c	replaced by the IIO driver
+bmp085-spi	bmp280-spi	replaced by the IIO driver
+bochs-drm	bochs	renamed
+bq27x00_battery	bq27xxx_battery	renamed
+btcx-risc	bttv	merged into bttv
+budget-patch	budget	merged into budget
+capi	kernelcapi	merged into kernelcapi
+cec-edid	cec	merged into cec
+chacha20-x86_64	chacha-x86_64	renamed (5.x)
+comedi_fc	comedi	merged into comedi
+cros_ec_core	cros_ec	renamed
+cros_ec_devs	cros_ec_dev	renamed
+cros_ec_lpc	cros_ec_lpcs	renamed
+cyapa	cyapatp	renamed
+dax_pmem_core	dax_pmem	merged into dax_pmem
+dell-led	dell-wmi-led	renamed
+diag	tipc_diag	renamed (net/tipc)
+dvb-usb-friio	dvb-usb-gl861	merged into gl861 (4.19)
+dvb-usb-it913x	dvb-usb-af9035	merged into af9035
+esd_usb2	esd_usb	renamed
+fscache	netfs	merged into netfs (6.7)
+ft6236	edt-ft5x06	merged into edt-ft5x06
+goodix	goodix_ts	renamed
+gp2ap002a00f	gp2ap002	moved to IIO
+hid-huion	hid-uclogic	merged into hid-uclogic
+hid-lenovo-tpkbd	hid-lenovo	renamed
+hid-ps3remote	hid-sony	merged into hid-sony
+hid-thingm	hid-led	merged into hid-led
+hid-wacom	wacom	merged into wacom
+hp-wireless	wireless-hotkey	merged into wireless-hotkey
+i2c-multi-instantiate	serial-multi-instantiate	renamed
+i40iw	irdma	replaced by irdma (5.14)
+ib_addr	ib_core	merged into ib_core
+ib_mad	ib_core	merged into ib_core
+ib_sa	ib_core	merged into ib_core
+input-polldev	input-core	merged into the input core (built in)
+intel-rapl-perf	rapl	renamed
+intel_cht_int33fe	intel_chtwc_int33fe	renamed
+intel_pmt	intel_vsec	replaced by intel_vsec (5.15)
+intel_pmt_class	pmt_class	moved to drivers/platform/x86/intel/pmt
+intel_pmt_crashlog	pmt_crashlog	moved to drivers/platform/x86/intel/pmt
+intel_pmt_telemetry	pmt_telemetry	moved to drivers/platform/x86/intel/pmt
+intel_rapl	intel_rapl_msr	split into intel_rapl_common and intel_rapl_msr
+it913x-fe	it913x	merged into the it913x tuner driver
+iwl-legacy	iwlegacy	renamed
+ks8851	ks8851_spi	split into ks8851_common and ks8851_spi
+ksz8795	ksz_switch	merged into ksz_switch
+ksz8795_spi	ksz_spi	merged into ksz_spi
+ksz9477	ksz_switch	merged into ksz_switch
+ksz9477_spi	ksz_spi	merged into ksz_spi
+ksz_common	ksz_switch	merged into ksz_switch
+line6usb	snd-usb-line6	moved out of staging to sound/usb/line6
+lirc_igorplugusb	igorplugusb	replaced by the rc-core driver
+lirc_imon	imon_raw	replaced by the rc-core driver
+lirc_serial	serial_ir	replaced by the rc-core driver
+lirc_ttusbir	ttusbir	replaced by the rc-core driver
+lirc_zilog	ir-kbd-i2c	replaced by ir-kbd-i2c
+ljca	usb-ljca	renamed
+m25p80	spi-nor	merged into spi-nor (5.4)
+max6642	lm90	merged into lm90 (6.1)
+media	mc	renamed
+mipi-dbi	drm_mipi_dbi	renamed
+mt6397-core	mt6397	merged into mt6397
+mt76x0	mt76x0u	split into mt76x0u (USB) and mt76x0e (PCIe)
+mtdchar	mtd	merged into mtd
+mv88e6xxx_drv	mv88e6xxx	renamed
+nand_bch	nand	merged into the NAND core
+nand_ecc	nand	merged into the NAND core (software Hamming ECC)
+nand_ids	nand	merged into the NAND core
+nfp_netvf	nfp	merged into nfp
+nft_chain_nat_ipv4	nft_chain_nat	merged into nft_chain_nat
+nft_chain_nat_ipv6	nft_chain_nat	merged into nft_chain_nat
+nft_chain_route_ipv4	nf_tables	merged into nf_tables
+nft_chain_route_ipv6	nf_tables	merged into nf_tables
+nft_counter	nf_tables	merged into nf_tables
+nft_exthdr	nf_tables	merged into nf_tables
+nft_masq_ipv4	nft_masq	merged into nft_masq
+nft_masq_ipv6	nft_masq	merged into nft_masq
+nft_meta	nf_tables	merged into nf_tables
+nft_objref	nf_tables	merged into nf_tables (6.2)
+nft_rbtree	nf_tables	merged into nf_tables
+nft_redir_ipv4	nft_redir	merged into nft_redir
+nft_redir_ipv6	nft_redir	merged into nft_redir
+nft_set_hash	nf_tables	merged into nf_tables
+nft_set_rbtree	nf_tables	merged into nf_tables
+nf_conntrack_ipv4	nf_conntrack	merged into nf_conntrack (4.19)
+nf_conntrack_ipv6	nf_conntrack	merged into nf_conntrack (4.19)
+nf_conntrack_proto_dccp	nf_conntrack	merged into nf_conntrack
+nf_conntrack_proto_gre	nf_conntrack	merged into nf_conntrack
+nf_conntrack_proto_sctp	nf_conntrack	merged into nf_conntrack
+nf_conntrack_proto_udplite	nf_conntrack	merged into nf_conntrack
+nf_flow_table_ipv4	nf_flow_table	merged into nf_flow_table
+nf_flow_table_ipv6	nf_flow_table	merged into nf_flow_table
+nf_log_common	nf_log_syslog	merged into nf_log_syslog (5.12)
+nf_nat_ipv4	nf_nat	merged into nf_nat (5.1)
+nf_nat_ipv6	nf_nat	merged into nf_nat (5.1)
+nf_nat_masquerade_ipv4	nf_nat	merged into nf_nat
+nf_nat_masquerade_ipv6	nf_nat	merged into nf_nat
+nf_nat_proto_dccp	nf_nat	merged into nf_nat
+nf_nat_proto_gre	nf_nat	merged into nf_nat
+nf_nat_proto_sctp	nf_nat	merged into nf_nat
+nf_nat_proto_udplite	nf_nat	merged into nf_nat
+nf_nat_redirect	nf_nat	merged into nf_nat
+nf_osf	nfnetlink_osf	renamed
+nf_tables_arp	nf_tables	merged into nf_tables
+nf_tables_bridge	nf_tables	merged into nf_tables
+nf_tables_inet	nf_tables	merged into nf_tables
+nf_tables_ipv4	nf_tables	merged into nf_tables
+nf_tables_ipv6	nf_tables	merged into nf_tables
+nf_tables_netdev	nf_tables	merged into nf_tables
+nf_tables_set	nf_tables	merged into nf_tables
+nf_tproxy_core	nf_tproxy_ipv4	split into nf_tproxy_ipv4 and nf_tproxy_ipv6
+nop-usb-xceiv	phy-generic	renamed
+overlayfs	overlay	Ubuntu's early overlayfs; upstream it is called overlay
+pm8001	pm80xx	renamed
+radio-i2c-si470x	radio-si470x-i2c	renamed
+radio-si4713	radio-platform-si4713	renamed
+radio-usb-si470x	radio-si470x-usb	renamed
+rtl8180	rtl818x_pci	renamed
+rts5139	rtsx_usb	replaced by rtsx_usb
+rtw88	rtw88_core	renamed
+rtwpci	rtw88_pci	renamed
+sdr-msi3101	msi2500	moved out of staging as msi2500
+sha1-mb	sha1-ssse3	multi-buffer SHA was removed (4.20); the SSSE3/AVX module serves instead
+sha256-mb	sha256-ssse3	multi-buffer SHA was removed (4.20); the SSSE3/AVX module serves instead
+sha512-mb	sha512-ssse3	multi-buffer SHA was removed (4.20); the SSSE3/AVX module serves instead
+si4713-i2c	si4713	renamed
+simatic-ipc-leds-gpio	simatic-ipc-leds-gpio-apollolake	split per board (apollolake, f7188x, elkhartlake)
+smiapp	ccs	replaced by the MIPI CCS driver
+smiapp-pll	ccs-pll	renamed
+snd-hda-controller	snd-hda-intel	merged into snd-hda-intel
+snd-page-alloc	snd	merged into snd
+snd-tea575x-tuner	tea575x	renamed
+tinydrm	drm_mipi_dbi	merged into the DRM helpers
+tpm_bios	tpm	merged into tpm
+tpm_i2c_stm_st33	tpm_st33zp24_i2c	replaced by tpm_st33zp24_i2c
+tuner-xc2028	xc2028	renamed
+tuner_it913x	it913x	renamed
+ucsi	typec_ucsi	replaced by typec_ucsi (drivers/usb/typec/ucsi)
+ufshcd	ufshcd-core	renamed
+uio_pdrv	uio_pdrv_genirq	merged into uio_pdrv_genirq
+v4l2-common	videodev	merged into videodev
+vfio_mdev	mdev	merged into mdev
+vfio_virqfd	vfio	merged into vfio (6.2)
+videobuf2-core	videobuf2-common	renamed
+videocodec	zr36067	the Zoran driver returned from staging as one module
+vimc-capture	vimc	merged into one vimc module
+vimc-debayer	vimc	merged into one vimc module
+vimc-scaler	vimc	merged into one vimc module
+vimc-sensor	vimc	merged into one vimc module
+vimc_capture	vimc	merged into one vimc module
+vimc_common	vimc	merged into one vimc module
+vimc_scaler	vimc	merged into one vimc module
+vimc_sensor	vimc	merged into one vimc module
+vimc_streamer	vimc	merged into one vimc module
+vivi	vivid	replaced by vivid
+wl12xx_sdio	wlcore_sdio	replaced by wlcore_sdio
+wl12xx_spi	wlcore_spi	replaced by wlcore_spi
+wm8994-core	wm8994	merged into wm8994
+wm8994-irq	wm8994	merged into wm8994
+wm8994-regmap	wm8994	merged into wm8994
+xt_NOTRACK	xt_CT	replaced by the CT target (--notrack)
+zr36016	zr36067	the Zoran driver returned from staging as one module
+zr36050	zr36067	the Zoran driver returned from staging as one module
+zr36060	zr36067	the Zoran driver returned from staging as one module
