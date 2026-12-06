@@ -139,6 +139,53 @@ On Debian 7-12, Ubuntu 14.04-22.04 and CentOS 7 there is none: build external
 modules on a recent machine against the same `linux-headers` package instead,
 or include them in the kernel config.
 
+### CPU microcode
+
+The new kernel has the software mitigations for the CPU vulnerabilities found
+since the old distribution kernels (Spectre variants, MDS, Retbleed, Downfall,
+Inception, RFDS, ...), but many of them only work together with a microcode
+update of the CPU. The microcode packages of old releases are years out of
+date, so the kernel then reports "no microcode" and the vulnerability stays
+open. Check it after the first boot:
+
+```sh
+grep . /sys/devices/system/cpu/vulnerabilities/*   # look for "Vulnerable", above all "no microcode"
+dmesg | grep microcode                             # "Current revision: 0x..."; "Updated early from: 0x..."
+                                                   # means the initrd brought newer microcode
+```
+
+The kernel takes microcode only from the BIOS/UEFI or early from the initrd.
+Loading it on the running system (late loading) is off, as in the current
+distribution kernels; the older ones (e.g. CentOS 7 and 8, Debian 7-10)
+allowed it, so a tool that loads microcode at runtime, such as CentOS 7's
+`microcode.service`, finds no interface and may report an error. After any
+of the steps below, rebuild the initrd and reboot.
+
+- **Physical machines:** a BIOS/UEFI update from the vendor brings current
+  microcode and works for every distribution. For many AMD desktop and laptop
+  CPUs it is the only way: AMD publishes Linux microcode files mostly for
+  server CPUs.
+- **Debian, Ubuntu:** install `intel-microcode` or `amd64-microcode` (Debian:
+  section `non-free`, from Debian 12 `non-free-firmware`); their initramfs hook
+  puts the microcode into the initrd. Supported releases (Debian 12, Ubuntu
+  22.04 and 24.04) get updates of these packages as security updates; Ubuntu
+  14.04-20.04 with Ubuntu Pro (ESM). For the older Debian releases, take the
+  package of the oldest supported release if its dependencies can be met.
+  Then `sudo update-initramfs -u -k all`.
+- **RHEL family:** `microcode_ctl` (Intel) and `linux-firmware` (AMD); dracut
+  adds the microcode to the initrd. CentOS 7 and 8 get no updates any more.
+  Intel publishes its microcode at
+  [Intel-Linux-Processor-Microcode-Data-Files](https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files):
+  copy its `intel-ucode/` files to `/lib/firmware/intel-ucode/`, then
+  `sudo dracut -f --early-microcode --kver <new kernel version>`.
+- **Virtual machines:** a guest cannot load microcode; it runs with the
+  host's. Update the host (BIOS/UEFI and microcode, or the hypervisor's own
+  patches such as ESXi updates), and make sure the VM's CPU model passes the
+  mitigation features to the guest (KVM/libvirt: `host-passthrough` or
+  `host-model`; VMware: the VM hardware version and EVC mode). New CPU features
+  often only reach a VM after a full power off and on, not after a reboot
+  from inside.
+
 ### Secure Boot
 
 The kernels are not signed for UEFI Secure Boot. On a machine or VM that boots
