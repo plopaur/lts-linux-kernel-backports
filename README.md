@@ -213,6 +213,19 @@ kernels. It matches Debian's own `686-pae` flavor: i686 CPU with PAE (Pentium
 Pro and later, except some early Pentium M and VIA C3 models; check with
 `grep -w pae /proc/cpuinfo`), up to 64 GB RAM and the NX bit.
 
+On 32-bit Ubuntu it has the modules of Ubuntu's own i386 kernels and the same
+HZ, preemption model and CPU type, but Debian's defaults in a few settings that
+can be changed at runtime or on the kernel command line. To get Ubuntu's back:
+
+| Setting                       | Ubuntu i386 | `deb-686-pae` | Ubuntu's value back                                       |
+|-------------------------------|-------------|---------------|-----------------------------------------------------------|
+| Transparent huge pages        | madvise     | always        | boot with `transparent_hugepage=madvise`                  |
+| `dmesg` for normal users      | allowed     | root only     | `sysctl kernel.dmesg_restrict=0` (in `/etc/sysctl.d/`)    |
+| `/dev/mem` on device memory   | allowed     | restricted    | boot with `iomem=relaxed`                                 |
+| Serial ports set up at boot   | 32          | 4             | boot with `8250.nr_uarts=32`                              |
+
+Ubuntu 14.04 used `always` for transparent huge pages, like Debian.
+
 The suffix contains the project owner's GitHub name, so `uname -r` shows where a
 kernel comes from and it can never be mistaken for a distribution kernel:
 
