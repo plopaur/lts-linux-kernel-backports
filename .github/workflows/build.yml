@@ -315,7 +315,7 @@ jobs:
       id-token: write      # sign the provenance attestation (Sigstore)
       attestations: write  # store it with the repository
     steps:
-      # For the test status in the release notes (tests/tested-summary.sh reads README.md).
+      # lib/fetch.sh, to attach the verified kernel source.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -416,11 +416,11 @@ jobs:
               echo '```'
             done
             echo
-            tests/tested-summary.sh README.md
-            echo
+            echo "Which distros have booted which release, in CI, in VMs and on hardware, is in the"
+            echo "[distro table of the README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/README.md#targets)."
             echo "Tested this release on a distro, in a VM or on hardware? Please open a"
             echo "[test report]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/new?template=test-report.yml)"
-            echo "(works or not), it goes into the tested status above."
+            echo "(works or not), it goes into that table."
             echo
             echo "The \`grep | sha256sum -c -\` check also works with the old coreutils of"
             echo "wheezy, trusty and CentOS 7, which lack \`sha256sum --ignore-missing\`."
@@ -428,7 +428,7 @@ jobs:
             echo "by this repository's workflow is shown by its signed build provenance; check"
             echo "it with the GitHub CLI on the recent machine:"
             echo "\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
-            echo "See the README for the tested status of each distro and the rpm notes (CentOS, openSUSE)."
+            echo "See the README for the rpm notes (CentOS, openSUSE)."
           } > notes.md
           cat notes.md
 
