@@ -62,9 +62,15 @@ verify_kernel() {
     local tarball=$1 sig=$2
     # Make sure the kernel.org release signing keys are available.
     if ! gpg --list-keys torvalds@kernel.org gregkh@kernel.org >/dev/null 2>&1; then
-        log "importing kernel.org release keys via WKD"
-        gpg --auto-key-locate clear,wkd --locate-keys torvalds@kernel.org gregkh@kernel.org >/dev/null \
-            || die "could not import kernel.org signing keys (use --no-verify to skip)"
+        # WKD lookups sometimes time out on CI runners; try a few times.
+        local try
+        for try in 1 2 3 4 5; do
+            log "importing kernel.org release keys via WKD (attempt $try of 5)"
+            gpg --auto-key-locate clear,wkd --locate-keys torvalds@kernel.org gregkh@kernel.org \
+                >/dev/null && break
+            [ "$try" = 5 ] && die "could not import kernel.org signing keys (use --no-verify to skip)"
+            sleep $((try * 10))
+        done
     fi
     log "verifying signature of $(basename "$tarball")"
     local status fpr
