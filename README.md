@@ -26,38 +26,39 @@ and keep the distribution's own kernel installed as a fallback.
 
 All targets share four kernel builds (variants). The 64-bit configs differ only
 in the default security module; `deb-686-pae` is the `deb` config converted to
-32-bit x86 (i686, PAE). Every distro of a variant gets the same packages:
+32-bit x86 (i686, PAE). Every distro of a variant gets the same packages, built
+from `configs/<variant>.config`:
 
-| Variant       | Kernel release (`uname -r`)         | Config                       | Format       | Default LSM |
-|---------------|-------------------------------------|------------------------------|--------------|-------------|
-| `deb`         | `<version>-plopaur-lts-deb`         | `configs/deb.config`         | .deb, amd64  | AppArmor    |
-| `deb-686-pae` | `<version>-plopaur-lts-deb-686-pae` | `configs/deb-686-pae.config` | .deb, i386   | AppArmor    |
-| `el`          | `<version>-plopaur-lts-el`          | `configs/el.config`          | .rpm, x86_64 | SELinux     |
-| `suse`        | `<version>-plopaur-lts-suse`        | `configs/suse.config`        | .rpm, x86_64 | AppArmor    |
+| Variant       | For                                     | Kernel release (`uname -r`)         | Format       | Default LSM |
+|---------------|-----------------------------------------|-------------------------------------|--------------|-------------|
+| `deb`         | Debian 7-12, Ubuntu 14.04-24.04         | `<version>-plopaur-lts-deb`         | .deb, amd64  | AppArmor    |
+| `deb-686-pae` | Debian 7-12, Ubuntu 14.04-18.04         | `<version>-plopaur-lts-deb-686-pae` | .deb, i386   | AppArmor    |
+| `el`          | CentOS 7-9, Rocky Linux, AlmaLinux 8-9  | `<version>-plopaur-lts-el`          | .rpm, x86_64 | SELinux     |
+| `suse`        | openSUSE Leap 42.3, 15.0-15.6           | `<version>-plopaur-lts-suse`        | .rpm, x86_64 | AppArmor    |
 
-| Distro                  | Variant              | VMware                  | KVM | Hardware |
-|-------------------------|----------------------|-------------------------|-----|----------|
-| Debian 7 "wheezy"       | `deb`, `deb-686-pae` | 6.12.120-2 (production) | -   | -        |
-| Debian 8 "jessie"       | `deb`, `deb-686-pae` | -                       | -   | -        |
-| Debian 9 "stretch"      | `deb`, `deb-686-pae` | -                       | -   | -        |
-| Debian 10 "buster"      | `deb`, `deb-686-pae` | 6.12.120-2 (production) | -   | -        |
-| Debian 11 "bullseye"    | `deb`, `deb-686-pae` | -                       | -   | -        |
-| Debian 12 "bookworm"    | `deb`, `deb-686-pae` | -                       | -   | -        |
-| Ubuntu 14.04 "trusty"   | `deb`, `deb-686-pae` | 6.12.120-2 (production) | -   | -        |
-| Ubuntu 16.04 "xenial"   | `deb`, `deb-686-pae` | -                       | -   | -        |
-| Ubuntu 18.04 "bionic"   | `deb`, `deb-686-pae` | -                       | -   | -        |
-| Ubuntu 20.04 "focal"    | `deb`                | -                       | -   | -        |
-| Ubuntu 22.04 "jammy"    | `deb`                | -                       | -   | -        |
-| Ubuntu 24.04 "noble"    | `deb`                | -                       | -   | -        |
-| CentOS 7                | `el`                 | -                       | -   | -        |
-| CentOS 8 / Stream 8     | `el`                 | -                       | -   | -        |
-| Rocky Linux 8           | `el`                 | -                       | -   | -        |
-| AlmaLinux 8             | `el`                 | -                       | -   | -        |
-| CentOS Stream 9         | `el`                 | -                       | -   | -        |
-| Rocky Linux 9           | `el`                 | -                       | -   | -        |
-| AlmaLinux 9             | `el`                 | -                       | -   | -        |
-| openSUSE Leap 42.3      | `suse`               | -                       | -   | -        |
-| openSUSE Leap 15.0-15.6 | `suse`               | -                       | -   | -        |
+| Distro                  | VMware | KVM | Bare metal | VMware 32-bit | KVM 32-bit | Bare metal 32-bit |
+|-------------------------|:------:|:---:|:----------:|:-------------:|:----------:|:-----------------:|
+| Debian 7 "wheezy"       |   x    |     |            |               |            |                   |
+| Debian 8 "jessie"       |        |     |            |               |            |                   |
+| Debian 9 "stretch"      |        |     |            |               |            |                   |
+| Debian 10 "buster"      |   x    |     |            |               |            |                   |
+| Debian 11 "bullseye"    |        |     |            |               |            |                   |
+| Debian 12 "bookworm"    |        |     |            |               |            |                   |
+| Ubuntu 14.04 "trusty"   |   x    |     |            |               |            |                   |
+| Ubuntu 16.04 "xenial"   |        |     |            |               |            |                   |
+| Ubuntu 18.04 "bionic"   |        |     |            |               |            |                   |
+| Ubuntu 20.04 "focal"    |        |     |            |       –       |     –      |         –         |
+| Ubuntu 22.04 "jammy"    |        |     |            |       –       |     –      |         –         |
+| Ubuntu 24.04 "noble"    |        |     |            |       –       |     –      |         –         |
+| CentOS 7                |        |     |            |       –       |     –      |         –         |
+| CentOS 8 / Stream 8     |        |     |            |       –       |     –      |         –         |
+| Rocky Linux 8           |        |     |            |       –       |     –      |         –         |
+| AlmaLinux 8             |        |     |            |       –       |     –      |         –         |
+| CentOS Stream 9         |        |     |            |       –       |     –      |         –         |
+| Rocky Linux 9           |        |     |            |       –       |     –      |         –         |
+| AlmaLinux 9             |        |     |            |       –       |     –      |         –         |
+| openSUSE Leap 42.3      |        |     |            |       –       |     –      |         –         |
+| openSUSE Leap 15.0-15.6 |        |     |            |       –       |     –      |         –         |
 
 The Debian and Ubuntu releases that still had 32-bit kernels also get the
 `deb-686-pae` packages, which match Debian's own `686-pae` flavor: i686 CPU with
@@ -78,13 +79,13 @@ package mirror cannot be reached, its test is skipped with a warning in the run
 summary. This shows that a distro boots with the kernel, not that it works in
 real use.
 
-**VMware / KVM / Hardware**: the newest release (`<version>-<revision>`) that
-someone installed and booted on that distribution by hand, in a VMware VM, a
-KVM/QEMU VM or on a physical machine. `(production)` means the kernel runs that
-distro in real use. A plain entry means the 64-bit packages; 32-bit
-(`deb-686-pae`) tests are listed separately, e.g.
-`6.12.120-2, 32-bit: 6.12.120-3`. "-" means not tested there yet beyond CI.
-Tested a kernel? Please open a [test report](https://github.com/plopaur/lts-linux-kernel-backports/issues/new?template=test-report.yml).
+**x**: someone installed a release (v6.12.120-2 or later) by hand on that
+distribution, in a VMware VM, a KVM/QEMU VM or on bare metal, and it booted
+and worked; the x links to the test report where there is one. It stays until
+a later report says the distro broke. "–": there is no 32-bit build for that
+distro. In production use: Debian 7, Debian 10 and Ubuntu 14.04 (64-bit, VMware).
+Tested a kernel? Please open a [test report](https://github.com/plopaur/lts-linux-kernel-backports/issues/new?template=test-report.yml),
+whether it works or not.
 
 ### Package names
 

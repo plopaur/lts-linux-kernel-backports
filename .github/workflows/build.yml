@@ -428,9 +428,9 @@ jobs:
             echo "works in real use. Details and skipped tests (image or mirror unreachable) are in"
             echo "the summary of [the build run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
             echo
-            echo "Tests by hand in VMs and on hardware are in the"
+            echo "Tests by hand in VMs and on bare metal are in the"
             echo "[distro table of the README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/README.md#targets)."
-            echo "Tested this release on a distro, in a VM or on hardware? Please open a"
+            echo "Tested this release on a distro, in a VM or on bare metal? Please open a"
             echo "[test report]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/new?template=test-report.yml)"
             echo "(works or not), it goes into that table."
             echo

@@ -1,12 +1,12 @@
 name: Test report
 description: Report that a kernel from a release booted (or did not boot) on a distribution
-title: "Test: <distro> <release> on <VMware|KVM|hardware>"
+title: "Test: <distro> <release> on <VMware|KVM|bare metal>"
 labels: ["test report"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing! Reports fill the VMware / KVM / Hardware columns in the README.
+        Thanks for testing! Positive reports become an x in the test table of the README.
         Please test on a non-critical system first and keep the distribution's own kernel installed.
   - type: input
     id: distro
@@ -39,7 +39,7 @@ body:
       options:
         - VMware
         - KVM / QEMU
-        - Hardware (physical machine)
+        - Bare metal (physical machine)
         - Other VM (please name it below)
     validations:
       required: true
