@@ -263,7 +263,11 @@ boot hook (`rc.local`, a systemd unit on openSUSE). The container's file system
 becomes an ext4 disk (`mke2fs -d`, no root needed) that QEMU boots with that
 kernel and initrd. The test passes when the hook reports `LTS-BOOT-OK <uname -r>`
 on the console, i.e. initrd, root mount, init and udev all worked; failed
-systemd units are listed. 64-bit kernels run under KVM when `/dev/kvm` is
+systemd units are listed. The hook also checks the cgroup v1 memory and cpuset
+controllers: in the hierarchy the init system mounted, or in one it mounts
+itself, it looks for a file only the v1 interface has (`memory.limit_in_bytes`,
+`cpuset.cpus`). A missing controller fails the test; `v2` in the output means
+the system uses that controller on cgroup v2, so v1 cannot be checked there. 64-bit kernels run under KVM when `/dev/kvm` is
 writable (about a minute per distro), otherwise emulated (a few minutes).
 32-bit kernels are always emulated: under nested KVM on AMD hosts, such as the
 GitHub runners, every 32-bit PAE kernel crashes right after init starts
@@ -332,6 +336,11 @@ These are checked on every build (see `distros/*.conf`):
 - `LEGACY_VSYSCALL_XONLY` and `X86_VSYSCALL_EMULATION`, because old glibc still calls the vsyscall page
 - `DEVTMPFS` and `DEVTMPFS_MOUNT`, `UEVENT_HELPER`, `FW_LOADER_USER_HELPER`, for old udev
 - `IP_NF_IPTABLES_LEGACY=m`, because old iptables uses the legacy interface
+- `MEMCG_V1` and `CPUSETS_V1`, because these releases use cgroup v1 by default
+  (systemd's legacy or hybrid mode, CentOS 7 and EL8, or LXC/Docker on wheezy
+  and trusty); since 6.11/6.12 the kernel leaves the v1 memory and cpuset
+  controllers out unless these are set, so memory limits of services and
+  containers stop working
 - `DEBUG_INFO_NONE`, to keep packages small
 
 When a new kernel series adds options, run with `--save-config` to write the

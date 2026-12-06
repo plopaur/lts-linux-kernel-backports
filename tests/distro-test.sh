@@ -17,7 +17,9 @@
 # crashes right after init starts (#PF reserved bit violation). TEST_ACCEL=kvm
 # or TEST_ACCEL=tcg overrides the choice.
 # Passes when the marker appears, i.e. init, udev, the initrd and the root file
-# system all work with the new kernel. Failed systemd units are listed.
+# system all work with the new kernel. Failed systemd units are listed. The
+# hook also checks that the cgroup v1 memory and cpuset controllers work
+# (CONFIG_MEMCG_V1, CONFIG_CPUSETS_V1); a missing one fails the test.
 # TEST_LOG=<file> saves the console output, TEST_TIMEOUT the boot timeout (s).
 # Exit status: 0 passed, 1 boot failed, 3 setup failed (image or mirror not
 # reachable, package install failed): says nothing about the kernel.
@@ -95,6 +97,35 @@ cat > /usr/local/sbin/lts-boot-ok <<'HOOK'
     if command -v systemctl >/dev/null 2>&1; then
         systemctl --failed --no-legend --plain 2>/dev/null | sed 's/^/LTS-FAILED-UNIT /'
     fi
+    # cgroup v1 controllers (CONFIG_MEMCG_V1, CONFIG_CPUSETS_V1): look for a
+    # file that only the v1 interface has, in the hierarchy the init system
+    # mounted, or else in one mounted here. "v2" means the controller is in
+    # use on the cgroup v2 hierarchy, so v1 cannot be checked on this system.
+    for c in memory:memory.limit_in_bytes cpuset:cpuset.cpus; do
+        ctl=${c%%:*} file=${c#*:} dir="" mnt=""
+        while read -r _ mp fs opts _; do
+            [ "$fs" = cgroup ] || continue
+            case ,$opts, in *,$ctl,*) dir=$mp; break ;; esac
+        done < /proc/mounts
+        if [ -z "$dir" ]; then
+            mnt=/tmp/lts-cgroup-$ctl
+            mkdir -p "$mnt"
+            if mount -t cgroup -o "$ctl" "lts-$ctl" "$mnt" 2>/dev/null; then
+                dir=$mnt
+            else
+                rmdir "$mnt"; mnt=""
+            fi
+        fi
+        if [ -n "$dir" ]; then
+            if [ -e "$dir/$file" ]; then res=ok; else res=missing; fi
+        else
+            ctls=""
+            [ ! -r /sys/fs/cgroup/cgroup.controllers ] || read -r ctls < /sys/fs/cgroup/cgroup.controllers
+            case " $ctls " in *" $ctl "*) res=v2 ;; *) res=missing ;; esac
+        fi
+        echo "LTS-CGROUP1 $ctl $res"
+        [ -z "$mnt" ] || { umount "$mnt"; rmdir "$mnt"; }
+    done
 } > /dev/ttyS0 2>&1
 sync
 poweroff -f
@@ -176,6 +207,10 @@ tr -d '\r' < "$work/boot.log" > "$work/boot.txt"
 
 if grep -aq "^LTS-BOOT-OK $kver" "$work/boot.txt"; then
     grep -a 'LTS-FAILED-UNIT' "$work/boot.txt" | sed 's/^LTS-FAILED-UNIT /failed unit: /' >&2 || true
+    grep -a '^LTS-CGROUP1 ' "$work/boot.txt" | sed 's/^LTS-CGROUP1 /cgroup v1 controller: /' >&2 || true
+    if grep -aq '^LTS-CGROUP1 .* missing$' "$work/boot.txt"; then
+        die "distro test FAILED: $distro boots $kver, but a cgroup v1 controller is missing (CONFIG_MEMCG_V1, CONFIG_CPUSETS_V1)"
+    fi
     log "distro test passed: $distro boots $kver to the end of its init sequence"
 else
     tail -n 60 "$work/boot.txt" >&2
