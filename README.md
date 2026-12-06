@@ -93,13 +93,16 @@ CentOS (`el`):
 # on a recent machine: download and check
 v=6.12.121 r=1 k=el
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
-curl -fL --remote-name-all "$base/kernel-${v}_plopaur_lts_$k-$r.x86_64.rpm" "$base/SHA256SUMS"
-grep " kernel-${v}_plopaur_lts_$k-" SHA256SUMS | sha256sum -c -
-scp kernel-${v}_plopaur_lts_$k-$r.x86_64.rpm old-host:
+curl -fL --remote-name-all \
+     "$base/kernel-${v}_plopaur_lts_$k-$r.x86_64.rpm" \
+     "$base/kernel-devel-${v}_plopaur_lts_$k-$r.x86_64.rpm" \
+     "$base/SHA256SUMS"
+grep -E " kernel(-devel)?-${v}_plopaur_lts_$k-" SHA256SUMS | sha256sum -c -
+scp kernel-*${v}_plopaur_lts_$k-$r.x86_64.rpm old-host:
 
-# on the old target
+# on the old target (kernel-devel only for external modules, e.g. DKMS)
 v=6.12.121 r=1 k=el
-sudo rpm -ivh kernel-${v}_plopaur_lts_$k-$r.x86_64.rpm
+sudo rpm -ivh kernel-*${v}_plopaur_lts_$k-$r.x86_64.rpm
 sudo grubby --default-kernel     # RHEL family: %post ran kernel-install (dracut + boot entry)
 ```
 
@@ -272,6 +275,17 @@ can be changed at runtime or on the kernel command line. To get Ubuntu's back:
 | Serial ports set up at boot   | 32          | 4             | boot with `8250.nr_uarts=32`                              |
 
 Ubuntu 14.04 used `always` for transparent huge pages, like Debian.
+
+**Outlook for 32-bit:** Linux 6.12 is supported until December 2028. The next
+LTS series no longer has two things `deb-686-pae` uses today: 64 GB high memory
+(`HIGHMEM64G`; a 32-bit kernel then uses at most 4 GB of RAM, PAE stays for
+the NX bit) and support for more than 8 CPUs (`X86_BIGSMP`; today 32). So it
+is worth finding out now which 32-bit systems will still run in 2028, and
+whether they have more than 4 GB RAM (`free -g`) or more than 8 CPUs
+(`nproc`). If the CPU is 64-bit capable (`grep -qw lm /proc/cpuinfo`), the
+alternatives are a 64-bit userspace, or a 64-bit kernel under the 32-bit
+userspace, which Debian supports (`linux-image-amd64` in its i386 archive);
+the latter is not tested by this project.
 
 The suffix contains the project owner's GitHub name, so `uname -r` shows where a
 kernel comes from and it can never be mistaken for a distribution kernel:

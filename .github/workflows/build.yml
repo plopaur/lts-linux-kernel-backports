@@ -423,8 +423,8 @@ jobs:
                 deb) files=(dist/linux-image-$VERSION${suffix}_*.deb dist/linux-headers-$VERSION${suffix}_*.deb)
                      check="grep -E ' linux-(image|headers)-$VERSION${suffix}_' SHA256SUMS | sha256sum -c -"
                      install="sudo dpkg -i" ;;
-                rpm) files=(dist/kernel-$VERSION${suffix//-/_}-*.x86_64.rpm)
-                     check="grep ' kernel-$VERSION${suffix//-/_}-' SHA256SUMS | sha256sum -c -"
+                rpm) files=(dist/kernel-$VERSION${suffix//-/_}-*.x86_64.rpm dist/kernel-devel-$VERSION${suffix//-/_}-*.x86_64.rpm)
+                     check="grep -E ' kernel(-devel)?-$VERSION${suffix//-/_}-' SHA256SUMS | sha256sum -c -"
                      install="sudo rpm -ivh" ;;
               esac
               for f in "${files[@]}"; do
@@ -463,7 +463,7 @@ jobs:
             echo "  trusty and CentOS 7. That a file was built by this repository's workflow is"
             echo "  shown by its signed build provenance:"
             echo "  \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
-            echo "- **Headers** are only needed to build external modules (DKMS), which needs gcc 14"
+            echo "- **Headers** (\`linux-headers\`, \`kernel-devel\`) are only needed to build external modules (DKMS), which needs gcc 14"
             echo "  or later, see [Headers and external modules]($readme#headers-and-external-modules)."
             echo "- **Source:** \`linux-$VERSION.tar.xz\` (the unmodified kernel.org release; its"
             echo "  signature \`linux-$VERSION.tar.sign\` covers the uncompressed tar) is attached"
