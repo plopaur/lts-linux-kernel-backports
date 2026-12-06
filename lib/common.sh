@@ -51,7 +51,7 @@ load_distro() {
 load_variant() {
     local name=$1 file=$VARIANT_DIR/$1.conf
     [ -f "$file" ] || die "unknown variant '$name' (available: $(list_variants | tr '\n' ' '))"
-    PKG=deb LOCALVERSION="" CONFIG=""
+    PKG=deb LOCALVERSION="" CONFIG="" TITLE=""
     KARCH=x86_64 CROSS_COMPILE="" MARCH=x86-64 IGNORE_OPTS=()
     # shellcheck source=/dev/null
     . "$file"

@@ -445,6 +445,7 @@ Create `variants/<name>.conf` and `configs/<name>.config`:
 ```sh
 PKG=deb                       # or rpm
 LOCALVERSION=-plopaur-lts-foo # becomes part of uname -r and the package names
+TITLE="Foo Linux 1-3"         # heading in the release notes (which distros)
 # CONFIG=path                 # optional, default configs/<name>.config
 # KARCH=i386                  # optional, kernel ARCH (default x86_64)
 # CROSS_COMPILE=i686-linux-gnu-  # optional cross compiler prefix

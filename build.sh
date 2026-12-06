@@ -27,7 +27,7 @@ Usage: $(basename "$0") [options]
       --config-only     stop after config + compatibility check (no compile)
       --print-version   only print the resolved kernel version and exit
       --print-variants  print the variants of the selected distros and exit
-                        (tab-separated: variant, format, suffix, distros)
+                        (tab-separated: variant, format, suffix, distros, title)
   -l, --list            list available distros
   -h, --help            this help
 
@@ -96,7 +96,7 @@ done
 if [ "$PRINT_VARIANTS" = 1 ]; then
     for v in "${VARIANTS[@]}"; do
         load_variant "$v"
-        printf '%s\t%s\t%s\t%s\n' "$v" "${FORMAT:-$PKG}" "$LOCALVERSION" "${VARIANT_DISTROS[$v]}"
+        printf '%s\t%s\t%s\t%s\t%s\n' "$v" "${FORMAT:-$PKG}" "$LOCALVERSION" "${VARIANT_DISTROS[$v]}" "${TITLE:-$v}"
     done
     exit 0
 fi

@@ -94,12 +94,12 @@ jobs:
           done
           echo "distros=$(printf '%s\n' $wanted | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
           echo "Distros: $wanted" >> "$GITHUB_STEP_SUMMARY"
-          # One build job per variant: {"include":[{variant,format,suffix,distros}, ...]}
+          # One build job per variant: {"include":[{variant,format,suffix,distros,title}, ...]}
           args=()
           for d in $wanted; do args+=(-d "$d"); done
           matrix=$(./build.sh --print-variants "${args[@]}" | jq -Rsc '
             split("\n") | map(select(length > 0) | split("\t")
-              | {variant: .[0], format: .[1], suffix: .[2], distros: .[3]}) | {include: .}')
+              | {variant: .[0], format: .[1], suffix: .[2], distros: .[3], title: .[4]}) | {include: .}')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "Variants: $(jq -r '[.include[].variant] | join(" ")' <<<"$matrix")" >> "$GITHUB_STEP_SUMMARY"
       - id: check
@@ -359,27 +359,42 @@ jobs:
 
       - name: Write release notes
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.resolve.outputs.version }}
           MATRIX: ${{ needs.resolve.outputs.matrix }}
           TAG: ${{ needs.resolve.outputs.tag }}
         run: |
           major=${VERSION%%.*}
-          url=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG
+          repo=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY
+          readme=$repo/blob/main/README.md
+          url=$repo/releases/download/$TAG
+          # Previous release, for the link to this repository's changes since then.
+          prev=$(gh release list --limit 100 --json tagName,createdAt \
+                   -q "[.[] | select(.tagName != \"$TAG\")] | sort_by(.createdAt) | last | .tagName // empty")
+          # Distros of each variant in a full build: the variant's title is the
+          # heading only if this release has all of them, else the distros are listed.
+          declare -A all=()
+          while IFS=$'\t' read -r variant _ _ distros _; do
+            all[$variant]=$(tr ' ' '\n' <<<"$distros" | sort | xargs)
+          done < <(./build.sh --print-variants)
           {
-            echo "Linux $VERSION (LTS) packaged for older distributions."
+            echo "Linux $VERSION (LTS) for older Debian, Ubuntu, RHEL-family and openSUSE Leap releases."
             echo
-            echo "Kernel changes: https://cdn.kernel.org/pub/linux/kernel/v$major.x/ChangeLog-$VERSION"
+            echo -n "Kernel changes: [ChangeLog-$VERSION](https://cdn.kernel.org/pub/linux/kernel/v$major.x/ChangeLog-$VERSION)"
+            if [ -n "$prev" ]; then
+              echo " · changes in this repository since $prev: [$prev...$TAG]($repo/compare/$prev...$TAG)"
+            else
+              echo
+            fi
             echo
-            echo "Source: \`linux-$VERSION.tar.xz\` (the unmodified kernel.org release; its signature"
-            echo "\`linux-$VERSION.tar.sign\` covers the uncompressed tar) is attached below. Kernel"
-            echo "configs and build scripts are this repository at tag \`$TAG\`."
-            echo
-            echo "It is easiest to download and check the packages on a recent machine and copy"
-            echo "them to the old target with \`scp\`: old releases often fail to download from"
-            echo "GitHub over HTTPS because their SSL libraries and CA certificates are outdated."
-            echo "The distribution's own kernel stays installed as fallback."
-            jq -r '.include[] | [.variant, .format, .suffix, .distros] | @tsv' <<<"$MATRIX" |
-            while IFS=$'\t' read -r variant fmt suffix distros; do
+            echo "Checked by CI for every distro below before this release: built with the"
+            echo "distro's compatibility checks, booted in QEMU on the oldest supported CPU and"
+            echo "with the distro's own userspace. This shows that each distro boots, not that it"
+            echo "works in real use. Results and skipped tests: [build run]($repo/actions/runs/$GITHUB_RUN_ID)."
+            # Same order as the README: deb, deb-686-pae, el, suse.
+            jq -r '.include | sort_by(.variant)[] | [.variant, .format, .suffix, .distros, .title] | @tsv' <<<"$MATRIX" |
+            while IFS=$'\t' read -r variant fmt suffix distros title; do
               case $fmt in
                 deb) files=(dist/linux-image-$VERSION${suffix}_*.deb dist/linux-headers-$VERSION${suffix}_*.deb)
                      check="grep -E ' linux-(image|headers)-$VERSION${suffix}_' SHA256SUMS | sha256sum -c -"
@@ -392,12 +407,13 @@ jobs:
                 [ -e "$f" ] || { echo "::error::missing package $f" >&2; exit 1; }
               done
               names=("${files[@]##*/}")
+              if [ "$(tr ' ' '\n' <<<"$distros" | sort | xargs)" != "${all[$variant]}" ]; then
+                title="$(echo $distros | sed 's/ /, /g') ($variant)"
+              fi
               echo
-              case $variant in
-                *-686-pae) what=" (32-bit i386, CPU with PAE)" ;;
-                *)         what="" ;;
-              esac
-              echo "**\`$VERSION$suffix\`**$what for $(echo $distros | sed 's/ /, /g'):"
+              echo "### $title"
+              echo
+              echo "Kernel \`$VERSION$suffix\`:"
               echo '```sh'
               echo "# on a recent machine: download and check"
               echo "base=$url"
@@ -405,11 +421,9 @@ jobs:
               for n in "${names[@]}"; do echo "     \"\$base/$n\" \\"; done
               echo "     \"\$base/SHA256SUMS\""
               echo "$check"
-              echo
-              echo "# copy to the old target"
               echo "scp ${names[*]} old-host:"
               echo
-              echo "# on the old target (the files are in your home directory)"
+              echo "# on the old target"
               echo "$install ${names[*]}"
               # openSUSE: kernel-install leaves no initrd where GRUB looks, and
               # GRUB ignores its boot entries (see README).
@@ -420,27 +434,26 @@ jobs:
               echo '```'
             done
             echo
-            echo "Checked by CI before this release, for every distro above: the packages are"
-            echo "built with the distro's compatibility checks, the kernel boots in QEMU on the"
-            echo "baseline CPU, and the distro's own userspace boots with it (installed with the"
-            echo "distro's tools; initrd, root mount, init, udev and the cgroup v1 memory and"
-            echo "cpuset controllers must work). This shows that each distro boots, not that it"
-            echo "works in real use. Details and skipped tests (image or mirror unreachable) are in"
-            echo "the summary of [the build run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+            echo "### Notes"
             echo
-            echo "Tests by hand in VMs and on bare metal are in the"
-            echo "[distro table of the README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/README.md#targets)."
-            echo "Tested this release on a distro, in a VM or on bare metal? Please open a"
-            echo "[test report]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/new?template=test-report.yml)"
-            echo "(works or not), it goes into that table."
+            echo "- **Secure Boot:** the kernels are not signed for it, see [Secure Boot]($readme#secure-boot)."
+            echo "- **Download on a recent machine** and copy the files with \`scp\`: old releases"
+            echo "  often fail to download from GitHub over HTTPS because their SSL libraries and"
+            echo "  CA certificates are outdated. The distribution's own kernel stays installed as fallback."
+            echo "- **Checking:** SHA256SUMS only shows that a download is complete; the"
+            echo "  \`grep | sha256sum -c -\` check also works with the old coreutils of wheezy,"
+            echo "  trusty and CentOS 7. That a file was built by this repository's workflow is"
+            echo "  shown by its signed build provenance:"
+            echo "  \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
+            echo "- **Headers** are only needed to build external modules (DKMS), which needs gcc 14"
+            echo "  or later, see [Headers and external modules]($readme#headers-and-external-modules)."
+            echo "- **Source:** \`linux-$VERSION.tar.xz\` (the unmodified kernel.org release; its"
+            echo "  signature \`linux-$VERSION.tar.sign\` covers the uncompressed tar) is attached"
+            echo "  below. Kernel configs and build scripts are this repository at tag \`$TAG\`."
             echo
-            echo "The \`grep | sha256sum -c -\` check also works with the old coreutils of"
-            echo "wheezy, trusty and CentOS 7, which lack \`sha256sum --ignore-missing\`."
-            echo "SHA256SUMS only shows that a download is complete. That a package was built"
-            echo "by this repository's workflow is shown by its signed build provenance; check"
-            echo "it with the GitHub CLI on the recent machine:"
-            echo "\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
-            echo "See the README for the rpm notes (CentOS, openSUSE)."
+            echo "Tested this release in a VM or on bare metal? Please open a"
+            echo "[test report]($repo/issues/new?template=test-report.yml), whether it works or not;"
+            echo "positive reports go into the [test table]($readme#distros-and-tests)."
           } > notes.md
           cat notes.md
 
