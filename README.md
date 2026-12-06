@@ -69,22 +69,22 @@ Download and check the packages on a recent machine and copy them to the old
 target with `scp`: old releases often fail to download from GitHub over HTTPS
 because their SSL libraries and CA certificates are outdated.
 
-Debian / Ubuntu (64-bit; the 32-bit packages end in `-deb-686-pae_..._i386.deb`):
+Debian and Ubuntu (64-bit; the 32-bit packages end in `-deb-686-pae_..._i386.deb`):
 
 ```sh
 # on a recent machine: download and check (version and revision of the release)
-v=6.12.121 r=1
+v=6.12.121 r=1 s=deb      # Ubuntu: s=ubuntu
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all \
-     "$base/linux-image-$v-plopaur-lts-deb_$v-${r}_amd64.deb" \
-     "$base/linux-headers-$v-plopaur-lts-deb_$v-${r}_amd64.deb" \
+     "$base/linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb" \
+     "$base/linux-headers-$v-plopaur-lts-${s}_$v-${r}_amd64.deb" \
      "$base/SHA256SUMS"
-grep -E " linux-(image|headers)-$v-plopaur-lts-deb_" SHA256SUMS | sha256sum -c -
-scp linux-*-$v-plopaur-lts-deb_$v-${r}_amd64.deb old-host:
+grep -E " linux-(image|headers)-$v-plopaur-lts-${s}_" SHA256SUMS | sha256sum -c -
+scp linux-*-$v-plopaur-lts-${s}_$v-${r}_amd64.deb old-host:
 
 # on the old target
-v=6.12.121 r=1
-sudo dpkg -i linux-*-$v-plopaur-lts-deb_$v-${r}_amd64.deb
+v=6.12.121 r=1 s=deb      # Ubuntu: s=ubuntu
+sudo dpkg -i linux-*-$v-plopaur-lts-${s}_$v-${r}_amd64.deb
 ```
 
 CentOS (`el`):
@@ -173,35 +173,58 @@ Without Secure Boot, unsigned modules load and only taint the kernel.
 
 ## Variants
 
-All distros share three kernel builds (variants); every distro of a variant
+All distros share four kernel builds (variants); every distro of a variant
 gets the same packages, built from `configs/<variant>.config`:
 
-| Variant       | For                                     | Kernel release (`uname -r`)         | Format       | Default LSM |
-|---------------|-----------------------------------------|-------------------------------------|--------------|-------------|
-| `deb`         | Debian 7-12, Ubuntu 14.04-24.04         | `<version>-plopaur-lts-deb`         | .deb, amd64  | AppArmor    |
-| `deb-686-pae` | Debian 7-12, Ubuntu 14.04-18.04         | `<version>-plopaur-lts-deb-686-pae` | .deb, i386   | AppArmor    |
-| `el`          | CentOS 7, 8 / Stream 8, Stream 9        | `<version>-plopaur-lts-el`          | .rpm, x86_64 | SELinux     |
+| Variant       | For                                     | Based on the config of    | Kernel release (`uname -r`)         | Format       | Default LSM |
+|---------------|-----------------------------------------|---------------------------|-------------------------------------|--------------|-------------|
+| `deb`         | Debian 7-12                             | Debian 12 6.12 (amd64)    | `<version>-plopaur-lts-deb`         | .deb, amd64  | AppArmor    |
+| `ubuntu`      | Ubuntu 14.04-24.04                      | Ubuntu 24.04 6.8          | `<version>-plopaur-lts-ubuntu`      | .deb, amd64  | AppArmor    |
+| `deb-686-pae` | Debian 7-12, Ubuntu 14.04-18.04         | Debian 12 6.1 (686-pae)   | `<version>-plopaur-lts-deb-686-pae` | .deb, i386   | AppArmor    |
+| `el`          | CentOS 7, 8 / Stream 8, Stream 9        | CentOS Stream 9 5.14      | `<version>-plopaur-lts-el`          | .rpm, x86_64 | SELinux     |
 
-The 64-bit configs differ only in the default security module, which is the
-one the distribution's own kernels use: with SELinux on the RHEL family, file
-labels keep being maintained as with the stock kernel.
+Each variant is meant as a drop-in replacement for the distributions' own
+kernels, so its config is the distribution's own config of the newest kernel
+of the family, carried over to 6.12 (new options get their defaults), plus:
 
-`deb-686-pae` is the `deb` config converted to 32-bit x86, for the Debian and
-Ubuntu releases that still had 32-bit kernels. It matches Debian's own
-`686-pae` flavor: i686 CPU with PAE (Pentium Pro and later, except some early
-Pentium M and VIA C3 models; check with `grep -w pae /proc/cpuinfo`), up to
-64 GB RAM and the NX bit.
+- every module that any kernel of the variant's distros had and that still
+  exists in 6.12, e.g. the drivers CentOS 7 still had and RHEL 9 dropped, or
+  those of Ubuntu's 32-bit kernels in `deb-686-pae`;
+- the guest drivers of all common hypervisors and clouds (KVM/virtio, Hyper-V,
+  VMware, VirtualBox, Xen, AWS, Google), also those the old kernels lacked;
+- the options the old userspace needs (`REQUIRED_OPTS`, see below), no debug
+  info and no BTF, no module compression, and modules signed at build time.
+
+`reference/rebase.py` builds the configs this way from the configs and module
+lists in [`reference/`](reference/README.md); `reference/REBASE.md` lists every
+option that differs from the distribution's config, and the modules that could
+not be carried over (with the reason). `reference/<distro>/NOTES.md` lists, per
+original kernel, what is missing in 6.12.
+
+So the defaults follow the distribution: e.g. HZ 250 and ORC unwinder on
+Debian, HZ 1000 and frame pointers on Ubuntu, `PREEMPT_VOLUNTARY` everywhere,
+SELinux on the RHEL family so file labels keep being maintained as with the
+stock kernel. Options that only distribution patches provide (Secure Boot
+lockdown, RHEL's `RHEL_DIFFERENCES`, Debian's runtime switch for x32, which is
+therefore off) cannot be carried over.
+
+`deb-686-pae` is for the Debian and Ubuntu releases that still had 32-bit
+kernels. It matches Debian's own `686-pae` flavor: i686 CPU with PAE (Pentium
+Pro and later, except some early Pentium M and VIA C3 models; check with
+`grep -w pae /proc/cpuinfo`), up to 64 GB RAM and the NX bit.
 
 The suffix contains the project owner's GitHub name, so `uname -r` shows where a
 kernel comes from and it can never be mistaken for a distribution kernel:
 
 ```
-Debian/Ubuntu:  Linux host 6.12.121-plopaur-lts-deb #1 SMP PREEMPT_DYNAMIC ... x86_64 GNU/Linux
+Debian:         Linux host 6.12.121-plopaur-lts-deb #1 SMP PREEMPT_DYNAMIC ... x86_64 GNU/Linux
+Ubuntu:         Linux host 6.12.121-plopaur-lts-ubuntu #1 SMP PREEMPT_DYNAMIC ... x86_64 GNU/Linux
 32-bit:         Linux host 6.12.121-plopaur-lts-deb-686-pae #1 SMP PREEMPT_DYNAMIC ... i686 GNU/Linux
 RHEL family:    Linux host 6.12.121-plopaur-lts-el #1 SMP PREEMPT_DYNAMIC ... x86_64 x86_64 x86_64 GNU/Linux
 ```
 
-`#1` is the package revision. Packages: `linux-image-<version>-plopaur-lts-deb`,
+`#1` is the package revision. Packages: `linux-image-<version>-plopaur-lts-deb`
+(or `-ubuntu`, `-deb-686-pae`),
 `linux-headers-...` and `linux-libc-dev` (deb); `kernel-<version>_plopaur_lts_el`,
 `kernel-devel` and `kernel-headers` (rpm, which does not allow `-` in versions).
 
@@ -383,14 +406,18 @@ Distro-specific checks:
   `CGROUP_BPF`, which cgroup v2 (its default) needs for device control.
 
 When a new kernel series adds options, run with `--save-config` to write the
-resolved config back to `configs/<variant>.config`, then review and commit the diff.
+resolved config back to `configs/<variant>.config`, then review and commit the
+diff. To rebuild the configs from the distributions' configs (after changing
+`REQUIRED_OPTS`, a fragment in `reference/fragments/` or `BASE_CONFIG`), run
+`python3 reference/rebase.py --src <unpacked 6.12 tree>` (see
+[`reference/README.md`](reference/README.md)).
 
 ## Adding a distro
 
 Create `distros/<name>.conf`:
 
 ```sh
-VARIANT=deb        # or el; several: VARIANT="deb deb-686-pae"
+VARIANT=deb        # or ubuntu, el; several: VARIANT="deb deb-686-pae"
 REQUIRED_OPTS=( CONFIG_DEVTMPFS=y CONFIG_MODULE_COMPRESS=n ... )
 # optional, for tests/distro-test.sh:
 TEST_IMAGE=docker.io/debian/eol:buster
@@ -398,19 +425,22 @@ TEST_SETUP='apt-get update
 apt-get install -y --no-install-recommends systemd-sysv udev kmod initramfs-tools busybox'
 ```
 
-(`=n` means "not set".) If the distro needs an option the variant's config does
-not have, change `configs/<variant>.config` (it then applies to every distro of
-that variant), or add a new variant.
+(`=n` means "not set".) Then run `reference/rebase.py` (it applies the
+`REQUIRED_OPTS` of every distro of the variant to `configs/<variant>.config`).
+To carry over the modules of the distro's own kernels, add them to
+`reference/sources.tsv` and run `reference/fetch.sh` first.
 
 ## Adding a variant
 
-Create `variants/<name>.conf` and `configs/<name>.config`:
+Create `variants/<name>.conf` and generate `configs/<name>.config` with
+`reference/rebase.py <name>` (or write it yourself):
 
 ```sh
 PKG=deb                       # or rpm
 LOCALVERSION=-plopaur-lts-foo # becomes part of uname -r and the package names
 TITLE="Foo Linux 1-3"         # heading in the release notes (which distros)
 # CONFIG=path                 # optional, default configs/<name>.config
+# BASE_CONFIG=reference/...   # distribution config reference/rebase.py builds it from
 # KARCH=i386                  # optional, kernel ARCH (default x86_64)
 # CROSS_COMPILE=i686-linux-gnu-  # optional cross compiler prefix
 # MARCH=i686                  # optional, baseline -march (default x86-64)
@@ -451,7 +481,7 @@ Manual runs always build; they only publish a release with `-f release=true`.
 To re-release a version (e.g. after a config change), raise the revision.
 
 ```sh
-gh workflow run build.yml                                   # latest 6.12.x, all distros (three variants)
+gh workflow run build.yml                                   # latest 6.12.x, all distros (four variants)
 gh workflow run build.yml -f version=6.12.120
 gh workflow run build.yml -f distros="centos-7 centos-stream-9"  # only these targets (builds el only)
 gh workflow run build.yml -f release=true                   # build and publish a release
@@ -468,7 +498,7 @@ lib/fetch.sh      version lookup, download, signature check, unpacking
 lib/config.sh     olddefconfig and compatibility checks
 lib/deb.sh        .deb packaging
 lib/rpm.sh        .rpm packaging (CentOS 7 and later)
-configs/          kernel configs per variant (deb, deb-686-pae, el)
+configs/          kernel configs per variant (deb, ubuntu, deb-686-pae, el)
 variants/         per-variant settings: format, kernel suffix, config
 distros/          per-distro settings: variant, compatibility checks, test image
 tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or i686+PAE)

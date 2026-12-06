@@ -7,8 +7,8 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `el` (`configs/el.config`)
 
-- modules: 2646; in 6.12 and a module in the variant: 2441; built in: 67; in 6.12 but off in the variant: 46; **not in 6.12: 92**
-- options set (y/m): 4498; unknown in 6.12: 272; in 6.12 but not available on x86_64: 72; available but off in the variant: 121
+- modules: 2646; in 6.12 and a module in the variant: 2497; built in: 37; in 6.12 but off in the variant: 19; **not in 6.12: 93**
+- options set (y/m): 4498; unknown in 6.12: 272; in 6.12 but not available on x86_64: 72; available but off in the variant: 29
 
 #### Modules not in 6.12
 
@@ -80,6 +80,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/uwb/hwa-rc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/i1480/dfu/i1480-dfu-usb.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/i1480/i1480-est.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
+| `kernel/drivers/uwb/umc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/uwb.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/whc-rc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/whci.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
@@ -155,25 +156,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 | module | option(s) |
 |---|---|
-| `kernel/arch/x86/crypto/crc32-pclmul.ko` | `CRYPTO_CRC32_PCLMUL` |
-| `kernel/arch/x86/crypto/crct10dif-pclmul.ko` | `CRYPTO_CRCT10DIF_PCLMUL` |
-| `kernel/arch/x86/crypto/sha1-mb/sha1-mb.ko` (now `arch/x86/crypto/sha1-ssse3.ko`) | `CRYPTO_SHA1_SSSE3` |
-| `kernel/arch/x86/crypto/sha256-mb/sha256-mb.ko` (now `arch/x86/crypto/sha256-ssse3.ko`) | `CRYPTO_SHA256_SSSE3` |
-| `kernel/arch/x86/crypto/sha512-mb/sha512-mb.ko` (now `arch/x86/crypto/sha512-ssse3.ko`) | `CRYPTO_SHA512_SSSE3` |
-| `kernel/arch/x86/events/amd/power.ko` | `PERF_EVENTS_AMD_POWER` |
-| `kernel/crypto/ansi_cprng.ko` | `CRYPTO_ANSI_CPRNG` |
-| `kernel/crypto/anubis.ko` | `CRYPTO_ANUBIS` |
-| `kernel/crypto/arc4.ko` | `CRYPTO_ARC4` |
-| `kernel/crypto/async_tx/raid6test.ko` | `ASYNC_RAID6_TEST` |
-| `kernel/crypto/khazad.ko` | `CRYPTO_KHAZAD` |
-| `kernel/crypto/seed.ko` | `CRYPTO_SEED` |
-| `kernel/crypto/tcrypt.ko` | `CRYPTO_TEST` |
-| `kernel/crypto/tea.ko` | `CRYPTO_TEA` |
-| `kernel/crypto/vmac.ko` | `CRYPTO_VMAC` |
-| `kernel/drivers/block/pktcdvd.ko` | `CDROM_PKTCDVD` |
 | `kernel/drivers/edac/i5000_edac.ko` | `EDAC_I5000` |
-| `kernel/drivers/i2c/busses/i2c-amd756-s4882.ko` | `I2C_AMD756_S4882` |
-| `kernel/drivers/i2c/busses/i2c-nforce2-s4985.ko` | `I2C_NFORCE2_S4985` |
 | `kernel/drivers/isdn/capi/capi.ko` (now `drivers/isdn/capi/kernelcapi.ko`) | `BT_CMTP` |
 | `kernel/drivers/isdn/capi/kernelcapi.ko` | `BT_CMTP` |
 | `kernel/drivers/leds/leds-clevo-mail.ko` | `LEDS_CLEVO_MAIL` |
@@ -181,30 +164,21 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/leds/leds-lp5523.ko` | `LEDS_LP5523` |
 | `kernel/drivers/leds/leds-lp5562.ko` | `LEDS_LP5562` |
 | `kernel/drivers/leds/leds-lp55xx-common.ko` | `LEDS_LP55XX_COMMON` |
-| `kernel/drivers/net/ethernet/dnet.ko` | `DNET` |
-| `kernel/drivers/net/phy/spi_ks8995.ko` | `MICREL_KS8995MA` |
-| `kernel/drivers/ntb/hw/amd/ntb_hw_amd.ko` | `NTB_AMD` |
-| `kernel/drivers/nvme/target/nvme-fcloop.ko` | `NVME_TARGET_FCLOOP` |
-| `kernel/drivers/pci/pcie/aer_inject.ko` | `PCIEAER_INJECT` |
+| `kernel/drivers/net/phy/mdio-mscc-miim.ko` (now `drivers/net/mdio/mdio-mscc-miim.ko`) | `MDIO_MSCC_MIIM` |
 | `kernel/drivers/rtc/rtc-bq4802.ko` | `RTC_DRV_BQ4802` |
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
-| `kernel/drivers/uwb/umc.ko` (now `arch/x86/kernel/cpu/umc.ko`) | `CPU_SUP_UMC_32` |
-| `kernel/drivers/video/fbdev/hyperv_fb.ko` | `FB_HYPERV` |
-| `kernel/fs/nfs/blocklayout/blocklayoutdriver.ko` | `PNFS_BLOCK` |
-| `kernel/fs/nfs/filelayout/nfs_layout_nfsv41_files.ko` | `PNFS_FILE_LAYOUT` |
-| `kernel/fs/nfs/flexfilelayout/nfs_layout_flexfiles.ko` | `PNFS_FLEXFILE_LAYOUT` |
-| `kernel/kernel/trace/ring_buffer_benchmark.ko` | `RING_BUFFER_BENCHMARK` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
-| `kernel/sound/core/seq/oss/snd-seq-oss.ko` | `SND_SEQUENCER_OSS` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
+| `kernel/sound/soc/codecs/snd-soc-rt298.ko` | `SND_SOC_RT298` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/intel/boards/snd-soc-sst-byt-cht-nocodec.ko` | `SND_SOC_INTEL_BYT_CHT_NOCODEC_MACH` |
+| `kernel/sound/soc/codecs/snd-soc-rt5514.ko` | `SND_SOC_RT5514` |
+| `kernel/sound/soc/codecs/snd-soc-rt5663.ko` | `SND_SOC_RT5663` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
 #### Built-in options (y) of this kernel that are off in `el`
 
-`ATH11K_DEBUG`, `ATH9K_AHB`, `ATOMIC64_SELFTEST`, `BLK_CGROUP_IOLATENCY`, `BOOTPARAM_HARDLOCKUP_PANIC`, `BUG_ON_DATA_CORRUPTION`, `CIFS_SMB_DIRECT`, `CLS_U32_PERF`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `CRYPTO_FIPS`, `CRYPTO_SHA1_SSSE3`, `CRYPTO_SHA256_SSSE3`, `CRYPTO_SHA512_SSSE3`, `DEBUG_BOOT_PARAMS`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `DEBUG_LIST`, `DEBUG_MEMORY_INIT`, `DEBUG_SECTION_MISMATCH`, `DEBUG_SHIRQ`, `DEFAULT_FQ_CODEL`, `DEFERRED_STRUCT_PAGE_INIT`, `DLM_DEBUG`, `DM_DEBUG`, `DRM_RADEON_USERPTR`, `EFI_VARS_PSTORE_DEFAULT_DISABLE`, `FB_EFI`, `FB_VESA`, `GENERIC_IRQ_INJECTION`, `HAVE_SCHED_AVG_IRQ`, `IMA_READ_POLICY`, `IMA_SIG_TEMPLATE`, `INFINIBAND_IPOIB_DEBUG`, `IOMMU_DEFAULT_PASSTHROUGH`, `IO_DELAY_0X80`, `IPMI_PANIC_EVENT`, `IPMI_PANIC_STRING`, `IRQ_TIME_ACCOUNTING`, `ITCO_VENDOR_SUPPORT`, `KERNEL_GZIP`, `KGDB_TESTS`, `KUNIT_DEBUGFS`, `LOGO`, `LOGO_LINUX_CLUT224`, `MODULE_FORCE_LOAD`, `MODULE_SIG_SHA256`, `NET_KEY_MIGRATE`, `NET_SCH_DEFAULT`, `NFS_V4_1`, `NFS_V4_2`, `NFS_V4_SECURITY_LABEL`, `NF_CONNTRACK_PROCFS`, `NUMA_EMU`, `PAGE_EXTENSION`, `PAGE_OWNER`, `PANIC_ON_OOPS`, `PARAVIRT_TIME_ACCOUNTING`, `PCIE_ECRC`, `PREEMPT_VOLUNTARY`, `PROVIDE_OHCI1394_DMA_INIT`, `PSI_DEFAULT_DISABLED`, `RT_GROUP_SCHED`, `SCTP_COOKIE_HMAC_SHA1`, `SCTP_DEFAULT_COOKIE_HMAC_SHA1`, `SOUND_OSS_CORE_PRECLAIM`, `STANDALONE`, `STRIP_ASM_SYMS`, `SUNRPC_BACKCHANNEL`, `TEST_KSTRTOX`, `TRANSPARENT_HUGEPAGE_ALWAYS`, `UNWINDER_ORC`, `USB_FEW_INIT_RETRIES`, `USB_SERIAL_CONSOLE`, `USB_SERIAL_SAFE_PADDED`, `X86_DECODER_SELFTEST`, `XFRM_MIGRATE`, `XFRM_SUB_POLICY`, `ZBUD`, `ZSMALLOC_STAT`
+`ACPI_FPDT`, `AMIGA_PARTITION`, `ATH11K_DEBUG`, `ATH11K_TRACING`, `ATH9K_AHB`, `BNXT_HWMON`, `BPF_KPROBE_OVERRIDE`, `CAVIUM_PTP`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER`, `IOMMU_DEFAULT_PASSTHROUGH`, `IPMI_PANIC_EVENT`, `IPMI_PANIC_STRING`, `IR_SERIAL_TRANSMITTER`, `KARMA_PARTITION`, `LIRC`, `MACINTOSH_DRIVERS`, `MAC_EMUMOUSEBTN`, `MEDIA_SUBDRV_AUTOSELECT`, `MODULE_SIG_SHA256`, `RAID6_PQ_BENCHMARK`, `RT_GROUP_SCHED`, `SND_ES1968_RADIO`, `TYPEC_RT1711H`, `USB_CONN_GPIO`, `USB_FEW_INIT_RETRIES`, `USB_LED_TRIG`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (272)</summary>
 
@@ -495,7 +469,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 |---|---|---|
 | `DEVTMPFS` | y | y |
 | `DEVTMPFS_MOUNT` | y | y |
-| `UEVENT_HELPER` | n | y |
+| `UEVENT_HELPER` | n | n |
 | `FW_LOADER_USER_HELPER` | y | y |
 | `FW_LOADER_COMPRESS` | – | y |
 | `MODULES` | y | y |
@@ -521,11 +495,11 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `SYSVIPC` | y | y |
 | `NR_CPUS` | 8192 | 8192 |
 | `HZ` | 1000 | 1000 |
-| `PREEMPT_NONE` | n | y |
-| `PREEMPT_VOLUNTARY` | y | n ⚠ |
+| `PREEMPT_NONE` | n | n |
+| `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
-| `TRANSPARENT_HUGEPAGE_ALWAYS` | y | n ⚠ |
-| `TRANSPARENT_HUGEPAGE_MADVISE` | n | y |
+| `TRANSPARENT_HUGEPAGE_ALWAYS` | y | y |
+| `TRANSPARENT_HUGEPAGE_MADVISE` | n | n |
 | `CGROUPS` | y | y |
 | `MEMCG` | y | y |
 | `MEMCG_V1` | – | y |
@@ -540,18 +514,17 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `USER_NS` | y | y |
 | `FHANDLE` | y | y |
 | `AUTOFS4_FS` | y | – ⚠ |
-| `AUTOFS_FS` | y | m |
+| `AUTOFS_FS` | y | y |
 | `SECCOMP` | y | y |
 | `BPF_SYSCALL` | y | y |
 | `SECURITY_SELINUX` | y | y |
-| `SECURITY_APPARMOR` | n | y |
+| `SECURITY_APPARMOR` | n | n |
 | `DEFAULT_SECURITY_SELINUX` | y | y |
-| `DEFAULT_SECURITY_APPARMOR` | – | n |
 | `DEFAULT_SECURITY_DAC` | n | n |
 | `LSM` | "yama,integrity,selinux,bpf" | "landlock,lockdown,yama,integrity,selinux,bpf" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
-| `SECURITY_DMESG_RESTRICT` | n | y |
+| `SECURITY_DMESG_RESTRICT` | n | n |
 | `IP_NF_IPTABLES` | m | m |
 | `IP_NF_IPTABLES_LEGACY` | – | m |
 | `IP6_NF_IPTABLES` | m | m |
@@ -560,51 +533,51 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFT_COMPAT` | m | m |
 | `BRIDGE_NETFILTER` | m | m |
 | `NETFILTER_XT_MATCH_CONNTRACK` | m | m |
-| `NF_CONNTRACK_PROCFS` | y | n ⚠ |
+| `NF_CONNTRACK_PROCFS` | y | y |
 | `IP_VS` | m | m |
 | `VETH` | m | m |
 | `OVERLAY_FS` | m | m |
 | `EXT2_FS` | n | n |
 | `EXT3_FS` | n | n |
-| `EXT4_FS` | m | y |
+| `EXT4_FS` | m | m |
 | `EXT4_USE_FOR_EXT2` | y | y |
 | `XFS_FS` | m | m |
 | `XFS_SUPPORT_V4` | – | y |
 | `BTRFS_FS` | n | m |
 | `REISERFS_FS` | n | n |
-| `JFS_FS` | n | m |
+| `JFS_FS` | n | n |
 | `NFS_FS` | m | m |
-| `NFS_V2` | n | m |
+| `NFS_V2` | n | n |
 | `NFS_V3` | m | m |
 | `NFS_V4` | m | m |
-| `NFS_V4_1` | y | n ⚠ |
-| `NFS_V4_2` | y | – ⚠ |
+| `NFS_V4_1` | y | y |
+| `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
 | `NFSD_V2` | – | n |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
-| `FUSE_FS` | m | y |
-| `SQUASHFS` | m | y |
+| `FUSE_FS` | m | m |
+| `SQUASHFS` | m | m |
 | `ISO9660_FS` | m | m |
 | `UDF_FS` | m | m |
-| `VFAT_FS` | m | y |
-| `NTFS_FS` | n | m |
-| `NTFS3_FS` | – | m |
+| `VFAT_FS` | m | m |
+| `NTFS_FS` | n | n |
+| `NTFS3_FS` | – | n |
 | `BLK_DEV_DM` | m | y |
 | `BLK_DEV_MD` | y | y |
 | `MD_RAID456` | m | m |
 | `DM_CRYPT` | m | m |
 | `DM_MULTIPATH` | m | m |
-| `BLK_DEV_LOOP` | m | y |
+| `BLK_DEV_LOOP` | m | m |
 | `EFI` | y | y |
 | `EFI_STUB` | y | y |
 | `EFI_VARS` | y | – ⚠ |
 | `EFIVAR_FS` | y | y |
-| `FB_EFI` | y | n ⚠ |
-| `FB_VESA` | y | n ⚠ |
-| `DRM_SIMPLEDRM` | – | y |
-| `SYSFB_SIMPLEFB` | – | y |
+| `FB_EFI` | y | y |
+| `FB_VESA` | y | y |
+| `DRM_SIMPLEDRM` | – | n |
+| `SYSFB_SIMPLEFB` | – | n |
 | `DRM_FBDEV_EMULATION` | y | y |
 | `VT` | y | y |
 | `VT_CONSOLE` | y | y |
@@ -618,15 +591,15 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `PARAVIRT` | y | y |
 | `KVM_GUEST` | y | y |
 | `XEN` | y | y |
-| `HYPERV` | m | y |
+| `HYPERV` | m | m |
 | `VMWARE_PVSCSI` | m | m |
 | `VMXNET3` | m | m |
 | `VBOXGUEST` | n | m |
 | `VIRTIO_PCI` | y | y |
-| `VIRTIO_BLK` | m | y |
-| `VIRTIO_NET` | m | y |
-| `VIRTIO_CONSOLE` | m | y |
-| `VIRTIO_BALLOON` | m | y |
+| `VIRTIO_BLK` | m | m |
+| `VIRTIO_NET` | m | m |
+| `VIRTIO_CONSOLE` | m | m |
+| `VIRTIO_BALLOON` | m | m |
 
 </details>
 
@@ -634,8 +607,8 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `el` (`configs/el.config`)
 
-- modules: 2741; in 6.12 and a module in the variant: 2543; built in: 68; in 6.12 but off in the variant: 44; **not in 6.12: 86**
-- options set (y/m): 4667; unknown in 6.12: 266; in 6.12 but not available on x86_64: 67; available but off in the variant: 147
+- modules: 2741; in 6.12 and a module in the variant: 2600; built in: 35; in 6.12 but off in the variant: 19; **not in 6.12: 87**
+- options set (y/m): 4667; unknown in 6.12: 266; in 6.12 but not available on x86_64: 67; available but off in the variant: 29
 
 #### Modules not in 6.12
 
@@ -705,6 +678,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/uwb/hwa-rc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/i1480/dfu/i1480-dfu-usb.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/i1480/i1480-est.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
+| `kernel/drivers/uwb/umc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/uwb.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/whc-rc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/whci.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
@@ -769,22 +743,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 | module | option(s) |
 |---|---|
-| `kernel/arch/x86/crypto/crc32-pclmul.ko` | `CRYPTO_CRC32_PCLMUL` |
-| `kernel/arch/x86/crypto/crct10dif-pclmul.ko` | `CRYPTO_CRCT10DIF_PCLMUL` |
-| `kernel/arch/x86/events/amd/power.ko` | `PERF_EVENTS_AMD_POWER` |
-| `kernel/crypto/ansi_cprng.ko` | `CRYPTO_ANSI_CPRNG` |
-| `kernel/crypto/anubis.ko` | `CRYPTO_ANUBIS` |
-| `kernel/crypto/arc4.ko` | `CRYPTO_ARC4` |
-| `kernel/crypto/async_tx/raid6test.ko` | `ASYNC_RAID6_TEST` |
-| `kernel/crypto/khazad.ko` | `CRYPTO_KHAZAD` |
-| `kernel/crypto/seed.ko` | `CRYPTO_SEED` |
-| `kernel/crypto/tcrypt.ko` | `CRYPTO_TEST` |
-| `kernel/crypto/tea.ko` | `CRYPTO_TEA` |
-| `kernel/crypto/vmac.ko` | `CRYPTO_VMAC` |
-| `kernel/drivers/block/pktcdvd.ko` | `CDROM_PKTCDVD` |
 | `kernel/drivers/edac/i5000_edac.ko` | `EDAC_I5000` |
-| `kernel/drivers/i2c/busses/i2c-amd756-s4882.ko` | `I2C_AMD756_S4882` |
-| `kernel/drivers/i2c/busses/i2c-nforce2-s4985.ko` | `I2C_NFORCE2_S4985` |
 | `kernel/drivers/isdn/capi/capi.ko` (now `drivers/isdn/capi/kernelcapi.ko`) | `BT_CMTP` |
 | `kernel/drivers/isdn/capi/kernelcapi.ko` | `BT_CMTP` |
 | `kernel/drivers/leds/leds-clevo-mail.ko` | `LEDS_CLEVO_MAIL` |
@@ -792,31 +751,21 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/leds/leds-lp5523.ko` | `LEDS_LP5523` |
 | `kernel/drivers/leds/leds-lp5562.ko` | `LEDS_LP5562` |
 | `kernel/drivers/leds/leds-lp55xx-common.ko` | `LEDS_LP55XX_COMMON` |
-| `kernel/drivers/net/ethernet/dnet.ko` | `DNET` |
-| `kernel/drivers/net/phy/spi_ks8995.ko` | `MICREL_KS8995MA` |
-| `kernel/drivers/ntb/hw/amd/ntb_hw_amd.ko` | `NTB_AMD` |
-| `kernel/drivers/nvme/target/nvme-fcloop.ko` | `NVME_TARGET_FCLOOP` |
-| `kernel/drivers/pci/pcie/aer_inject.ko` | `PCIEAER_INJECT` |
+| `kernel/drivers/net/phy/mdio-mscc-miim.ko` (now `drivers/net/mdio/mdio-mscc-miim.ko`) | `MDIO_MSCC_MIIM` |
 | `kernel/drivers/rtc/rtc-bq4802.ko` | `RTC_DRV_BQ4802` |
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
-| `kernel/drivers/uwb/umc.ko` (now `arch/x86/kernel/cpu/umc.ko`) | `CPU_SUP_UMC_32` |
-| `kernel/drivers/video/fbdev/hyperv_fb.ko` | `FB_HYPERV` |
-| `kernel/fs/nfs/blocklayout/blocklayoutdriver.ko` | `PNFS_BLOCK` |
-| `kernel/fs/nfs/filelayout/nfs_layout_nfsv41_files.ko` | `PNFS_FILE_LAYOUT` |
-| `kernel/fs/nfs/flexfilelayout/nfs_layout_flexfiles.ko` | `PNFS_FLEXFILE_LAYOUT` |
-| `kernel/kernel/trace/ring_buffer_benchmark.ko` | `RING_BUFFER_BENCHMARK` |
-| `kernel/lib/math/prime_numbers.ko` | `PRIME_NUMBERS` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
-| `kernel/sound/core/seq/oss/snd-seq-oss.ko` | `SND_SEQUENCER_OSS` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
+| `kernel/sound/soc/codecs/snd-soc-rt298.ko` | `SND_SOC_RT298` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/intel/boards/snd-soc-sst-byt-cht-nocodec.ko` | `SND_SOC_INTEL_BYT_CHT_NOCODEC_MACH` |
+| `kernel/sound/soc/codecs/snd-soc-rt5514.ko` | `SND_SOC_RT5514` |
+| `kernel/sound/soc/codecs/snd-soc-rt5663.ko` | `SND_SOC_RT5663` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
 #### Built-in options (y) of this kernel that are off in `el`
 
-`ATH11K_DEBUG`, `ATH9K_AHB`, `ATOMIC64_SELFTEST`, `BLK_CGROUP_IOLATENCY`, `BOOTPARAM_HARDLOCKUP_PANIC`, `BUG_ON_DATA_CORRUPTION`, `CIFS_SMB_DIRECT`, `CLS_U32_PERF`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `CRYPTO_FIPS`, `CRYPTO_SHA1_SSSE3`, `CRYPTO_SHA256_SSSE3`, `CRYPTO_SHA512_SSSE3`, `DAMON`, `DAMON_PADDR`, `DAMON_RECLAIM`, `DAMON_VADDR`, `DEBUG_BOOT_PARAMS`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `DEBUG_LIST`, `DEBUG_MEMORY_INIT`, `DEBUG_SECTION_MISMATCH`, `DEBUG_SHIRQ`, `DEFAULT_FQ_CODEL`, `DEFERRED_STRUCT_PAGE_INIT`, `DLM_DEBUG`, `DM_DEBUG`, `DRM_EXPORT_FOR_TESTS`, `DRM_RADEON_USERPTR`, `EFI_VARS_PSTORE_DEFAULT_DISABLE`, `FB_EFI`, `FB_VESA`, `FIPS_SIGNATURE_SELFTEST`, `GENERIC_IRQ_INJECTION`, `HAVE_SCHED_AVG_IRQ`, `IMA_READ_POLICY`, `IMA_SIG_TEMPLATE`, `IMA_WRITE_POLICY`, `INFINIBAND_IPOIB_DEBUG`, `IOMMU_DEFAULT_PASSTHROUGH`, `IO_DELAY_0X80`, `IPMI_PANIC_EVENT`, `IPMI_PANIC_STRING`, `IRQ_TIME_ACCOUNTING`, `ITCO_VENDOR_SUPPORT`, `KERNEL_GZIP`, `KGDB_TESTS`, `KUNIT_DEBUGFS`, `LOGO`, `LOGO_LINUX_CLUT224`, `MODULE_FORCE_LOAD`, `MODULE_SIG_SHA256`, `NET_KEY_MIGRATE`, `NET_SCH_DEFAULT`, `NFS_V4_1`, `NFS_V4_2`, `NFS_V4_SECURITY_LABEL`, `NF_CONNTRACK_PROCFS`, `NUMA_EMU`, `NVME_VERBOSE_ERRORS`, `PAGE_EXTENSION`, `PAGE_OWNER`, `PANIC_ON_OOPS`, `PARAVIRT_TIME_ACCOUNTING`, `PCIE_ECRC`, `PREEMPT_VOLUNTARY`, `PROVIDE_OHCI1394_DMA_INIT`, `PSI_DEFAULT_DISABLED`, `RT_GROUP_SCHED`, `SCTP_COOKIE_HMAC_SHA1`, `SCTP_DEFAULT_COOKIE_HMAC_SHA1`, `SND_CTL_FAST_LOOKUP`, `SOUND_OSS_CORE_PRECLAIM`, `STANDALONE`, `STRIP_ASM_SYMS`, `SUNRPC_BACKCHANNEL`, `TEST_KSTRTOX`, `TRANSPARENT_HUGEPAGE_ALWAYS`, `UNWINDER_ORC`, `USB_FEW_INIT_RETRIES`, `USB_SERIAL_CONSOLE`, `USB_SERIAL_SAFE_PADDED`, `X86_DECODER_SELFTEST`, `XFRM_MIGRATE`, `XFRM_SUB_POLICY`, `ZBUD`, `ZSMALLOC_STAT`
+`ACPI_FPDT`, `AMIGA_PARTITION`, `ATH11K_DEBUG`, `ATH11K_TRACING`, `ATH9K_AHB`, `BNXT_HWMON`, `BPF_KPROBE_OVERRIDE`, `CAVIUM_PTP`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER`, `IOMMU_DEFAULT_PASSTHROUGH`, `IPMI_PANIC_EVENT`, `IPMI_PANIC_STRING`, `IR_SERIAL_TRANSMITTER`, `KARMA_PARTITION`, `LIRC`, `MACINTOSH_DRIVERS`, `MAC_EMUMOUSEBTN`, `MEDIA_SUBDRV_AUTOSELECT`, `MODULE_SIG_SHA256`, `RAID6_PQ_BENCHMARK`, `RT_GROUP_SCHED`, `SND_ES1968_RADIO`, `TYPEC_RT1711H`, `USB_CONN_GPIO`, `USB_FEW_INIT_RETRIES`, `USB_LED_TRIG`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (266)</summary>
 
@@ -1101,7 +1050,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 |---|---|---|
 | `DEVTMPFS` | y | y |
 | `DEVTMPFS_MOUNT` | y | y |
-| `UEVENT_HELPER` | n | y |
+| `UEVENT_HELPER` | n | n |
 | `FW_LOADER_USER_HELPER` | y | y |
 | `FW_LOADER_COMPRESS` | – | y |
 | `MODULES` | y | y |
@@ -1127,11 +1076,11 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `SYSVIPC` | y | y |
 | `NR_CPUS` | 8192 | 8192 |
 | `HZ` | 1000 | 1000 |
-| `PREEMPT_NONE` | n | y |
-| `PREEMPT_VOLUNTARY` | y | n ⚠ |
+| `PREEMPT_NONE` | n | n |
+| `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
-| `TRANSPARENT_HUGEPAGE_ALWAYS` | y | n ⚠ |
-| `TRANSPARENT_HUGEPAGE_MADVISE` | n | y |
+| `TRANSPARENT_HUGEPAGE_ALWAYS` | y | y |
+| `TRANSPARENT_HUGEPAGE_MADVISE` | n | n |
 | `CGROUPS` | y | y |
 | `MEMCG` | y | y |
 | `MEMCG_V1` | – | y |
@@ -1146,18 +1095,17 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `USER_NS` | y | y |
 | `FHANDLE` | y | y |
 | `AUTOFS4_FS` | y | – ⚠ |
-| `AUTOFS_FS` | y | m |
+| `AUTOFS_FS` | y | y |
 | `SECCOMP` | y | y |
 | `BPF_SYSCALL` | y | y |
 | `SECURITY_SELINUX` | y | y |
-| `SECURITY_APPARMOR` | n | y |
+| `SECURITY_APPARMOR` | n | n |
 | `DEFAULT_SECURITY_SELINUX` | y | y |
-| `DEFAULT_SECURITY_APPARMOR` | – | n |
 | `DEFAULT_SECURITY_DAC` | n | n |
 | `LSM` | "yama,integrity,selinux,bpf" | "landlock,lockdown,yama,integrity,selinux,bpf" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
-| `SECURITY_DMESG_RESTRICT` | n | y |
+| `SECURITY_DMESG_RESTRICT` | n | n |
 | `IP_NF_IPTABLES` | m | m |
 | `IP_NF_IPTABLES_LEGACY` | – | m |
 | `IP6_NF_IPTABLES` | m | m |
@@ -1166,51 +1114,51 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFT_COMPAT` | m | m |
 | `BRIDGE_NETFILTER` | m | m |
 | `NETFILTER_XT_MATCH_CONNTRACK` | m | m |
-| `NF_CONNTRACK_PROCFS` | y | n ⚠ |
+| `NF_CONNTRACK_PROCFS` | y | y |
 | `IP_VS` | m | m |
 | `VETH` | m | m |
 | `OVERLAY_FS` | m | m |
 | `EXT2_FS` | n | n |
 | `EXT3_FS` | n | n |
-| `EXT4_FS` | m | y |
+| `EXT4_FS` | m | m |
 | `EXT4_USE_FOR_EXT2` | y | y |
 | `XFS_FS` | m | m |
 | `XFS_SUPPORT_V4` | – | y |
 | `BTRFS_FS` | n | m |
 | `REISERFS_FS` | n | n |
-| `JFS_FS` | n | m |
+| `JFS_FS` | n | n |
 | `NFS_FS` | m | m |
-| `NFS_V2` | n | m |
+| `NFS_V2` | n | n |
 | `NFS_V3` | m | m |
 | `NFS_V4` | m | m |
-| `NFS_V4_1` | y | n ⚠ |
-| `NFS_V4_2` | y | – ⚠ |
+| `NFS_V4_1` | y | y |
+| `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
 | `NFSD_V2` | – | n |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
-| `FUSE_FS` | m | y |
-| `SQUASHFS` | m | y |
+| `FUSE_FS` | m | m |
+| `SQUASHFS` | m | m |
 | `ISO9660_FS` | m | m |
 | `UDF_FS` | m | m |
-| `VFAT_FS` | m | y |
-| `NTFS_FS` | n | m |
-| `NTFS3_FS` | – | m |
+| `VFAT_FS` | m | m |
+| `NTFS_FS` | n | n |
+| `NTFS3_FS` | – | n |
 | `BLK_DEV_DM` | m | y |
 | `BLK_DEV_MD` | y | y |
 | `MD_RAID456` | m | m |
 | `DM_CRYPT` | m | m |
 | `DM_MULTIPATH` | m | m |
-| `BLK_DEV_LOOP` | m | y |
+| `BLK_DEV_LOOP` | m | m |
 | `EFI` | y | y |
 | `EFI_STUB` | y | y |
 | `EFI_VARS` | y | – ⚠ |
 | `EFIVAR_FS` | y | y |
-| `FB_EFI` | y | n ⚠ |
-| `FB_VESA` | y | n ⚠ |
-| `DRM_SIMPLEDRM` | n | y |
-| `SYSFB_SIMPLEFB` | – | y |
+| `FB_EFI` | y | y |
+| `FB_VESA` | y | y |
+| `DRM_SIMPLEDRM` | n | n |
+| `SYSFB_SIMPLEFB` | – | n |
 | `DRM_FBDEV_EMULATION` | y | y |
 | `VT` | y | y |
 | `VT_CONSOLE` | y | y |
@@ -1224,14 +1172,14 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `PARAVIRT` | y | y |
 | `KVM_GUEST` | y | y |
 | `XEN` | y | y |
-| `HYPERV` | m | y |
+| `HYPERV` | m | m |
 | `VMWARE_PVSCSI` | m | m |
 | `VMXNET3` | m | m |
 | `VBOXGUEST` | n | m |
 | `VIRTIO_PCI` | y | y |
-| `VIRTIO_BLK` | m | y |
-| `VIRTIO_NET` | m | y |
-| `VIRTIO_CONSOLE` | m | y |
-| `VIRTIO_BALLOON` | m | y |
+| `VIRTIO_BLK` | m | m |
+| `VIRTIO_NET` | m | m |
+| `VIRTIO_CONSOLE` | m | m |
+| `VIRTIO_BALLOON` | m | m |
 
 </details>

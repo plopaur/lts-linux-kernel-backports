@@ -1,14 +1,18 @@
 # Reference kernels
 
 The configs and module lists of the kernels the supported distributions ship
-themselves, and a comparison of each with the 6.12 kernels built here. The goal
-of the project is a drop-in replacement: everything the original kernel could
-do should still work. The notes show where that is not (yet) the case.
+themselves, the script that builds the variant configs (`configs/`) from them,
+and a comparison of each with the 6.12 kernels built here. The goal of the
+project is a drop-in replacement: everything the original kernel could do
+should still work. The notes show where that is not possible.
 
 ```
 sources.tsv                    the packages: distro, arch, kernel version, URL
 SHA256SUMS                     checksums of these packages
 fetch.sh                       downloads them and keeps config and module list
+rebase.py                      builds configs/<variant>.config from them
+fragments/                     settings rebase.py adds (common, hypervisor, per variant)
+REBASE.md                      what rebase.py changed and could not carry over
 compare.py                     compares them with 6.12 and the variant configs
 removed.tsv                    why modules are missing from 6.12 (regex -> note)
 renamed.tsv                    modules that live on under another name
@@ -40,8 +44,41 @@ series (GA) and, where there is one, of its newest backport or HWE series:
 | CentOS 8 / Stream 8 | 4.18.0-348.7.1 (8.5) | 4.18.0-553.6.1 (Stream 8) |
 | CentOS Stream 9 | 5.14.0-769 | |
 
-Debian and Ubuntu (trusty to bionic) are compared for x86_64 (`deb`) and i386
-(`deb-686-pae`), the RHEL family for x86_64 (`el`).
+Debian is compared for x86_64 (`deb`) and i386 (`deb-686-pae`), Ubuntu for
+x86_64 (`ubuntu`) and, trusty to bionic, i386 (`deb-686-pae`), the RHEL family
+for x86_64 (`el`).
+
+## How the configs are built
+
+`rebase.py` builds each `configs/<variant>.config` from the config of the
+newest kernel of the family (`BASE_CONFIG` in `variants/<variant>.conf`):
+Debian 12's 6.12 for `deb`, Ubuntu 24.04's 6.8 for `ubuntu`, Debian 12's 6.1
+686-pae for `deb-686-pae`, CentOS Stream 9's 5.14 for `el`.
+
+1. `make olddefconfig` carries the config over to 6.12; options that are new
+   in 6.12 get their Kconfig defaults.
+2. Set exactly: the `REQUIRED_OPTS` of every distro of the variant,
+   `fragments/common.config` (no debug info and no BTF, modules signed at build
+   time with a fresh key, no distribution keys) and `fragments/<variant>.config`
+   if there is one (`deb`: x32 off, as Debian's patched kernel has it by default).
+3. Raised to at least a module: every module that a reference kernel of the
+   variant's distros had and that still exists (also under a new name, see
+   `renamed.tsv`), and the hypervisor and cloud guest drivers of
+   `fragments/hypervisor.config`.
+4. The menus and buses these modules depend on are enabled, following the
+   `depends on` and `select` lines of the Kconfig files, and everything is
+   resolved again with `make olddefconfig` until nothing changes.
+
+It never switches the distribution's choices (CPU type, preemption model, HZ,
+...), never turns off an option the distribution has on (such a module is
+left out instead, e.g. `ext2` on Debian, whose ext2 file systems ext4 mounts),
+and never enables options that change how every machine boots or that are
+meant for test builds (IOMMU, extra x86 platforms, EISA, device tree,
+`COMPILE_TEST`, ...; `NEVER` in `rebase.py`). `REBASE.md` lists, per variant,
+every option that differs from the distribution's config and every module that
+could not be carried over, with the reason: mostly drivers 6.12 only builds for
+32-bit x86 or other architectures, broken ones, and embedded parts whose bus or
+platform is off.
 
 ## Findings
 
@@ -72,30 +109,29 @@ are aliases or the function is built in, so `modprobe` and initramfs hooks
 keep working.
 
 **Modules that are in 6.12 but off in the variant configs.** Over all
-reference kernels of a variant: `deb` 341, `deb-686-pae` 500, `el` 76. For
-`deb-686-pae` most are ISA sound cards, radio and serial cards, thermal and
-fbdev drivers; for `el` mostly the x86 crypto glue modules.
+reference kernels of a variant: `deb` 44, `ubuntu` 160, `deb-686-pae` 188,
+`el` 29 (before the configs were built from the distributions' configs: 341
+for Debian and Ubuntu together, 500 and 76). Why each one is left out is in
+`REBASE.md`.
 
 **Options that the originals have and the variants lack** (the "built-in
-options" lists in the notes; the most important ones):
+options" lists in the notes). With the distributions' configs as base this is
+down to 2 to 54 per kernel, mostly options of older kernels that newer ones of
+the same family dropped. The exception are Ubuntu's i386 kernels: `deb-686-pae`
+is built from Debian's 686-pae config, so it has Debian's choices where Ubuntu
+made others (200 to 340 built-in options, e.g. HZ, framebuffer and platform
+drivers). Deliberately off:
 
-- `NFS_V4_1`/`NFS_V4_2` (and pNFS) are off in all variants. Every reference
-  kernel has them (7.0 no longer has the options because 4.1 is always built
-  there, so the conversion of that config to 6.12 lost them); clients fall back
-  to NFS 4.0, without sessions, pNFS and server-side copy.
-- The x86 crypto glue modules (`CRYPTO_SHA*_SSSE3`, `CRC32_PCLMUL`,
-  `CRCT10DIF_PCLMUL`, ...) are off: hashing and checksums use the generic C code.
-- `PREEMPT_NONE` instead of `PREEMPT_VOLUNTARY` (all distros use voluntary).
-- `MITIGATION_GDS` is off, which leaves out the Gather Data Sampling
-  mitigation. Older kernels always have it, Debian 6.12 and CentOS Stream 9
-  set the option; only Ubuntu's 7.0 HWE kernel (the source of the current
-  configs) turns it off.
-- `deb-686-pae` lacks Xen guest support, `X86_GENERIC`, `HIGHPTE`, ISA/PnP/APM,
-  and has `NR_CPUS=8` (Debian: 32).
-- `DEBUG_INFO_BTF` is in every x86_64 distro kernel from 5.4 on (RHEL 8+,
-  Debian 11+, Ubuntu 5.4+) and off here (BPF CO-RE tools need it).
-- Debian and Ubuntu differ in defaults that `deb` can only take from one side:
-  HZ 250 / 1000, THP always / madvise, ORC / frame pointers, efifb / simpledrm.
+- `DEBUG_INFO_BTF` (and all debug info): every x86_64 distro kernel from 5.4
+  on has BTF (RHEL 8+, Debian 11+, Ubuntu 5.4+), which BPF CO-RE tools need.
+  It is off to keep the packages small and the build free of pahole.
+- Module compression: old kmod and module-init-tools cannot load compressed
+  modules.
+
+Before the rebase, the configs came from Ubuntu's 7.0 kernel converted down to
+6.12, which had lost NFS 4.1/4.2 (always built in 7.0, so the option is gone
+there), the x86 crypto glue modules, `PREEMPT_VOLUNTARY` and the GDS
+mitigation; `deb-686-pae` also lacked Xen and had `NR_CPUS=8`.
 
 Some distro options cannot be reproduced with a vanilla kernel because they
 come from distro patches: `LOCK_DOWN_IN_EFI_SECURE_BOOT`,
@@ -106,6 +142,7 @@ binder (`ANDROID_BINDER_IPC` can only be built in upstream).
 
 ```
 reference/fetch.sh [distro...]       # download, check against SHA256SUMS, extract
+python3 reference/rebase.py --src <linux-6.12 source tree> [--tmp <dir>] [variant...]
 python3 reference/compare.py --src <linux-6.12 source tree> [--tmp <dir>] [distro...]
 ```
 
@@ -115,3 +152,6 @@ after reading it. A package not yet in `SHA256SUMS` is added; check the diff.
 given source tree (under `--tmp`), maps module paths to Kconfig symbols through
 the Kbuild Makefiles and rewrites `<distro>/NOTES.md`. When a new series drops
 or renames modules, add a line to `removed.tsv` or `renamed.tsv`.
+`rebase.py` rewrites `configs/<variant>.config` and its section of `REBASE.md`;
+check the diff and the "not enabled" list before committing. Both need only
+Python 3 and the kernel tree (`make olddefconfig` with the host gcc).

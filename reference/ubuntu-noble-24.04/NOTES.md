@@ -5,10 +5,10 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 ### 6.8.0-155-generic (x86_64)
 
-Variant compared: `deb` (`configs/deb.config`)
+Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
-- modules: 6499; in 6.12 and a module in the variant: 6328; built in: 15; in 6.12 but off in the variant: 99; **not in 6.12: 57**
-- options set (y/m): 9349; unknown in 6.12: 77; in 6.12 but not available on x86_64: 26; available but off in the variant: 120
+- modules: 6499; in 6.12 and a module in the variant: 6412; built in: 7; in 6.12 but off in the variant: 12; **not in 6.12: 68**
+- options set (y/m): 9349; unknown in 6.12: 77; in 6.12 but not available on x86_64: 26; available but off in the variant: 4
 
 #### Modules not in 6.12
 
@@ -61,16 +61,27 @@ distribution's own patches) after that version.
 | `kernel/v4l2loopback/v4l2loopback.ko` | ubuntu-noble-24.04 7.0.0-44-generic | still in a kernel newer than 6.12: a driver added after 6.12, a module split or renamed later, or a backport by the distribution |
 | `kernel/zfs/spl.ko` | ubuntu-noble-24.04 7.0.0-44-generic | **ZFS (OpenZFS) is not part of Linux**; Ubuntu builds it into its kernels. With this kernel ZFS needs zfs-dkms in a version that supports 6.12 (OpenZFS 2.2.7 or later); a ZFS root does not boot without it |
 | `kernel/zfs/zfs.ko` | ubuntu-noble-24.04 7.0.0-44-generic | **ZFS (OpenZFS) is not part of Linux**; Ubuntu builds it into its kernels. With this kernel ZFS needs zfs-dkms in a version that supports 6.12 (OpenZFS 2.2.7 or later); a ZFS root does not boot without it |
+| `ubuntu/ipu6/hi556.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/ipu6/hm11b1.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/ipu6/hm2170.ko` | ubuntu-jammy-22.04 6.8.0-149-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/ipu6/hm2172.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/ipu6/intel-ipu6-isys.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/ipu6/intel-ipu6-psys.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/ipu6/intel-ipu6.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/ipu6/ov01a10.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/ipu6/ov01a1s.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/ipu6/ov02c10.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/ipu6/ov02e10.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/ipu6/ov08a10.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/ipu6/ov08x40.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/ipu6/ov13858.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/ipu6/ov8856.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/iwlwifi/cfg80211.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/iwlwifi/iwlmvm.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/iwlwifi/iwlwifi-compat.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/iwlwifi/iwlwifi.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/iwlwifi/iwlxvt.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/iwlwifi/mac80211.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/usbio/gpio-usbio.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/usbio/i2c-usbio.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/usbio/usbio.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
@@ -84,113 +95,26 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/staging/media/av7110/budget-patch.ko` | `drivers/media/pci/ttpci/budget.ko` | no |
 | `kernel/net/tipc/diag.ko` | `net/tipc/tipc_diag.ko` | no |
 
-#### Modules in 6.12, off in `deb`
+#### Modules in 6.12, off in `ubuntu`
 
 | module | option(s) |
 |---|---|
-| `kernel/arch/x86/crypto/crc32-pclmul.ko` | `CRYPTO_CRC32_PCLMUL` |
-| `kernel/arch/x86/crypto/crct10dif-pclmul.ko` | `CRYPTO_CRCT10DIF_PCLMUL` |
-| `kernel/arch/x86/crypto/nhpoly1305-avx2.ko` | `CRYPTO_NHPOLY1305_AVX2` |
-| `kernel/arch/x86/crypto/nhpoly1305-sse2.ko` | `CRYPTO_NHPOLY1305_SSE2` |
-| `kernel/arch/x86/crypto/polyval-clmulni.ko` | `CRYPTO_POLYVAL_CLMUL_NI` |
-| `kernel/arch/x86/crypto/sha1-ssse3.ko` | `CRYPTO_SHA1_SSSE3` |
-| `kernel/arch/x86/crypto/sha256-ssse3.ko` | `CRYPTO_SHA256_SSSE3` |
-| `kernel/crypto/aes_ti.ko` | `CRYPTO_AES_TI` |
-| `kernel/crypto/ansi_cprng.ko` | `CRYPTO_ANSI_CPRNG` |
-| `kernel/crypto/curve25519-generic.ko` | `CRYPTO_CURVE25519` |
-| `kernel/crypto/keywrap.ko` | `CRYPTO_KEYWRAP` |
-| `kernel/crypto/tcrypt.ko` | `CRYPTO_TEST` |
-| `kernel/crypto/vmac.ko` | `CRYPTO_VMAC` |
-| `kernel/drivers/char/mwave/mwave.ko` | `MWAVE` |
-| `kernel/drivers/gpu/drm/i2c/tda9950.ko` | `DRM_I2C_NXP_TDA9950` |
-| `kernel/drivers/gpu/drm/tiny/st7586.ko` | `TINYDRM_ST7586` |
-| `kernel/drivers/gpu/drm/tiny/st7735r.ko` | `TINYDRM_ST7735R` |
-| `kernel/drivers/hwmon/oxp-sensors.ko` | `SENSORS_OXP` |
-| `kernel/drivers/hwmon/sbrmi.ko` | `SENSORS_SBRMI` |
-| `kernel/drivers/i2c/busses/i2c-amd756-s4882.ko` | `I2C_AMD756_S4882` |
-| `kernel/drivers/i2c/busses/i2c-nforce2-s4985.ko` | `I2C_NFORCE2_S4985` |
 | `kernel/drivers/iio/adc/adi-axi-adc.ko` | `ADI_AXI_ADC` |
-| `kernel/drivers/iio/light/rohm-bu27008.ko` | `ROHM_BU27008` |
-| `kernel/drivers/infiniband/hw/qib/ib_qib.ko` | `INFINIBAND_QIB` |
-| `kernel/drivers/input/evbug.ko` | `INPUT_EVBUG` |
-| `kernel/drivers/input/keyboard/adp5589-keys.ko` | `KEYBOARD_ADP5589` |
-| `kernel/drivers/input/keyboard/tca6416-keypad.ko` | `KEYBOARD_TCA6416` |
-| `kernel/drivers/input/misc/pcf50633-input.ko` | `INPUT_PCF50633_PMU` |
 | `kernel/drivers/isdn/capi/kernelcapi.ko` | `BT_CMTP` |
-| `kernel/drivers/media/i2c/mt9v032.ko` | `VIDEO_MT9V032` |
-| `kernel/drivers/media/i2c/ov6650.ko` | `VIDEO_OV6650` |
-| `kernel/drivers/media/radio/radio-wl1273.ko` | `RADIO_WL1273` |
-| `kernel/drivers/media/radio/wl128x/fm_drv.ko` | `RADIO_WL128X` |
-| `kernel/drivers/mfd/pcf50633-adc.ko` | `PCF50633_ADC` |
-| `kernel/drivers/mfd/pcf50633-gpio.ko` | `PCF50633_GPIO` |
-| `kernel/drivers/mfd/pcf50633.ko` | `MFD_PCF50633` |
-| `kernel/drivers/mfd/wl1273-core.ko` | `MFD_WL1273_CORE` |
-| `kernel/drivers/misc/echo/echo.ko` | `ECHO` |
-| `kernel/drivers/misc/ti-st/st_drv.ko` | `TI_ST` |
 | `kernel/drivers/net/dsa/realtek/rtl8365mb.ko` | `NET_DSA_REALTEK_RTL8365MB` |
 | `kernel/drivers/net/dsa/realtek/rtl8366.ko` | `NET_DSA_REALTEK_RTL8366RB` |
-| `kernel/drivers/net/ethernet/dnet.ko` | `DNET` |
-| `kernel/drivers/net/ethernet/neterion/s2io.ko` | `S2IO` |
-| `kernel/drivers/net/ethernet/realtek/atp.ko` | `ATP` |
-| `kernel/drivers/net/phy/spi_ks8995.ko` | `MICREL_KS8995MA` |
 | `kernel/drivers/net/sb1000.ko` | `NET_SB1000` |
-| `kernel/drivers/power/supply/pcf50633-charger.ko` | `CHARGER_PCF50633` |
-| `kernel/drivers/regulator/pcf50633-regulator.ko` | `REGULATOR_PCF50633` |
-| `kernel/drivers/rtc/rtc-pcf50633.ko` | `RTC_DRV_PCF50633` |
-| `kernel/drivers/slimbus/slim-qcom-ctrl.ko` | `SLIM_QCOM_CTRL` |
-| `kernel/drivers/spi/spi-microchip-core.ko` | `SPI_MICROCHIP_CORE` |
-| `kernel/drivers/spmi/hisi-spmi-controller.ko` | `SPMI_HISI3670` |
-| `kernel/drivers/staging/fieldbus/fieldbus_dev.ko` | `FIELDBUS_DEV` |
-| `kernel/drivers/staging/gdm724x/gdmtty.ko` | `LTE_GDM724X` |
-| `kernel/drivers/staging/gdm724x/gdmulte.ko` | `LTE_GDM724X` |
-| `kernel/drivers/staging/iio/accel/adis16240.ko` | `ADIS16240` |
-| `kernel/drivers/staging/rtl8192e/rtl8192e/r8192e_pci.ko` | `RTL8192E` |
-| `kernel/drivers/staging/rtl8192e/rtllib.ko` | `RTLLIB` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_ccmp.ko` | `RTLLIB_CRYPTO_CCMP` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_tkip.ko` | `RTLLIB_CRYPTO_TKIP` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_wep.ko` | `RTLLIB_CRYPTO_WEP` |
-| `kernel/drivers/staging/rts5208/rts5208.ko` | `RTS5208` |
-| `kernel/drivers/staging/vt6655/vt6655_stage.ko` | `VT6655` |
-| `kernel/drivers/staging/vt6656/vt6656_stage.ko` | `VT6656` |
-| `kernel/drivers/usb/gadget/udc/mv_u3d_core.ko` | `USB_MV_U3D` |
-| `kernel/drivers/usb/gadget/udc/mv_udc.ko` | `USB_MV_UDC` |
-| `kernel/drivers/usb/gadget/udc/net2272.ko` | `USB_NET2272` |
-| `kernel/drivers/video/backlight/pcf50633-backlight.ko` | `BACKLIGHT_PCF50633` |
-| `kernel/drivers/watchdog/cpu5wdt.ko` | `CPU5_WDT` |
-| `kernel/fs/bcachefs/bcachefs.ko` | `BCACHEFS_FS` |
-| `kernel/fs/nfs/blocklayout/blocklayoutdriver.ko` | `PNFS_BLOCK` |
-| `kernel/fs/nfs/filelayout/nfs_layout_nfsv41_files.ko` | `PNFS_FILE_LAYOUT` |
-| `kernel/fs/nfs/flexfilelayout/nfs_layout_flexfiles.ko` | `PNFS_FLEXFILE_LAYOUT` |
-| `kernel/fs/reiserfs/reiserfs.ko` | `REISERFS_FS` |
-| `kernel/fs/sysv/sysv.ko` | `SYSV_FS` |
-| `kernel/lib/crc4.ko` | `CRC4` |
-| `kernel/lib/test_blackhole_dev.ko` | `TEST_BLACKHOLE_DEV` |
-| `kernel/mm/z3fold.ko` | `Z3FOLD` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
-| `kernel/net/dccp/dccp.ko` | `IP_DCCP` |
-| `kernel/net/dccp/dccp_diag.ko` | `INET_DCCP_DIAG` |
-| `kernel/net/dccp/dccp_ipv4.ko` | `IP_DCCP` |
-| `kernel/samples/ftrace/ftrace-direct-modify.ko` | `SAMPLE_FTRACE_DIRECT` |
-| `kernel/samples/ftrace/ftrace-direct-too.ko` | `SAMPLE_FTRACE_DIRECT` |
-| `kernel/samples/ftrace/ftrace-direct.ko` | `SAMPLE_FTRACE_DIRECT` |
-| `kernel/sound/soc/adi/snd-soc-adi-axi-i2s.ko` | `SND_SOC_ADI_AXI_I2S` |
-| `kernel/sound/soc/adi/snd-soc-adi-axi-spdif.ko` | `SND_SOC_ADI_AXI_SPDIF` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
 | `kernel/sound/soc/codecs/snd-soc-inno-rk3036.ko` | `SND_SOC_INNO_RK3036` |
 | `kernel/sound/soc/codecs/snd-soc-rk3328.ko` | `SND_SOC_RK3328` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/img/img-i2s-in.ko` | `SND_SOC_IMG_I2S_IN` |
-| `kernel/sound/soc/img/img-i2s-out.ko` | `SND_SOC_IMG_I2S_OUT` |
-| `kernel/sound/soc/img/img-parallel-out.ko` | `SND_SOC_IMG_PARALLEL_OUT` |
-| `kernel/sound/soc/img/img-spdif-in.ko` | `SND_SOC_IMG_SPDIF_IN` |
-| `kernel/sound/soc/img/img-spdif-out.ko` | `SND_SOC_IMG_SPDIF_OUT` |
-| `kernel/sound/soc/img/pistachio-internal-dac.ko` | `SND_SOC_IMG_PISTACHIO_INTERNAL_DAC` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
-#### Built-in options (y) of this kernel that are off in `deb`
+#### Built-in options (y) of this kernel that are off in `ubuntu`
 
-`ATH9K_AHB`, `BATMAN_ADV_NC`, `BCACHEFS_ERASURE_CODING`, `BCACHEFS_POSIX_ACL`, `BCACHEFS_QUOTA`, `BCACHEFS_SIX_OPTIMISTIC_SPIN`, `CRYPTO_SHA512_SSSE3`, `DEBUG_INFO`, `DEBUG_INFO_COMPRESSED_NONE`, `DEBUG_INFO_DWARF5`, `GDB_SCRIPTS`, `INFINIBAND_QIB_DCA`, `ITCO_VENDOR_SUPPORT`, `LDISC_AUTOLOAD`, `LEGACY_PTYS`, `NFSD_V4_2_INTER_SSC`, `NFS_V4_1`, `NFS_V4_1_MIGRATION`, `NFS_V4_2`, `NFS_V4_2_SSC_HELPER`, `NFS_V4_SECURITY_LABEL`, `PREEMPT_VOLUNTARY`, `REISERFS_FS_POSIX_ACL`, `REISERFS_FS_SECURITY`, `REISERFS_FS_XATTR`, `SCTP_COOKIE_HMAC_SHA1`, `SCTP_DEFAULT_COOKIE_HMAC_SHA1`, `SERIAL_KGDB_NMI`, `SND_SOC_IMG`, `SUNRPC_BACKCHANNEL`, `USB_NET2272_DMA`, `USELIB`, `ZBUD`, `ZSWAP_ZPOOL_DEFAULT_ZBUD`
+`DEBUG_INFO`, `DEBUG_INFO_COMPRESSED_NONE`, `DEBUG_INFO_DWARF5`, `GDB_SCRIPTS`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (77)</summary>
 
@@ -282,7 +206,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 <details><summary>Compatibility options</summary>
 
-| option | 6.8.0-155-generic | `deb` |
+| option | 6.8.0-155-generic | `ubuntu` |
 |---|---|---|
 | `DEVTMPFS` | y | y |
 | `DEVTMPFS_MOUNT` | y | y |
@@ -309,12 +233,12 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `LEGACY_VSYSCALL_XONLY` | y | y |
 | `LEGACY_VSYSCALL_NONE` | n | n |
 | `UID16` | y | y |
-| `USELIB` | y | n ⚠ |
+| `USELIB` | y | y |
 | `SYSVIPC` | y | y |
 | `NR_CPUS` | 8192 | 8192 |
 | `HZ` | 1000 | 1000 |
-| `PREEMPT_NONE` | n | y |
-| `PREEMPT_VOLUNTARY` | y | n ⚠ |
+| `PREEMPT_NONE` | n | n |
+| `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
 | `TRANSPARENT_HUGEPAGE_ALWAYS` | n | n |
 | `TRANSPARENT_HUGEPAGE_MADVISE` | y | y |
@@ -338,7 +262,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `DEFAULT_SECURITY_SELINUX` | n | n |
 | `DEFAULT_SECURITY_APPARMOR` | y | y |
 | `DEFAULT_SECURITY_DAC` | n | n |
-| `LSM` | "landlock,lockdown,yama,integrity,apparmor" | "landlock,lockdown,yama,integrity,apparmor,bpf" |
+| `LSM` | "landlock,lockdown,yama,integrity,apparmor" | "landlock,lockdown,yama,integrity,apparmor" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
 | `SECURITY_DMESG_RESTRICT` | y | y |
@@ -361,14 +285,14 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `XFS_FS` | m | m |
 | `XFS_SUPPORT_V4` | y | y |
 | `BTRFS_FS` | m | m |
-| `REISERFS_FS` | m | n ⚠ |
+| `REISERFS_FS` | m | m |
 | `JFS_FS` | m | m |
 | `NFS_FS` | m | m |
 | `NFS_V2` | m | m |
 | `NFS_V3` | m | m |
 | `NFS_V4` | m | m |
-| `NFS_V4_1` | y | n ⚠ |
-| `NFS_V4_2` | y | – ⚠ |
+| `NFS_V4_1` | y | y |
+| `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
 | `NFSD_V2` | n | n |
 | `NFSD_V4` | y | y |
@@ -378,7 +302,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `ISO9660_FS` | m | m |
 | `UDF_FS` | m | m |
 | `VFAT_FS` | y | y |
-| `NTFS_FS` | – | m |
+| `NTFS_FS` | – | n |
 | `NTFS3_FS` | m | m |
 | `BLK_DEV_DM` | y | y |
 | `BLK_DEV_MD` | y | y |
@@ -406,7 +330,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `PARAVIRT` | y | y |
 | `KVM_GUEST` | y | y |
 | `XEN` | y | y |
-| `HYPERV` | m | y |
+| `HYPERV` | m | m |
 | `VMWARE_PVSCSI` | m | m |
 | `VMXNET3` | m | m |
 | `VBOXGUEST` | m | m |
@@ -420,10 +344,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 ### 7.0.0-44-generic (x86_64)
 
-Variant compared: `deb` (`configs/deb.config`)
+Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
-- modules: 6935; in 6.12 and a module in the variant: 6482; built in: 7; in 6.12 but off in the variant: 25; **not in 6.12: 421**
-- options set (y/m): 10050; unknown in 6.12: 627; in 6.12 but not available on x86_64: 53; available but off in the variant: 7
+- modules: 6935; in 6.12 and a module in the variant: 6480; built in: 7; in 6.12 but off in the variant: 19; **not in 6.12: 429**
+- options set (y/m): 10050; unknown in 6.12: 627; in 6.12 but not available on x86_64: 53; available but off in the variant: 54
 
 #### Modules not in 6.12
 
@@ -837,15 +761,23 @@ distribution's own patches) after that version.
 | `ubuntu/dkms/ipu6/ov02e10.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/ipu6/ov05c10.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/ipu6/ov08a10.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/dkms/ipu6/ov08x40.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/dkms/ipu6/ov13858.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/dkms/ipu6/ov8856.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/ipu6/s5k3j1.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/ipu7/intel-ipu7-psys.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/ipu7/ipu-acpi-common.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/ipu7/ipu-acpi-pdata.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/ipu7/ipu-acpi.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/ipu7/ov02c10.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/dkms/iwlwifi/cfg80211.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/dkms/iwlwifi/iwldvm.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/iwlwifi/iwlmld.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/dkms/iwlwifi/iwlmvm.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/iwlwifi/iwlwifi-compat.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/dkms/iwlwifi/iwlwifi.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/iwlwifi/iwlxvt.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
+| `ubuntu/dkms/iwlwifi/mac80211.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/usbio/gpio-usbio.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/usbio/i2c-usbio.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
 | `ubuntu/dkms/usbio/usbio.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (built from DKMS sources: IPU6/IPU7 cameras, USBIO, DisplayLink evdi, v4l2loopback, iwlwifi backport, shiftfs); not in Linux 6.12. Install the matching DKMS package where one exists |
@@ -864,39 +796,33 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/sound/hda/codecs/hdmi/snd-hda-codec-intelhdmi.ko` | `sound/pci/hda/snd-hda-codec-hdmi.ko` | yes |
 | `kernel/sound/hda/codecs/hdmi/snd-hda-codec-nvhdmi.ko` | `sound/pci/hda/snd-hda-codec-hdmi.ko` | yes |
 
-#### Modules in 6.12, off in `deb`
+#### Modules in 6.12, off in `ubuntu`
 
 | module | option(s) |
 |---|---|
-| `kernel/crypto/tcrypt.ko` | `CRYPTO_TEST` |
 | `kernel/drivers/firmware/qcom/qcom-scm.ko` | `QCOM_SCM` |
 | `kernel/drivers/firmware/qcom/qcom_tzmem.ko` | `QCOM_TZMEM` |
 | `kernel/drivers/gpio/gpio-74x164.ko` | `GPIO_74X164` |
 | `kernel/drivers/gpio/gpio-altera.ko` | `GPIO_ALTERA` |
 | `kernel/drivers/gpu/drm/drm_panel_backlight_quirks.ko` | `DRM_PANEL_BACKLIGHT_QUIRKS` |
-| `kernel/drivers/gpu/drm/sitronix/st7586.ko` (now `drivers/gpu/drm/tiny/st7586.ko`) | `TINYDRM_ST7586` |
-| `kernel/drivers/gpu/drm/sitronix/st7735r.ko` (now `drivers/gpu/drm/tiny/st7735r.ko`) | `TINYDRM_ST7735R` |
 | `kernel/drivers/i2c/i2c-atr.ko` | `I2C_ATR` |
 | `kernel/drivers/iio/accel/adxl345_core.ko` | `ADXL345` |
 | `kernel/drivers/iio/accel/adxl345_i2c.ko` | `ADXL345_I2C` |
 | `kernel/drivers/iio/accel/adxl345_spi.ko` | `ADXL345_SPI` |
 | `kernel/drivers/leds/leds-max5970.ko` | `LEDS_MAX5970` |
-| `kernel/drivers/media/cec/i2c/tda9950.ko` (now `drivers/gpu/drm/i2c/tda9950.ko`) | `DRM_I2C_NXP_TDA9950` |
 | `kernel/drivers/media/i2c/max96717.ko` | `VIDEO_MAX96717` |
 | `kernel/drivers/misc/ntsync.ko` | `NTSYNC` |
 | `kernel/drivers/soc/qcom/mdt_loader.ko` | `QCOM_MDT_LOADER` |
-| `kernel/fs/nfs/blocklayout/blocklayoutdriver.ko` | `PNFS_BLOCK` |
-| `kernel/fs/nfs/filelayout/nfs_layout_nfsv41_files.ko` | `PNFS_FILE_LAYOUT` |
-| `kernel/fs/nfs/flexfilelayout/nfs_layout_flexfiles.ko` | `PNFS_FLEXFILE_LAYOUT` |
-| `kernel/net/9p/9pnet_usbg.ko` | `NET_9P_USBG` |
-| `kernel/sound/soc/adi/snd-soc-adi-axi-i2s.ko` | `SND_SOC_ADI_AXI_I2S` |
-| `kernel/sound/soc/adi/snd-soc-adi-axi-spdif.ko` | `SND_SOC_ADI_AXI_SPDIF` |
 | `kernel/sound/soc/codecs/snd-soc-adau1373.ko` | `SND_SOC_ADAU1373` |
+| `kernel/sound/soc/codecs/snd-soc-wcd937x-sdw.ko` | `SND_SOC_WCD937X` |
+| `kernel/sound/soc/codecs/snd-soc-wcd937x.ko` | `SND_SOC_WCD937X` |
+| `kernel/sound/soc/codecs/snd-soc-wcd939x-sdw.ko` | `SND_SOC_WCD939X` |
+| `kernel/sound/soc/codecs/snd-soc-wcd939x.ko` | `SND_SOC_WCD939X` |
 | `kernel/sound/soc/codecs/snd-soc-wm8998.ko` | `SND_SOC_WM8998` |
 
-#### Built-in options (y) of this kernel that are off in `deb`
+#### Built-in options (y) of this kernel that are off in `ubuntu`
 
-`DEBUG_INFO`, `DEBUG_INFO_COMPRESSED_NONE`, `DEBUG_INFO_DWARF5`, `GDB_SCRIPTS`, `MODULE_COMPRESS`, `MODULE_COMPRESS_ZSTD`, `MODULE_DECOMPRESS`
+`ATH12K_DEBUGFS`, `BIG_KEYS`, `BT_HCIUART_AML`, `BUILTIN_MODULE_RANGES`, `CMA`, `CMA_DEBUGFS`, `CMA_SIZE_SEL_MBYTES`, `CMA_SYSFS`, `DEBUG_INFO`, `DEBUG_INFO_COMPRESSED_NONE`, `DEBUG_INFO_DWARF5`, `DMABUF_HEAPS_CMA`, `DMA_CMA`, `DMA_NUMA_CMA`, `DRM_AMD_ISP`, `DRM_DISPLAY_DP_AUX_CEC`, `DRM_DISPLAY_DP_AUX_CHARDEV`, `DRM_DRAW`, `DRM_PANIC`, `EROFS_FS_ZIP_LZMA`, `EROFS_FS_ZIP_ZSTD`, `GDB_SCRIPTS`, `IPE_POLICY_SIG_PLATFORM_KEYRING`, `IPE_POLICY_SIG_SECONDARY_KEYRING`, `IPE_PROP_DM_VERITY`, `IPE_PROP_DM_VERITY_SIGNATURE`, `IPE_PROP_FS_VERITY`, `IPE_PROP_FS_VERITY_BUILTIN_SIG`, `IPV6_OPTIMISTIC_DAD`, `KVM_INTEL_PROVE_VE`, `LEDS_BLINKM_MULTICOLOR`, `LIST_HARDENED`, `MITIGATION_SLS`, `MODULE_COMPRESS`, `MODULE_COMPRESS_ZSTD`, `MODULE_DECOMPRESS`, `NETFS_DEBUG`, `PCI_NPEM`, `SAMPLE_AUXDISPLAY`, `SAMPLE_WATCHDOG`, `SECURITY_IPE`, `SND_UTIMER`, `X86_FRED`, `ZRAM_BACKEND_842`, `ZRAM_BACKEND_DEFLATE`, `ZRAM_BACKEND_LZ4`, `ZRAM_BACKEND_LZ4HC`, `ZRAM_BACKEND_ZSTD`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (627)</summary>
 
@@ -1538,7 +1464,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 <details><summary>Compatibility options</summary>
 
-| option | 7.0.0-44-generic | `deb` |
+| option | 7.0.0-44-generic | `ubuntu` |
 |---|---|---|
 | `DEVTMPFS` | y | y |
 | `DEVTMPFS_MOUNT` | y | y |
@@ -1565,12 +1491,12 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `LEGACY_VSYSCALL_XONLY` | y | y |
 | `LEGACY_VSYSCALL_NONE` | n | n |
 | `UID16` | y | y |
-| `USELIB` | – | n |
+| `USELIB` | – | y |
 | `SYSVIPC` | y | y |
 | `NR_CPUS` | 8192 | 8192 |
 | `HZ` | 1000 | 1000 |
-| `PREEMPT_NONE` | – | y |
-| `PREEMPT_VOLUNTARY` | – | n |
+| `PREEMPT_NONE` | – | n |
+| `PREEMPT_VOLUNTARY` | – | y |
 | `PREEMPT` | n | n |
 | `TRANSPARENT_HUGEPAGE_ALWAYS` | n | n |
 | `TRANSPARENT_HUGEPAGE_MADVISE` | y | y |
@@ -1593,7 +1519,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `DEFAULT_SECURITY_SELINUX` | n | n |
 | `DEFAULT_SECURITY_APPARMOR` | y | y |
 | `DEFAULT_SECURITY_DAC` | n | n |
-| `LSM` | "landlock,lockdown,yama,integrity,apparmor,bpf" | "landlock,lockdown,yama,integrity,apparmor,bpf" |
+| `LSM` | "landlock,lockdown,yama,integrity,apparmor,bpf" | "landlock,lockdown,yama,integrity,apparmor" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
 | `SECURITY_DMESG_RESTRICT` | y | y |
@@ -1616,14 +1542,14 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `XFS_FS` | m | m |
 | `XFS_SUPPORT_V4` | y | y |
 | `BTRFS_FS` | m | m |
-| `REISERFS_FS` | – | n |
+| `REISERFS_FS` | – | m |
 | `JFS_FS` | m | m |
 | `NFS_FS` | m | m |
 | `NFS_V2` | m | m |
 | `NFS_V3` | m | m |
 | `NFS_V4` | m | m |
-| `NFS_V4_1` | – | n |
-| `NFS_V4_2` | y | – ⚠ |
+| `NFS_V4_1` | – | y |
+| `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
 | `NFSD_V2` | n | n |
 | `NFSD_V4` | y | y |
@@ -1633,7 +1559,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `ISO9660_FS` | m | m |
 | `UDF_FS` | m | m |
 | `VFAT_FS` | y | y |
-| `NTFS_FS` | m | m |
+| `NTFS_FS` | m | n ⚠ |
 | `NTFS3_FS` | m | m |
 | `BLK_DEV_DM` | y | y |
 | `BLK_DEV_MD` | y | y |
@@ -1661,7 +1587,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `PARAVIRT` | y | y |
 | `KVM_GUEST` | y | y |
 | `XEN` | y | y |
-| `HYPERV` | y | y |
+| `HYPERV` | y | m |
 | `VMWARE_PVSCSI` | m | m |
 | `VMXNET3` | m | m |
 | `VBOXGUEST` | m | m |

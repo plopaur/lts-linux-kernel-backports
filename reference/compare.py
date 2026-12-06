@@ -255,6 +255,40 @@ def module_aliases(src, kmap):
     return out
 
 
+def module_symbols(path, kmap, byname):
+    """Module path of a reference kernel -> (path relative to kernel/, the
+    options that build it in the new series, its new path if it moved or was
+    renamed). The options are empty if the module no longer exists."""
+    rel = path[len('kernel/'):] if path.startswith('kernel/') else path
+    syms, moved = kmap.get(rel), None
+    if not syms:
+        base = norm(os.path.basename(rel)[:-3])
+        # same file name elsewhere: only within the same top directory
+        # (drivers/, sound/, ...), else e.g. onenand/generic.ko would be kasan/generic.ko
+        top = rel.split('/')[0]
+        cands = [c for c in byname.get(base + '.ko', []) if c.split('/')[0] == top] \
+            or byname.get(RENAMED.get(base, '') + '.ko', [])
+        if cands:
+            moved = cands[0]
+        elif base in ALIASES:
+            moved = ALIASES[base]
+        if moved:
+            syms = kmap[moved]
+    return rel, syms or set(), moved
+
+
+def load_tree(src):
+    """Module map of the new series: (module path -> options, module file name
+    -> paths). Also loads RENAMED and ALIASES."""
+    kmap = kbuild_map(src)
+    byname = defaultdict(list)
+    for p in kmap:
+        byname[norm(os.path.basename(p))].append(p)
+    RENAMED.update(load_renamed())
+    ALIASES.update(module_aliases(src, kmap))
+    return kmap, byname
+
+
 def norm(name):
     return name.replace('-', '_')
 
@@ -284,18 +318,7 @@ def analyse(args, distro, arch, krel, kmap, byname, ksyms, removed, series):
     # --- modules
     gone, off, renamed, builtin, ok = [], [], [], 0, 0
     for p in modules:
-        rel = p[len('kernel/'):] if p.startswith('kernel/') else p
-        syms = kmap.get(rel)
-        moved = None
-        if not syms:
-            base = norm(os.path.basename(rel)[:-3])
-            cands = byname.get(base + '.ko') or byname.get(RENAMED.get(base, '') + '.ko', [])
-            if cands:
-                moved = cands[0]
-                syms = kmap[moved]
-            elif base in ALIASES:
-                moved = ALIASES[base]
-                syms = kmap[moved]
+        rel, syms, moved = module_symbols(p, kmap, byname)
         if not syms:
             why = None
             for rx, n in OUT_OF_TREE:
@@ -398,14 +421,9 @@ def main():
         mk = f.read()
     series = '.'.join(re.search(rf'^{k} = (\d+)', mk, re.M)[1] for k in ('VERSION', 'PATCHLEVEL'))
     SERIES[:] = [int(x) for x in series.split('.')] + [999]
-    kmap = kbuild_map(args.src)
-    byname = defaultdict(list)
-    for p in kmap:
-        byname[norm(os.path.basename(p))].append(p)
+    kmap, byname = load_tree(args.src)
     ksyms = kconfig_symbols(args.src)
     removed = load_removed()
-    RENAMED.update(load_renamed())
-    ALIASES.update(module_aliases(args.src, kmap))
     distros = args.distros or sorted(d for d in os.listdir(REF)
                                      if os.path.isdir(os.path.join(REF, d)))
     scan_lastseen(sorted(d for d in os.listdir(REF) if os.path.isdir(os.path.join(REF, d))))

@@ -7,8 +7,8 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 5269; in 6.12 and a module in the variant: 4516; built in: 44; in 6.12 but off in the variant: 323; **not in 6.12: 386**
-- options set (y/m): 7402; unknown in 6.12: 716; in 6.12 but not available on i386: 208; available but off in the variant: 346
+- modules: 5269; in 6.12 and a module in the variant: 4728; built in: 45; in 6.12 but off in the variant: 104; **not in 6.12: 392**
+- options set (y/m): 7402; unknown in 6.12: 716; in 6.12 but not available on i386: 208; available but off in the variant: 274
 
 #### Modules not in 6.12
 
@@ -39,6 +39,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/block/paride/pd.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/paride/pf.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/paride/pg.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
+| `kernel/drivers/block/paride/pt.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/rsxx/rsxx.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/sx8.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/umem.ko` | debian-bullseye-11 5.10.0-46-amd64 | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
@@ -49,6 +50,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/char/pcmcia/cm4040_cs.ko` | debian-bookworm-12 6.1.0-57-amd64 | PCMCIA serial/smart-card driver, removed from Linux |
 | `kernel/drivers/char/pcmcia/scr24x_cs.ko` | debian-bookworm-12 6.1.0-57-amd64 | PCMCIA serial/smart-card driver, removed from Linux |
 | `kernel/drivers/char/pcmcia/synclink_cs.ko` | debian-bookworm-12 6.1.0-57-amd64 | PCMCIA serial/smart-card driver, removed from Linux |
+| `kernel/drivers/char/raw.ko` | debian-bullseye-11 5.10.0-46-amd64 | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/cpufreq/sfi-cpufreq.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | x86 platform driver removed from Linux (Intel MID/SFI platforms, old ASUS ACPI, ...) |
 | `kernel/drivers/extcon/extcon-arizona.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/fmc/fmc-chardev.ko` | ubuntu-bionic-18.04 4.15.0-213-generic | FMC (FPGA Mezzanine Card) bus was removed from Linux (5.1) |
@@ -140,6 +142,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/misc/eeprom/eeprom.ko` | debian-bookworm-12 6.1.0-57-amd64 | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/misc/fsa9480.ko` | ubuntu-bionic-18.04 4.15.0-213-generic | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/misc/ioc4.ko` | debian-buster-10 4.19.0-27-amd64 | not in the new series: removed, merged into another module, or not built for x86 |
+| `kernel/drivers/misc/pti.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/mtd/ar7part.ko` | debian-bookworm-12 6.1.0-57-amd64 | old MTD driver, removed from Linux |
 | `kernel/drivers/mtd/maps/gpio-addr-flash.ko` | ubuntu-bionic-18.04 4.15.0-213-generic | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/mtd/maps/intel_vr_nor.ko` | ubuntu-jammy-22.04 6.8.0-149-generic | old MTD driver, removed from Linux |
@@ -330,6 +333,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/uwb/hwa-rc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/i1480/dfu/i1480-dfu-usb.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/i1480/i1480-est.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
+| `kernel/drivers/uwb/umc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/uwb.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/whc-rc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/whci.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
@@ -402,7 +406,9 @@ distribution's own patches) after that version.
 | `kernel/sound/soc/intel/skylake/snd-soc-skl.ko` | ubuntu-jammy-22.04 6.8.0-149-generic | old Intel SST audio driver or machine driver; replaced by the SOF and avs drivers |
 | `kernel/sound/soc/zte/zx-tdm.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/ubuntu/hio/hio.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ubuntu-only driver (ubuntu/ in Ubuntu's kernel tree, often a backport of a newer driver); not in Linux |
+| `kernel/ubuntu/vbox/vboxguest/vboxguest.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (ubuntu/ in Ubuntu's kernel tree, often a backport of a newer driver); not in Linux |
 | `kernel/ubuntu/xr-usb-serial/xr_usb_serial_common.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ubuntu-only driver (ubuntu/ in Ubuntu's kernel tree, often a backport of a newer driver); not in Linux |
+| `kernel/wireguard/wireguard.ko` | ubuntu-noble-24.04 7.0.0-44-generic | still in a kernel newer than 6.12: a driver added after 6.12, a module split or renamed later, or a backport by the distribution |
 
 #### Modules renamed or merged in 6.12
 
@@ -506,206 +512,77 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 | module | option(s) |
 |---|---|
-| `kernel/arch/x86/crypto/crc32-pclmul.ko` | `CRYPTO_CRC32_PCLMUL` |
-| `kernel/arch/x86/crypto/serpent-sse2-i586.ko` | `CRYPTO_SERPENT_SSE2_586` |
-| `kernel/arch/x86/crypto/twofish-i586.ko` | `CRYPTO_TWOFISH_586` |
-| `kernel/arch/x86/kernel/apm.ko` | `APM` |
-| `kernel/arch/x86/platform/iris/iris.ko` | `X86_32_IRIS` |
-| `kernel/arch/x86/platform/scx200/scx200.ko` | `SCx200` |
-| `kernel/crypto/aes_ti.ko` | `CRYPTO_AES_TI` |
-| `kernel/crypto/ansi_cprng.ko` | `CRYPTO_ANSI_CPRNG` |
-| `kernel/crypto/anubis.ko` | `CRYPTO_ANUBIS` |
-| `kernel/crypto/arc4.ko` | `CRYPTO_ARC4` |
-| `kernel/crypto/keywrap.ko` | `CRYPTO_KEYWRAP` |
-| `kernel/crypto/khazad.ko` | `CRYPTO_KHAZAD` |
-| `kernel/crypto/seed.ko` | `CRYPTO_SEED` |
-| `kernel/crypto/tcrypt.ko` | `CRYPTO_TEST` |
-| `kernel/crypto/tea.ko` | `CRYPTO_TEA` |
-| `kernel/crypto/vmac.ko` | `CRYPTO_VMAC` |
-| `kernel/drivers/ata/pata_cs5520.ko` | `PATA_CS5520` |
-| `kernel/drivers/ata/pata_cs5530.ko` | `PATA_CS5530` |
-| `kernel/drivers/ata/pata_cs5535.ko` | `PATA_CS5535` |
-| `kernel/drivers/ata/pata_cs5536.ko` | `PATA_CS5536` |
-| `kernel/drivers/ata/pata_isapnp.ko` | `PATA_ISAPNP` |
 | `kernel/drivers/ata/pata_platform.ko` | `PATA_PLATFORM` |
-| `kernel/drivers/ata/pata_sc1200.ko` | `PATA_SC1200` |
-| `kernel/drivers/block/pktcdvd.ko` | `CDROM_PKTCDVD` |
-| `kernel/drivers/block/xen-blkback/xen-blkback.ko` | `XEN_BLKDEV_BACKEND` |
-| `kernel/drivers/char/agp/ali-agp.ko` | `AGP_ALI` |
-| `kernel/drivers/char/agp/ati-agp.ko` | `AGP_ATI` |
-| `kernel/drivers/char/agp/efficeon-agp.ko` | `AGP_EFFICEON` |
-| `kernel/drivers/char/agp/sworks-agp.ko` | `AGP_SWORKS` |
-| `kernel/drivers/char/dtlk.ko` | `DTLK` |
-| `kernel/drivers/char/mwave/mwave.ko` | `MWAVE` |
-| `kernel/drivers/char/nsc_gpio.ko` | `NSC_GPIO` |
-| `kernel/drivers/char/pc8736x_gpio.ko` | `PC8736x_GPIO` |
-| `kernel/drivers/char/scx200_gpio.ko` | `SCx200_GPIO` |
-| `kernel/drivers/char/sonypi.ko` | `SONYPI` |
-| `kernel/drivers/char/tpm/xen-tpmfront.ko` | `TCG_XEN` |
 | `kernel/drivers/clk/clk-s2mps11.ko` | `COMMON_CLK_S2MPS11` |
-| `kernel/drivers/clocksource/scx200_hrt.ko` | `SCx200HR_TIMER` |
-| `kernel/drivers/cpufreq/gx-suspmod.ko` | `X86_GX_SUSPMOD` |
-| `kernel/drivers/cpufreq/longhaul.ko` | `X86_LONGHAUL` |
-| `kernel/drivers/cpufreq/longrun.ko` | `X86_LONGRUN` |
-| `kernel/drivers/cpufreq/powernow-k6.ko` | `X86_POWERNOW_K6` |
-| `kernel/drivers/cpufreq/powernow-k7.ko` | `X86_POWERNOW_K7` |
-| `kernel/drivers/crypto/geode-aes.ko` | `CRYPTO_DEV_GEODE` |
+| `kernel/drivers/clk/clk-wm831x.ko` | `COMMON_CLK_WM831X` |
 | `kernel/drivers/dma/hsu/hsu_dma_pci.ko` | `HSU_DMA_PCI` |
-| `kernel/drivers/dma/pch_dma.ko` | `PCH_DMA` |
-| `kernel/drivers/dma/timb_dma.ko` | `TIMB_DMA` |
-| `kernel/drivers/edac/amd76x_edac.ko` | `EDAC_AMD76X` |
-| `kernel/drivers/edac/e7xxx_edac.ko` | `EDAC_E7XXX` |
 | `kernel/drivers/edac/i5000_edac.ko` | `EDAC_I5000` |
-| `kernel/drivers/edac/i82860_edac.ko` | `EDAC_I82860` |
-| `kernel/drivers/edac/i82875p_edac.ko` | `EDAC_I82875P` |
-| `kernel/drivers/edac/r82600_edac.ko` | `EDAC_R82600` |
 | `kernel/drivers/fsi/fsi-core.ko` | `FSI` |
 | `kernel/drivers/fsi/fsi-master-gpio.ko` | `FSI_MASTER_GPIO` |
 | `kernel/drivers/fsi/fsi-master-hub.ko` | `FSI_MASTER_HUB` |
 | `kernel/drivers/fsi/fsi-scom.ko` | `FSI_SCOM` |
-| `kernel/drivers/gpio/gpio-cs5535.ko` | `GPIO_CS5535` |
-| `kernel/drivers/gpio/gpio-pch.ko` | `GPIO_PCH` |
-| `kernel/drivers/gpu/drm/tinydrm/st7586.ko` (now `drivers/gpu/drm/tiny/st7586.ko`) | `TINYDRM_ST7586` |
+| `kernel/drivers/gpio/gpio-da9052.ko` | `GPIO_DA9052` |
+| `kernel/drivers/gpio/gpio-tps65912.ko` | `GPIO_TPS65912` |
+| `kernel/drivers/gpio/gpio-wm831x.ko` | `GPIO_WM831X` |
+| `kernel/drivers/gpio/gpio-wm8350.ko` | `GPIO_WM8350` |
 | `kernel/drivers/hwmon/aspeed-pwm-tacho.ko` | `SENSORS_ASPEED` |
-| `kernel/drivers/i2c/busses/i2c-amd756-s4882.ko` | `I2C_AMD756_S4882` |
-| `kernel/drivers/i2c/busses/i2c-eg20t.ko` | `I2C_EG20T` |
-| `kernel/drivers/i2c/busses/i2c-nforce2-s4985.ko` | `I2C_NFORCE2_S4985` |
-| `kernel/drivers/i2c/busses/i2c-pca-isa.ko` | `I2C_PCA_ISA` |
-| `kernel/drivers/i2c/busses/scx200_acb.ko` | `SCx200_ACB` |
-| `kernel/drivers/iio/accel/bma180.ko` | `BMA180` |
+| `kernel/drivers/hwmon/da9052-hwmon.ko` | `SENSORS_DA9052_ADC` |
+| `kernel/drivers/hwmon/wm831x-hwmon.ko` | `SENSORS_WM831X` |
+| `kernel/drivers/hwmon/wm8350-hwmon.ko` | `SENSORS_WM8350` |
 | `kernel/drivers/iio/adc/ti_am335x_adc.ko` | `TI_AM335X_ADC` |
 | `kernel/drivers/infiniband/hw/bnxt_re/bnxt_re.ko` | `INFINIBAND_BNXT_RE` |
+| `kernel/drivers/infiniband/hw/usnic/usnic_verbs.ko` | `INFINIBAND_USNIC` |
 | `kernel/drivers/infiniband/sw/rxe/rdma_rxe.ko` | `RDMA_RXE` |
-| `kernel/drivers/input/evbug.ko` | `INPUT_EVBUG` |
-| `kernel/drivers/input/gameport/lightning.ko` | `GAMEPORT_L4` |
-| `kernel/drivers/input/gameport/ns558.ko` | `GAMEPORT_NS558` |
-| `kernel/drivers/input/keyboard/adp5589-keys.ko` | `KEYBOARD_ADP5589` |
-| `kernel/drivers/input/keyboard/tca6416-keypad.ko` | `KEYBOARD_TCA6416` |
-| `kernel/drivers/input/misc/pcf50633-input.ko` | `INPUT_PCF50633_PMU` |
-| `kernel/drivers/input/misc/wistron_btns.ko` | `INPUT_WISTRON_BTNS` |
-| `kernel/drivers/input/misc/xen-kbdfront.ko` | `INPUT_XEN_KBDDEV_FRONTEND` |
-| `kernel/drivers/input/mouse/logibm.ko` | `MOUSE_LOGIBM` |
-| `kernel/drivers/input/mouse/pc110pad.ko` | `MOUSE_PC110PAD` |
-| `kernel/drivers/input/touchscreen/htcpen.ko` | `TOUCHSCREEN_HTCPEN` |
-| `kernel/drivers/input/touchscreen/mk712.ko` | `TOUCHSCREEN_MK712` |
+| `kernel/drivers/input/misc/adxl34x-i2c.ko` | `INPUT_ADXL34X_I2C` |
+| `kernel/drivers/input/misc/adxl34x-spi.ko` | `INPUT_ADXL34X_SPI` |
+| `kernel/drivers/input/misc/adxl34x.ko` | `INPUT_ADXL34X` |
+| `kernel/drivers/input/misc/bma150.ko` | `INPUT_BMA150` |
+| `kernel/drivers/input/misc/da9052_onkey.ko` | `INPUT_DA9052_ONKEY` |
+| `kernel/drivers/input/misc/wm831x-on.ko` | `INPUT_WM831X_ON` |
+| `kernel/drivers/input/touchscreen/da9052_tsi.ko` | `TOUCHSCREEN_DA9052` |
 | `kernel/drivers/input/touchscreen/ti_am335x_tsc.ko` | `TOUCHSCREEN_TI_AM335X_TSC` |
+| `kernel/drivers/input/touchscreen/wm831x-ts.ko` | `TOUCHSCREEN_WM831X` |
 | `kernel/drivers/isdn/capi/capi.ko` (now `drivers/isdn/capi/kernelcapi.ko`) | `BT_CMTP` |
 | `kernel/drivers/isdn/capi/kernelcapi.ko` | `BT_CMTP` |
 | `kernel/drivers/leds/leds-clevo-mail.ko` | `LEDS_CLEVO_MAIL` |
+| `kernel/drivers/leds/leds-da9052.ko` | `LEDS_DA9052` |
 | `kernel/drivers/leds/leds-lp5521.ko` | `LEDS_LP5521` |
 | `kernel/drivers/leds/leds-lp5523.ko` | `LEDS_LP5523` |
 | `kernel/drivers/leds/leds-lp5562.ko` | `LEDS_LP5562` |
 | `kernel/drivers/leds/leds-lp55xx-common.ko` | `LEDS_LP55XX_COMMON` |
 | `kernel/drivers/leds/leds-lp8501.ko` | `LEDS_LP8501` |
 | `kernel/drivers/leds/leds-lp8860.ko` | `LEDS_LP8860` |
-| `kernel/drivers/leds/leds-net48xx.ko` | `LEDS_NET48XX` |
-| `kernel/drivers/leds/leds-ot200.ko` | `LEDS_OT200` |
-| `kernel/drivers/leds/leds-wrap.ko` | `LEDS_WRAP` |
-| `kernel/drivers/media/pci/zoran/videocodec.ko` (now `drivers/media/pci/zoran/zr36067.ko`) | `VIDEO_ZORAN` |
-| `kernel/drivers/media/pci/zoran/zr36016.ko` (now `drivers/media/pci/zoran/zr36067.ko`) | `VIDEO_ZORAN` |
-| `kernel/drivers/media/pci/zoran/zr36050.ko` (now `drivers/media/pci/zoran/zr36067.ko`) | `VIDEO_ZORAN` |
-| `kernel/drivers/media/pci/zoran/zr36060.ko` (now `drivers/media/pci/zoran/zr36067.ko`) | `VIDEO_ZORAN` |
-| `kernel/drivers/media/pci/zoran/zr36067.ko` | `VIDEO_ZORAN` |
-| `kernel/drivers/media/radio/radio-aimslab.ko` | `RADIO_RTRACK` |
-| `kernel/drivers/media/radio/radio-aztech.ko` | `RADIO_AZTECH` |
-| `kernel/drivers/media/radio/radio-cadet.ko` | `RADIO_CADET` |
-| `kernel/drivers/media/radio/radio-gemtek.ko` | `RADIO_GEMTEK` |
-| `kernel/drivers/media/radio/radio-isa.ko` | `RADIO_ISA` |
-| `kernel/drivers/media/radio/radio-miropcm20.ko` | `RADIO_MIROPCM20` |
-| `kernel/drivers/media/radio/radio-rtrack2.ko` | `RADIO_RTRACK2` |
-| `kernel/drivers/media/radio/radio-sf16fmi.ko` | `RADIO_SF16FMI` |
-| `kernel/drivers/media/radio/radio-sf16fmr2.ko` | `RADIO_SF16FMR2` |
-| `kernel/drivers/media/radio/radio-terratec.ko` | `RADIO_TERRATEC` |
-| `kernel/drivers/media/radio/radio-timb.ko` | `RADIO_TIMBERDALE` |
-| `kernel/drivers/media/radio/radio-trust.ko` | `RADIO_TRUST` |
-| `kernel/drivers/media/radio/radio-typhoon.ko` | `RADIO_TYPHOON` |
-| `kernel/drivers/media/radio/radio-wl1273.ko` | `RADIO_WL1273` |
-| `kernel/drivers/media/radio/radio-zoltrix.ko` | `RADIO_ZOLTRIX` |
-| `kernel/drivers/media/radio/wl128x/fm_drv.ko` | `RADIO_WL128X` |
-| `kernel/drivers/mfd/cs5535-mfd.ko` | `MFD_CS5535` |
-| `kernel/drivers/mfd/pcf50633-adc.ko` | `PCF50633_ADC` |
-| `kernel/drivers/mfd/pcf50633-gpio.ko` | `PCF50633_GPIO` |
-| `kernel/drivers/mfd/pcf50633.ko` | `MFD_PCF50633` |
+| `kernel/drivers/leds/leds-wm831x-status.ko` | `LEDS_WM831X_STATUS` |
+| `kernel/drivers/leds/leds-wm8350.ko` | `LEDS_WM8350` |
 | `kernel/drivers/mfd/ti_am335x_tscadc.ko` | `MFD_TI_AM335X_TSCADC` |
-| `kernel/drivers/mfd/timberdale.ko` | `MFD_TIMBERDALE` |
-| `kernel/drivers/mfd/wl1273-core.ko` | `MFD_WL1273_CORE` |
-| `kernel/drivers/misc/echo/echo.ko` | `ECHO` |
-| `kernel/drivers/misc/pch_phub.ko` | `PCH_PHUB` |
-| `kernel/drivers/misc/ti-st/st_drv.ko` | `TI_ST` |
-| `kernel/drivers/mtd/devices/docg3.ko` | `MTD_DOCG3` |
-| `kernel/drivers/mtd/maps/scx200_docflash.ko` | `MTD_SCx200_DOCFLASH` |
-| `kernel/drivers/mtd/nand/cs553x_nand.ko` (now `drivers/mtd/nand/raw/cs553x_nand.ko`) | `MTD_NAND_CS553X` |
 | `kernel/drivers/mtd/nand/gpio.ko` (now `drivers/soc/fsl/qe/gpio.ko`) | `QE_GPIO` |
-| `kernel/drivers/mtd/onenand/generic.ko` (now `mm/kasan/generic.ko`) | `KASAN_GENERIC` |
-| `kernel/drivers/net/arcnet/com20020-isa.ko` | `ARCNET_COM20020_ISA` |
-| `kernel/drivers/net/can/sja1000/tscan1.ko` | `CAN_TSCAN1` |
-| `kernel/drivers/net/ethernet/3com/3c509.ko` | `EL3` |
-| `kernel/drivers/net/ethernet/3com/3c515.ko` | `3C515` |
-| `kernel/drivers/net/ethernet/8390/8390p.ko` | `NE2000` |
-| `kernel/drivers/net/ethernet/8390/ne.ko` | `NE2000` |
-| `kernel/drivers/net/ethernet/8390/smc-ultra.ko` | `ULTRA` |
-| `kernel/drivers/net/ethernet/8390/wd.ko` | `WD80x3` |
-| `kernel/drivers/net/ethernet/amd/lance.ko` | `LANCE` |
-| `kernel/drivers/net/ethernet/cirrus/cs89x0.ko` | `CS89x0` |
-| `kernel/drivers/net/ethernet/dnet.ko` | `DNET` |
-| `kernel/drivers/net/ethernet/neterion/s2io.ko` | `S2IO` |
-| `kernel/drivers/net/ethernet/oki-semi/pch_gbe/pch_gbe.ko` | `PCH_GBE` |
-| `kernel/drivers/net/ethernet/realtek/atp.ko` | `ATP` |
-| `kernel/drivers/net/ethernet/smsc/smc9194.ko` | `SMC9194` |
-| `kernel/drivers/net/hamradio/baycom_epp.ko` | `BAYCOM_EPP` |
-| `kernel/drivers/net/hamradio/scc.ko` | `SCC` |
-| `kernel/drivers/net/phy/spi_ks8995.ko` | `MICREL_KS8995MA` |
-| `kernel/drivers/net/sb1000.ko` | `NET_SB1000` |
-| `kernel/drivers/net/wan/c101.ko` | `C101` |
-| `kernel/drivers/net/wan/n2.ko` | `N2` |
-| `kernel/drivers/net/xen-netback/xen-netback.ko` | `XEN_NETDEV_BACKEND` |
-| `kernel/drivers/nvdimm/nd_btt.ko` | `ND_BTT` |
-| `kernel/drivers/nvdimm/nd_pmem.ko` | `BLK_DEV_PMEM` |
-| `kernel/drivers/pci/hotplug/cpqphp.ko` | `HOTPLUG_PCI_COMPAQ` |
-| `kernel/drivers/pci/hotplug/ibmphp.ko` | `HOTPLUG_PCI_IBM` |
 | `kernel/drivers/pci/xen-pcifront.ko` | `XEN_PCIDEV_FRONTEND` |
-| `kernel/drivers/pcmcia/i82365.ko` | `I82365` |
-| `kernel/drivers/pcmcia/tcic.ko` | `TCIC` |
-| `kernel/drivers/power/supply/pcf50633-charger.ko` | `CHARGER_PCF50633` |
-| `kernel/drivers/ptp/ptp_pch.ko` | `PTP_1588_CLOCK_PCH` |
+| `kernel/drivers/platform/x86/intel_scu_ipcutil.ko` | `INTEL_SCU_IPC_UTIL` |
+| `kernel/drivers/power/supply/da9052-battery.ko` | `BATTERY_DA9052` |
+| `kernel/drivers/power/supply/wm831x_backup.ko` | `WM831X_BACKUP` |
+| `kernel/drivers/power/supply/wm831x_power.ko` | `WM831X_POWER` |
+| `kernel/drivers/power/supply/wm8350_power.ko` | `WM8350_POWER` |
 | `kernel/drivers/regulator/anatop-regulator.ko` | `REGULATOR_ANATOP` |
+| `kernel/drivers/regulator/da9052-regulator.ko` | `REGULATOR_DA9052` |
 | `kernel/drivers/regulator/da9063-regulator.ko` | `REGULATOR_DA9063` |
-| `kernel/drivers/regulator/pcf50633-regulator.ko` | `REGULATOR_PCF50633` |
 | `kernel/drivers/regulator/pfuze100-regulator.ko` | `REGULATOR_PFUZE100` |
 | `kernel/drivers/regulator/s2mpa01.ko` | `REGULATOR_S2MPA01` |
 | `kernel/drivers/regulator/s2mps11.ko` | `REGULATOR_S2MPS11` |
 | `kernel/drivers/regulator/s5m8767.ko` | `REGULATOR_S5M8767` |
+| `kernel/drivers/regulator/tps65912-regulator.ko` | `REGULATOR_TPS65912` |
+| `kernel/drivers/regulator/wm831x-dcdc.ko` | `REGULATOR_WM831X` |
+| `kernel/drivers/regulator/wm831x-isink.ko` | `REGULATOR_WM831X` |
+| `kernel/drivers/regulator/wm831x-ldo.ko` | `REGULATOR_WM831X` |
+| `kernel/drivers/regulator/wm8350-regulator.ko` | `REGULATOR_WM8350` |
 | `kernel/drivers/rtc/rtc-bq4802.ko` | `RTC_DRV_BQ4802` |
-| `kernel/drivers/rtc/rtc-pcf50633.ko` | `RTC_DRV_PCF50633` |
+| `kernel/drivers/rtc/rtc-da9052.ko` | `RTC_DRV_DA9052` |
 | `kernel/drivers/rtc/rtc-s5m.ko` | `RTC_DRV_S5M` |
+| `kernel/drivers/rtc/rtc-wm831x.ko` | `RTC_DRV_WM831X` |
+| `kernel/drivers/rtc/rtc-wm8350.ko` | `RTC_DRV_WM8350` |
 | `kernel/drivers/scsi/53c700.ko` | `BVME6000_SCSI`, `MVME16x_SCSI`, `SCSI_A4000T`, `SCSI_LASI700`, `SCSI_SIM710`, `SCSI_SNI_53C710`, `SCSI_ZORRO7XX` |
-| `kernel/drivers/scsi/aha152x.ko` | `SCSI_AHA152X` |
-| `kernel/drivers/scsi/aha1542.ko` | `SCSI_AHA1542` |
 | `kernel/drivers/scsi/aha1740.ko` | `SCSI_AHA1740` |
-| `kernel/drivers/scsi/g_NCR5380.ko` | `SCSI_GENERIC_NCR5380` |
-| `kernel/drivers/scsi/nsp32.ko` | `SCSI_NSP32` |
-| `kernel/drivers/scsi/pcmcia/nsp_cs.ko` | `PCMCIA_NINJA_SCSI` |
-| `kernel/drivers/scsi/qlogicfas.ko` | `SCSI_QLOGIC_FAS` |
 | `kernel/drivers/scsi/sim710.ko` | `SCSI_SIM710` |
 | `kernel/drivers/scsi/ufs/tc-dwc-g210-pltfrm.ko` (now `drivers/ufs/host/tc-dwc-g210-pltfrm.ko`) | `SCSI_UFS_DWC_TC_PLATFORM` |
-| `kernel/drivers/scsi/xen-scsifront.ko` | `XEN_SCSI_FRONTEND` |
-| `kernel/drivers/spi/spi-topcliff-pch.ko` | `SPI_TOPCLIFF_PCH` |
-| `kernel/drivers/staging/comedi/drivers/ssv_dnp.ko` (now `drivers/comedi/drivers/ssv_dnp.ko`) | `COMEDI_SSV_DNP` |
-| `kernel/drivers/staging/gdm724x/gdmtty.ko` | `LTE_GDM724X` |
-| `kernel/drivers/staging/gdm724x/gdmulte.ko` | `LTE_GDM724X` |
-| `kernel/drivers/staging/iio/accel/adis16240.ko` | `ADIS16240` |
-| `kernel/drivers/staging/rtl8192e/rtl8192e/r8192e_pci.ko` | `RTL8192E` |
-| `kernel/drivers/staging/rtl8192e/rtllib.ko` | `RTLLIB` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_ccmp.ko` | `RTLLIB_CRYPTO_CCMP` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_tkip.ko` | `RTLLIB_CRYPTO_TKIP` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_wep.ko` | `RTLLIB_CRYPTO_WEP` |
-| `kernel/drivers/staging/rts5208/rts5208.ko` | `RTS5208` |
-| `kernel/drivers/staging/speakup/speakup_acntpc.ko` (now `drivers/accessibility/speakup/speakup_acntpc.ko`) | `SPEAKUP_SYNTH_ACNTPC` |
-| `kernel/drivers/staging/speakup/speakup_decpc.ko` (now `drivers/accessibility/speakup/speakup_decpc.ko`) | `SPEAKUP_SYNTH_DECPC` |
-| `kernel/drivers/staging/speakup/speakup_dtlk.ko` (now `drivers/accessibility/speakup/speakup_dtlk.ko`) | `SPEAKUP_SYNTH_DTLK` |
-| `kernel/drivers/staging/speakup/speakup_keypc.ko` (now `drivers/accessibility/speakup/speakup_keypc.ko`) | `SPEAKUP_SYNTH_KEYPC` |
-| `kernel/drivers/staging/vt6655/vt6655_stage.ko` | `VT6655` |
-| `kernel/drivers/staging/vt6656/vt6656_stage.ko` | `VT6656` |
 | `kernel/drivers/thermal/int340x_thermal/acpi_thermal_rel.ko` (now `drivers/thermal/intel/int340x_thermal/acpi_thermal_rel.ko`) | `ACPI_THERMAL_REL` |
 | `kernel/drivers/thermal/int340x_thermal/int3400_thermal.ko` (now `drivers/thermal/intel/int340x_thermal/int3400_thermal.ko`) | `INT340X_THERMAL` |
 | `kernel/drivers/thermal/int340x_thermal/int3402_thermal.ko` (now `drivers/thermal/intel/int340x_thermal/int3402_thermal.ko`) | `INT340X_THERMAL` |
@@ -713,126 +590,36 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/thermal/int340x_thermal/int3406_thermal.ko` (now `drivers/thermal/intel/int340x_thermal/int3406_thermal.ko`) | `INT3406_THERMAL` |
 | `kernel/drivers/thermal/int340x_thermal/int340x_thermal_zone.ko` (now `drivers/thermal/intel/int340x_thermal/int340x_thermal_zone.ko`) | `INT340X_THERMAL` |
 | `kernel/drivers/thermal/int340x_thermal/processor_thermal_device.ko` (now `drivers/thermal/intel/int340x_thermal/processor_thermal_device.ko`) | `INT340X_THERMAL` |
-| `kernel/drivers/tty/serial/8250/8250_accent.ko` | `SERIAL_8250_ACCENT` |
-| `kernel/drivers/tty/serial/8250/8250_boca.ko` | `SERIAL_8250_BOCA` |
-| `kernel/drivers/tty/serial/8250/8250_exar_st16c554.ko` | `SERIAL_8250_EXAR_ST16C554` |
-| `kernel/drivers/tty/serial/8250/8250_fourport.ko` | `SERIAL_8250_FOURPORT` |
-| `kernel/drivers/tty/serial/8250/8250_hub6.ko` | `SERIAL_8250_HUB6` |
-| `kernel/drivers/tty/serial/pch_uart.ko` | `SERIAL_PCH_UART` |
-| `kernel/drivers/tty/serial/timbuart.ko` | `SERIAL_TIMBERDALE` |
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
-| `kernel/drivers/usb/gadget/udc/mv_u3d_core.ko` | `USB_MV_U3D` |
-| `kernel/drivers/usb/gadget/udc/mv_udc.ko` | `USB_MV_UDC` |
-| `kernel/drivers/usb/gadget/udc/net2272.ko` | `USB_NET2272` |
+| `kernel/drivers/usb/gadget/function/usb_f_uac1_legacy.ko` | `USB_F_UAC1_LEGACY` |
 | `kernel/drivers/usb/host/isp1362-hcd.ko` | `USB_ISP1362_HCD` |
 | `kernel/drivers/vfio/mdev/mdev.ko` | `VFIO_MDEV` |
 | `kernel/drivers/vfio/mdev/vfio_mdev.ko` (now `drivers/vfio/mdev/mdev.ko`) | `VFIO_MDEV` |
-| `kernel/drivers/video/backlight/pcf50633-backlight.ko` | `BACKLIGHT_PCF50633` |
-| `kernel/drivers/video/console/mdacon.ko` | `MDA_CONSOLE` |
+| `kernel/drivers/video/backlight/da9052_bl.ko` | `BACKLIGHT_DA9052` |
+| `kernel/drivers/video/backlight/wm831x_bl.ko` | `BACKLIGHT_WM831X` |
 | `kernel/drivers/video/fbdev/broadsheetfb.ko` | `FB_BROADSHEET` |
-| `kernel/drivers/video/fbdev/geode/gx1fb.ko` | `FB_GEODE_GX1` |
-| `kernel/drivers/video/fbdev/geode/gxfb.ko` | `FB_GEODE_GX` |
-| `kernel/drivers/video/fbdev/geode/lxfb.ko` | `FB_GEODE_LX` |
-| `kernel/drivers/video/fbdev/hyperv_fb.ko` | `FB_HYPERV` |
-| `kernel/drivers/video/fbdev/i810/i810fb.ko` | `FB_I810` |
-| `kernel/drivers/video/fbdev/xen-fbfront.ko` | `XEN_FBDEV_FRONTEND` |
-| `kernel/drivers/watchdog/cpu5wdt.ko` | `CPU5_WDT` |
+| `kernel/drivers/watchdog/da9052_wdt.ko` | `DA9052_WATCHDOG` |
 | `kernel/drivers/watchdog/intel-mid_wdt.ko` | `INTEL_MID_WATCHDOG` |
-| `kernel/drivers/watchdog/mixcomwd.ko` | `MIXCOMWD` |
-| `kernel/drivers/watchdog/pcwd.ko` | `PCWATCHDOG` |
-| `kernel/drivers/watchdog/sbc7240_wdt.ko` | `SBC7240_WDT` |
-| `kernel/drivers/watchdog/sbc8360.ko` | `SBC8360_WDT` |
-| `kernel/drivers/watchdog/scx200_wdt.ko` | `SCx200_WDT` |
-| `kernel/drivers/watchdog/wdt.ko` | `WDT` |
-| `kernel/drivers/watchdog/xen_wdt.ko` | `XEN_WDT` |
-| `kernel/drivers/xen/pvcalls-front.ko` | `XEN_PVCALLS_FRONTEND` |
-| `kernel/drivers/xen/xen-evtchn.ko` | `XEN_DEV_EVTCHN` |
-| `kernel/drivers/xen/xen-gntalloc.ko` | `XEN_GRANT_DEV_ALLOC` |
-| `kernel/drivers/xen/xen-gntdev.ko` | `XEN_GNTDEV` |
-| `kernel/drivers/xen/xen-pciback/xen-pciback.ko` | `XEN_PCIDEV_BACKEND`, `XEN_PCIDEV_STUB` |
-| `kernel/drivers/xen/xen-privcmd.ko` | `XEN_PRIVCMD` |
-| `kernel/drivers/xen/xen-scsiback.ko` | `XEN_SCSI_BACKEND` |
-| `kernel/drivers/xen/xenfs/xenfs.ko` | `XENFS` |
-| `kernel/fs/nfs/blocklayout/blocklayoutdriver.ko` | `PNFS_BLOCK` |
-| `kernel/fs/nfs/filelayout/nfs_layout_nfsv41_files.ko` | `PNFS_FILE_LAYOUT` |
-| `kernel/fs/nfs/flexfilelayout/nfs_layout_flexfiles.ko` | `PNFS_FLEXFILE_LAYOUT` |
-| `kernel/fs/reiserfs/reiserfs.ko` | `REISERFS_FS` |
-| `kernel/fs/sysv/sysv.ko` | `SYSV_FS` |
-| `kernel/kernel/time/test_udelay.ko` | `TEST_UDELAY` |
-| `kernel/kernel/torture.ko` | `TORTURE_TEST` |
-| `kernel/lib/crc4.ko` | `CRC4` |
+| `kernel/drivers/watchdog/wm831x_wdt.ko` | `WM831X_WATCHDOG` |
+| `kernel/drivers/watchdog/wm8350_wdt.ko` | `WM8350_WATCHDOG` |
 | `kernel/lib/memory-notifier-error-inject.ko` | `MEMORY_NOTIFIER_ERROR_INJECT` |
-| `kernel/lib/test_firmware.ko` | `TEST_FIRMWARE` |
-| `kernel/lib/test_module.ko` | `TEST_LKM` |
-| `kernel/lib/test_static_key_base.ko` | `TEST_STATIC_KEYS` |
-| `kernel/lib/test_static_keys.ko` | `TEST_STATIC_KEYS` |
-| `kernel/mm/z3fold.ko` | `Z3FOLD` |
-| `kernel/net/9p/9pnet_xen.ko` | `NET_9P_XEN` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
-| `kernel/net/dccp/dccp.ko` | `IP_DCCP` |
-| `kernel/net/dccp/dccp_diag.ko` | `INET_DCCP_DIAG` |
-| `kernel/net/dccp/dccp_ipv4.ko` | `IP_DCCP` |
-| `kernel/sound/drivers/opl4/snd-opl4-lib.ko` | `SND_OPL4_LIB` |
-| `kernel/sound/drivers/opl4/snd-opl4-synth.ko` | `SND_OPL4_LIB_SEQ` |
-| `kernel/sound/i2c/snd-tea6330t.ko` | `SND_INTERWAVE_STB` |
-| `kernel/sound/isa/ad1816a/snd-ad1816a.ko` | `SND_AD1816A` |
-| `kernel/sound/isa/ad1848/snd-ad1848.ko` | `SND_AD1848` |
-| `kernel/sound/isa/cs423x/snd-cs4231.ko` | `SND_CS4231` |
-| `kernel/sound/isa/cs423x/snd-cs4236.ko` | `SND_CS4236` |
-| `kernel/sound/isa/es1688/snd-es1688-lib.ko` | `SND_ES1688`, `SND_GUSEXTREME` |
-| `kernel/sound/isa/es1688/snd-es1688.ko` | `SND_ES1688` |
-| `kernel/sound/isa/galaxy/snd-azt1605.ko` | `SND_AZT1605` |
-| `kernel/sound/isa/galaxy/snd-azt2316.ko` | `SND_AZT2316` |
-| `kernel/sound/isa/gus/snd-gus-lib.ko` | `SND_GUSCLASSIC`, `SND_GUSEXTREME`, `SND_GUSMAX`, `SND_INTERWAVE`, `SND_INTERWAVE_STB` |
-| `kernel/sound/isa/gus/snd-gusclassic.ko` | `SND_GUSCLASSIC` |
-| `kernel/sound/isa/gus/snd-gusextreme.ko` | `SND_GUSEXTREME` |
-| `kernel/sound/isa/gus/snd-gusmax.ko` | `SND_GUSMAX` |
-| `kernel/sound/isa/gus/snd-interwave-stb.ko` | `SND_INTERWAVE_STB` |
-| `kernel/sound/isa/gus/snd-interwave.ko` | `SND_INTERWAVE` |
-| `kernel/sound/isa/msnd/snd-msnd-classic.ko` | `SND_MSND_CLASSIC` |
-| `kernel/sound/isa/msnd/snd-msnd-lib.ko` | `SND_MSND_CLASSIC`, `SND_MSND_PINNACLE` |
-| `kernel/sound/isa/msnd/snd-msnd-pinnacle.ko` | `SND_MSND_PINNACLE` |
-| `kernel/sound/isa/opti9xx/snd-miro.ko` | `SND_MIRO` |
-| `kernel/sound/isa/opti9xx/snd-opti92x-ad1848.ko` | `SND_OPTI92X_AD1848` |
-| `kernel/sound/isa/opti9xx/snd-opti92x-cs4231.ko` | `SND_OPTI92X_CS4231` |
-| `kernel/sound/isa/opti9xx/snd-opti93x.ko` | `SND_OPTI93X` |
-| `kernel/sound/isa/sb/snd-emu8000-synth.ko` | `SND_SBAWE_SEQ` |
-| `kernel/sound/isa/sb/snd-jazz16.ko` | `SND_JAZZ16` |
-| `kernel/sound/isa/sb/snd-sb16-csp.ko` | `SND_SB16`, `SND_SBAWE` |
-| `kernel/sound/isa/sb/snd-sb16-dsp.ko` | `SND_SB16_DSP` |
-| `kernel/sound/isa/sb/snd-sb16.ko` | `SND_SB16` |
-| `kernel/sound/isa/sb/snd-sb8-dsp.ko` | `SND_SB8_DSP` |
-| `kernel/sound/isa/sb/snd-sb8.ko` | `SND_SB8` |
-| `kernel/sound/isa/sb/snd-sbawe.ko` | `SND_SBAWE` |
-| `kernel/sound/isa/snd-adlib.ko` | `SND_ADLIB` |
-| `kernel/sound/isa/snd-als100.ko` | `SND_ALS100` |
-| `kernel/sound/isa/snd-azt2320.ko` | `SND_AZT2320` |
-| `kernel/sound/isa/snd-cmi8328.ko` | `SND_CMI8328` |
-| `kernel/sound/isa/snd-cmi8330.ko` | `SND_CMI8330` |
-| `kernel/sound/isa/snd-es18xx.ko` | `SND_ES18XX` |
-| `kernel/sound/isa/snd-opl3sa2.ko` | `SND_OPL3SA2` |
-| `kernel/sound/isa/snd-sc6000.ko` | `SND_SC6000` |
-| `kernel/sound/isa/snd-sscape.ko` | `SND_SSCAPE` |
-| `kernel/sound/isa/wavefront/snd-wavefront.ko` | `SND_WAVEFRONT` |
-| `kernel/sound/isa/wss/snd-wss-lib.ko` | `SND_WSS_LIB` |
-| `kernel/sound/pci/cs5535audio/snd-cs5535audio.ko` | `SND_CS5535AUDIO` |
-| `kernel/sound/pci/snd-cs5530.ko` | `SND_CS5530` |
-| `kernel/sound/pci/snd-sis7019.ko` | `SND_SIS7019` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
 | `kernel/sound/soc/codecs/snd-soc-inno-rk3036.ko` | `SND_SOC_INNO_RK3036` |
+| `kernel/sound/soc/codecs/snd-soc-nau8825.ko` | `SND_SOC_NAU8825` |
+| `kernel/sound/soc/codecs/snd-soc-rt298.ko` | `SND_SOC_RT298` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/img/img-i2s-in.ko` | `SND_SOC_IMG_I2S_IN` |
-| `kernel/sound/soc/img/img-i2s-out.ko` | `SND_SOC_IMG_I2S_OUT` |
-| `kernel/sound/soc/img/img-parallel-out.ko` | `SND_SOC_IMG_PARALLEL_OUT` |
-| `kernel/sound/soc/img/img-spdif-in.ko` | `SND_SOC_IMG_SPDIF_IN` |
-| `kernel/sound/soc/img/img-spdif-out.ko` | `SND_SOC_IMG_SPDIF_OUT` |
-| `kernel/sound/soc/img/pistachio-internal-dac.ko` | `SND_SOC_IMG_PISTACHIO_INTERNAL_DAC` |
+| `kernel/sound/soc/codecs/snd-soc-rt5514.ko` | `SND_SOC_RT5514` |
+| `kernel/sound/soc/codecs/snd-soc-rt5660.ko` | `SND_SOC_RT5660` |
+| `kernel/sound/soc/codecs/snd-soc-rt5663.ko` | `SND_SOC_RT5663` |
+| `kernel/sound/soc/codecs/snd-soc-tlv320aic3x.ko` | `SND_SOC_TLV320AIC3X` |
+| `kernel/sound/soc/codecs/snd-soc-wm8731.ko` | `SND_SOC_WM8731` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
 #### Built-in options (y) of this kernel that are off in `deb-686-pae`
 
-`AGP_AMD`, `AGP_NVIDIA`, `ALIX`, `ATH9K_AHB`, `BATMAN_ADV_NC`, `BCH_CONST_PARAMS`, `BTT`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `DW_APB_TIMER`, `EISA`, `EISA_NAMES`, `EISA_PCI_EISA`, `EISA_VIRTUAL_ROOT`, `EISA_VLB_PRIMING`, `FB_EFI`, `FB_GEODE`, `FB_SIMPLE`, `FB_VESA`, `GDB_SCRIPTS`, `GEOS`, `GPIO_TIMBERDALE`, `HIGHPTE`, `HOTPLUG_PCI_COMPAQ_NVRAM`, `HVC_IRQ`, `HVC_XEN`, `HVC_XEN_FRONTEND`, `HZ_250`, `IMA_DEFAULT_HASH_SHA1`, `ISA`, `ISAPNP`, `ITCO_VENDOR_SUPPORT`, `KERNEL_GZIP`, `LDISC_AUTOLOAD`, `LEGACY_PTYS`, `LIBNVDIMM`, `ND_CLAIM`, `NET5501`, `NET_VENDOR_CIRRUS`, `NFS_V4_1`, `NFS_V4_1_MIGRATION`, `NFS_V4_2`, `NFS_V4_SECURITY_LABEL`, `NO_HZ_COMMON`, `NO_HZ_IDLE`, `PCI_XEN`, `PCMCIA_PROBE`, `PNPBIOS`, `PNPBIOS_PROC_FS`, `PREEMPT_VOLUNTARY`, `REISERFS_FS_POSIX_ACL`, `REISERFS_FS_SECURITY`, `REISERFS_FS_XATTR`, `SCTP_COOKIE_HMAC_SHA1`, `SCTP_DEFAULT_COOKIE_HMAC_SHA1`, `SERIAL_KGDB_NMI`, `SND_ISA`, `SND_SB16_CSP`, `SND_SOC_IMG`, `SPARSEMEM`, `SPARSEMEM_MANUAL`, `SUNRPC_BACKCHANNEL`, `SYS_HYPERVISOR`, `USB_NET2272_DMA`, `USELIB`, `V4L_RADIO_ISA_DRIVERS`, `VM86`, `X86_APM_BOOT`, `X86_CPUFREQ_NFORCE2`, `X86_GENERIC`, `X86_INTEL_MID`, `X86_INTEL_USERCOPY`, `X86_LEGACY_VM86`, `X86_PMEM_LEGACY`, `X86_PMEM_LEGACY_DEVICE`, `X86_POWERNOW_K7_ACPI`, `X86_REBOOTFIXUPS`, `X86_SPEEDSTEP_ICH`, `X86_SPEEDSTEP_RELAXED_CAP_CHECK`, `X86_SPEEDSTEP_SMI`, `XEN`, `XEN_ACPI`, `XEN_AUTO_XLATE`, `XEN_BACKEND`, `XEN_BALLOON`, `XEN_BLKDEV_FRONTEND`, `XEN_COMPAT_XENFS`, `XEN_NETDEV_FRONTEND`, `XEN_PVH`, `XEN_PVHVM`, `XEN_PVHVM_SMP`, `XEN_SAVE_RESTORE`, `XEN_SYS_HYPERVISOR`, `XEN_XENBUS_FRONTEND`, `ZBUD`
+`8139TOO_PIO`, `ACPI_BGRT`, `AIX_PARTITION`, `ALIX`, `AMD_XGBE_DCB`, `ATH10K_DEBUGFS`, `ATH10K_TRACING`, `ATH9K_AHB`, `ATH9K_COMMON_DEBUG`, `ATH9K_DEBUGFS`, `ATH9K_HTC_DEBUGFS`, `ATH9K_HWRNG`, `ATH9K_STATION_STATISTICS`, `ATH9K_WOW`, `BCH_CONST_PARAMS`, `BCMA_DRIVER_GMAC_CMN`, `BCMA_DRIVER_GPIO`, `BCMA_HOST_SOC`, `BCMA_SFLASH`, `BRCM_TRACING`, `CARL9170_HWRNG`, `CEPH_LIB_USE_DNS_RESOLVER`, `CFG80211_DEBUGFS`, `CHARGER_MANAGER`, `CMA`, `CMDLINE_PARTITION`, `CONSOLE_POLL`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `CRAMFS_MTD`, `CRYPTO_MANAGER_DISABLE_TESTS`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `DEVFREQ_GOV_PASSIVE`, `DEVFREQ_GOV_PERFORMANCE`, `DEVFREQ_GOV_POWERSAVE`, `DEVFREQ_GOV_USERSPACE`, `DMAR_TABLE`, `DVB_PLATFORM_DRIVERS`, `DW_APB_TIMER`, `EARLY_PRINTK_DBGP`, `EARLY_PRINTK_USB`, `EDAC_GHES`, `EDD_OFF`, `EISA`, `EISA_NAMES`, `EISA_PCI_EISA`, `EISA_VIRTUAL_ROOT`, `EISA_VLB_PRIMING`, `EVM_EXTRA_SMACK_XATTRS`, `FB_ASILIANT`, `FB_IMSTT`, `FB_NVIDIA_I2C`, `FB_RIVA_I2C`, `FONT_6x10`, `FONT_ACORN_8x8`, `FUNCTION_PROFILER`, `FUSION_LOGGING`, `GADGET_UAC1`, `GDB_SCRIPTS`, `GEOS`, `GPIO_PALMAS`, `GPIO_RC5T583`, `GPIO_TIMBERDALE`, `GPIO_TPS6586X`, `GPIO_TPS65910`, `HAVE_INTEL_TXT`, `HID_PICOLCD_LCD`, `HOTPLUG_PCI_COMPAQ_NVRAM`, `HWLAT_TRACER`, `HWSPINLOCK`, `IDLE_PAGE_TRACKING`, `IEEE802154_CA8210_DEBUGFS`, `IMA_DEFAULT_HASH_SHA1`, `IMA_NG_TEMPLATE`, `INTEGRITY_TRUSTED_KEYRING`, `INTEL_IOMMU`, `INTEL_IOMMU_FLOPPY_WA`, `INTEL_TXT`, `IOSF_MBI_DEBUG`, `IO_DELAY_0XED`, `IWLEGACY_DEBUGFS`, `IWLWIFI_DEBUGFS`, `IWLWIFI_DEVICE_TRACING`, `JFFS2_CMODE_FAVOURLZO`, `JFS_STATISTICS`, `JOYSTICK_PSXPAD_SPI_FF`, `KALLSYMS_ALL`, `KDB_KEYBOARD`, `KERNEL_GZIP`, `KEXEC_JUMP`, `KGDB`, `KGDB_KDB`, `KGDB_LOW_LEVEL_TRAP`, `KGDB_SERIAL_CONSOLE`, `LEDS_PCA9532_GPIO`, `LEDS_PCA955X_GPIO`, `LEGACY_PTYS`, `MAC80211_DEBUGFS`, `MAC80211_MESSAGE_TRACING`, `MD_AUTODETECT`, `MFD_CS47L24`, `MFD_DA9052_I2C`, `MFD_DA9052_SPI`, `MFD_SM501_GPIO`, `MFD_TPS65912`, `MFD_TPS65912_I2C`, `MFD_TPS65912_SPI`, `MFD_WM5102`, `MFD_WM5110`, `MFD_WM831X`, `MFD_WM831X_I2C`, `MFD_WM831X_SPI`, `MFD_WM8350`, `MFD_WM8350_I2C`, `MFD_WM8997`, `MFD_WM8998`, `MLX5_EN_IPSEC`, `MODULE_SIG_SHA512`, `MODULE_SRCVERSION_ALL`, `MOUSE_PS2_TOUCHKIT`, `MTD_DATAFLASH_OTP`, `MTD_UBI_FASTMAP`, `MUSB_PIO_ONLY`, `NET5501`, `NET_NCSI`, `NET_VENDOR_ARC`, `NET_VENDOR_SEEQ`, `NFSD_FLEXFILELAYOUT`, `NFSD_SCSILAYOUT`, `NFS_V4_1_MIGRATION`, `NO_HZ`, `NO_HZ_COMMON`, `NO_HZ_IDLE`, `PARPORT_PC_FIFO`, `PCI_ENDPOINT`, `PCI_ENDPOINT_CONFIGFS`, `PINCTRL_SX150X`, `PMIC_DA9052`, `PM_DEVFREQ_EVENT`, `PM_TRACE`, `PM_TRACE_RTC`, `PM_WAKELOCKS`, `PM_WAKELOCKS_GC`, `PNPBIOS_PROC_FS`, `POWER_RESET`, `POWER_RESET_RESTART`, `PROCESSOR_SELECT`, `RAPIDIO_DMA_ENGINE`, `RMI4_F54`, `ROMFS_BACKED_BY_BLOCK`, `RT2800USB_UNKNOWN`, `RTC_DRV_DS1307_CENTURY`, `RTC_DRV_DS1374_WDT`, `RTC_DRV_M41T80_WDT`, `RTL8XXXU_UNTESTED`, `SATA_DWC_OLD_DMA`, `SCHED_TRACER`, `SCSI_FLASHPOINT`, `SCSI_IPR_DUMP`, `SCSI_IPR_TRACE`, `SCSI_PROC_FS`, `SDR_PLATFORM_DRIVERS`, `SECURITY_INFINIBAND`, `SECURITY_SELINUX_BOOTPARAM`, `SECURITY_SMACK`, `SECURITY_SMACK_APPEND_SIGNALS`, `SECURITY_SMACK_NETFILTER`, `SENSORS_LTC2978_REGULATOR`, `SERIAL_8250_RT288X`, `SERIAL_KGDB_NMI`, `SERIAL_MAX310X`, `SERIAL_SCCNXP`, `SERIAL_SCCNXP_CONSOLE`, `SIGNED_PE_FILE_VERIFICATION`, `SMS_SIANO_DEBUGFS`, `SND_DESIGNWARE_PCM`, `SOC_TI`, `SOFT_WATCHDOG_PRETIMEOUT`, `SPARSEMEM`, `SPARSEMEM_MANUAL`, `SRAM`, `SSB_DRIVER_GPIO`, `SW_SYNC`, `SYSTEM_EXTRA_CERTIFICATE`, `SYSTEM_REVOCATION_LIST`, `SYSV68_PARTITION`, `TAHVO_USB_HOST_BY_DEFAULT`, `THERMAL_EMULATION`, `THINKPAD_ACPI_DEBUGFACILITIES`, `TOUCHSCREEN_ATMEL_MXT_T37`, `TOUCHSCREEN_TSC2007_IIO`, `TRANSPARENT_HUGEPAGE_MADVISE`, `TRUSTED_KEYS`, `USB_CHIPIDEA_HOST`, `USB_CHIPIDEA_UDC`, `USB_CONFIGFS_F_TCM`, `USB_CONFIGFS_F_UAC1_LEGACY`, `USB_DWC2_HOST`, `USB_DWC3_ULPI`, `USB_ETH_EEM`, `USB_NET2272_DMA`, `USB_SL811_HCD_ISO`, `USB_XHCI_DBGCAP`, `U_SERIAL_CONSOLE`, `VFIO_NOIOMMU`, `VIA_RHINE_MMIO`, `VIRTIO_MMIO_CMDLINE_DEVICES`, `VM86`, `WILC1000_HW_OOB_INTR`, `WQ_POWER_EFFICIENT_DEFAULT`, `X86_BOOTPARAM_MEMORY_CORRUPTION_CHECK`, `X86_CHECK_BIOS_CORRUPTION`, `X86_EXTENDED_PLATFORM`, `X86_INTEL_MID`, `X86_LEGACY_VM86`, `X86_MCELOG_LEGACY`, `XZ_DEC_ARM`, `XZ_DEC_ARMTHUMB`, `XZ_DEC_POWERPC`, `XZ_DEC_SPARC`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (716)</summary>
 
@@ -1582,18 +1369,18 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `RD_LZ4` | y | y |
 | `RD_ZSTD` | – | y |
 | `UID16` | y | y |
-| `USELIB` | y | n ⚠ |
+| `USELIB` | y | y |
 | `SYSVIPC` | y | y |
 | `X86_PAE` | y | y |
 | `HIGHMEM4G` | n | n |
 | `HIGHMEM64G` | y | y |
-| `NR_CPUS` | 8 | 8 |
-| `HZ` | 250 | 1000 |
-| `PREEMPT_NONE` | n | y |
-| `PREEMPT_VOLUNTARY` | y | n ⚠ |
+| `NR_CPUS` | 8 | 32 |
+| `HZ` | 250 | 250 |
+| `PREEMPT_NONE` | n | n |
+| `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
-| `TRANSPARENT_HUGEPAGE_ALWAYS` | n | n |
-| `TRANSPARENT_HUGEPAGE_MADVISE` | y | y |
+| `TRANSPARENT_HUGEPAGE_ALWAYS` | n | y |
+| `TRANSPARENT_HUGEPAGE_MADVISE` | y | n ⚠ |
 | `CGROUPS` | y | y |
 | `MEMCG` | y | y |
 | `MEMCG_V1` | – | y |
@@ -1615,7 +1402,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `DEFAULT_SECURITY_SELINUX` | – | n |
 | `DEFAULT_SECURITY_APPARMOR` | y | y |
 | `DEFAULT_SECURITY_DAC` | – | n |
-| `LSM` | – | "landlock,lockdown,yama,integrity,apparmor,bpf" |
+| `LSM` | – | "landlock,lockdown,yama,loadpin,safesetid,integrity,apparmor,selinux,smack,tomoyo,bpf" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
 | `SECURITY_DMESG_RESTRICT` | n | y |
@@ -1627,56 +1414,56 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFT_COMPAT` | m | m |
 | `BRIDGE_NETFILTER` | m | m |
 | `NETFILTER_XT_MATCH_CONNTRACK` | m | m |
-| `NF_CONNTRACK_PROCFS` | n | n |
+| `NF_CONNTRACK_PROCFS` | n | y |
 | `IP_VS` | m | m |
 | `VETH` | m | m |
 | `OVERLAY_FS` | m | m |
 | `AUFS_FS` | m | – ⚠ |
 | `EXT2_FS` | n | n |
 | `EXT3_FS` | n | n |
-| `EXT4_FS` | y | y |
+| `EXT4_FS` | y | m |
 | `EXT4_USE_FOR_EXT2` | y | y |
 | `XFS_FS` | m | m |
 | `XFS_SUPPORT_V4` | – | y |
 | `BTRFS_FS` | m | m |
-| `REISERFS_FS` | m | n ⚠ |
+| `REISERFS_FS` | m | m |
 | `JFS_FS` | m | m |
 | `NFS_FS` | m | m |
 | `NFS_V2` | m | m |
 | `NFS_V3` | m | m |
 | `NFS_V4` | m | m |
-| `NFS_V4_1` | y | n ⚠ |
-| `NFS_V4_2` | y | – ⚠ |
+| `NFS_V4_1` | y | y |
+| `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
 | `NFSD_V2` | – | n |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
-| `FUSE_FS` | y | y |
-| `SQUASHFS` | y | y |
+| `FUSE_FS` | y | m |
+| `SQUASHFS` | y | m |
 | `ISO9660_FS` | m | m |
 | `UDF_FS` | m | m |
-| `VFAT_FS` | y | y |
-| `NTFS_FS` | m | m |
+| `VFAT_FS` | y | m |
+| `NTFS_FS` | m | n ⚠ |
 | `NTFS3_FS` | – | m |
-| `BLK_DEV_DM` | y | y |
-| `BLK_DEV_MD` | y | y |
+| `BLK_DEV_DM` | y | m |
+| `BLK_DEV_MD` | y | m |
 | `MD_RAID456` | m | m |
 | `DM_CRYPT` | m | m |
 | `DM_MULTIPATH` | m | m |
-| `BLK_DEV_LOOP` | y | y |
+| `BLK_DEV_LOOP` | y | m |
 | `EFI` | y | y |
 | `EFI_STUB` | y | y |
 | `EFI_VARS` | y | – ⚠ |
-| `EFIVAR_FS` | y | y |
-| `FB_EFI` | y | n ⚠ |
-| `FB_VESA` | y | n ⚠ |
-| `DRM_SIMPLEDRM` | – | y |
-| `SYSFB_SIMPLEFB` | – | y |
+| `EFIVAR_FS` | y | m |
+| `FB_EFI` | y | y |
+| `FB_VESA` | y | y |
+| `DRM_SIMPLEDRM` | – | n |
+| `SYSFB_SIMPLEFB` | – | n |
 | `DRM_FBDEV_EMULATION` | y | y |
 | `VT` | y | y |
 | `VT_CONSOLE` | y | y |
-| `INPUT_EVDEV` | y | y |
+| `INPUT_EVDEV` | y | m |
 | `KEXEC` | y | y |
 | `CRASH_DUMP` | y | y |
 | `HIBERNATION` | y | y |
@@ -1684,16 +1471,16 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `HYPERVISOR_GUEST` | y | y |
 | `PARAVIRT` | y | y |
 | `KVM_GUEST` | y | y |
-| `XEN` | y | – ⚠ |
-| `HYPERV` | m | y |
+| `XEN` | y | y |
+| `HYPERV` | m | m |
 | `VMWARE_PVSCSI` | m | m |
 | `VMXNET3` | m | m |
 | `VBOXGUEST` | – | m |
-| `VIRTIO_PCI` | y | y |
-| `VIRTIO_BLK` | m | y |
-| `VIRTIO_NET` | m | y |
-| `VIRTIO_CONSOLE` | y | y |
-| `VIRTIO_BALLOON` | y | y |
+| `VIRTIO_PCI` | y | m |
+| `VIRTIO_BLK` | m | m |
+| `VIRTIO_NET` | m | m |
+| `VIRTIO_CONSOLE` | y | m |
+| `VIRTIO_BALLOON` | y | m |
 
 </details>
 
@@ -1701,8 +1488,8 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 5576; in 6.12 and a module in the variant: 4961; built in: 40; in 6.12 but off in the variant: 318; **not in 6.12: 257**
-- options set (y/m): 7866; unknown in 6.12: 474; in 6.12 but not available on i386: 151; available but off in the variant: 359
+- modules: 5576; in 6.12 and a module in the variant: 5167; built in: 44; in 6.12 but off in the variant: 104; **not in 6.12: 261**
+- options set (y/m): 7866; unknown in 6.12: 474; in 6.12 but not available on i386: 151; available but off in the variant: 339
 
 #### Modules not in 6.12
 
@@ -1734,6 +1521,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/block/paride/pd.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/paride/pf.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/paride/pg.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
+| `kernel/drivers/block/paride/pt.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/rsxx/rsxx.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/sx8.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/umem.ko` | debian-bullseye-11 5.10.0-46-amd64 | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
@@ -1742,6 +1530,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/char/pcmcia/cm4040_cs.ko` | debian-bookworm-12 6.1.0-57-amd64 | PCMCIA serial/smart-card driver, removed from Linux |
 | `kernel/drivers/char/pcmcia/scr24x_cs.ko` | debian-bookworm-12 6.1.0-57-amd64 | PCMCIA serial/smart-card driver, removed from Linux |
 | `kernel/drivers/char/pcmcia/synclink_cs.ko` | debian-bookworm-12 6.1.0-57-amd64 | PCMCIA serial/smart-card driver, removed from Linux |
+| `kernel/drivers/char/raw.ko` | debian-bullseye-11 5.10.0-46-amd64 | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/cpufreq/sfi-cpufreq.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | x86 platform driver removed from Linux (Intel MID/SFI platforms, old ASUS ACPI, ...) |
 | `kernel/drivers/extcon/extcon-arizona.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/gpio/gpio-adp5588.ko` | ubuntu-focal-20.04 5.15.0-139-generic | not in the new series: removed, merged into another module, or not built for x86 |
@@ -1789,6 +1578,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/mfd/htc-pasic3.ko` | ubuntu-focal-20.04 5.15.0-139-generic | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/mfd/ucb1400_core.ko` | ubuntu-focal-20.04 5.15.0-139-generic | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/misc/eeprom/eeprom.ko` | debian-bookworm-12 6.1.0-57-amd64 | not in the new series: removed, merged into another module, or not built for x86 |
+| `kernel/drivers/misc/pti.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/mtd/maps/intel_vr_nor.ko` | ubuntu-jammy-22.04 6.8.0-149-generic | old MTD driver, removed from Linux |
 | `kernel/drivers/mtd/parsers/ar7part.ko` | debian-bookworm-12 6.1.0-57-amd64 | old MTD driver, removed from Linux |
 | `kernel/drivers/mtd/spi-nor/mtk-quadspi.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | not in the new series: removed, merged into another module, or not built for x86 |
@@ -1899,6 +1689,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/staging/uwb/hwa-rc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
 | `kernel/drivers/staging/uwb/i1480/dfu/i1480-dfu-usb.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
 | `kernel/drivers/staging/uwb/i1480/i1480-est.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
+| `kernel/drivers/staging/uwb/umc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
 | `kernel/drivers/staging/uwb/uwb.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
 | `kernel/drivers/staging/uwb/whc-rc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
 | `kernel/drivers/staging/uwb/whci.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
@@ -2028,204 +1819,76 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 | module | option(s) |
 |---|---|
-| `kernel/arch/x86/crypto/crc32-pclmul.ko` | `CRYPTO_CRC32_PCLMUL` |
-| `kernel/arch/x86/crypto/serpent-sse2-i586.ko` | `CRYPTO_SERPENT_SSE2_586` |
-| `kernel/arch/x86/crypto/twofish-i586.ko` | `CRYPTO_TWOFISH_586` |
-| `kernel/arch/x86/kernel/apm.ko` | `APM` |
-| `kernel/arch/x86/platform/iris/iris.ko` | `X86_32_IRIS` |
-| `kernel/arch/x86/platform/scx200/scx200.ko` | `SCx200` |
-| `kernel/crypto/aes_ti.ko` | `CRYPTO_AES_TI` |
-| `kernel/crypto/ansi_cprng.ko` | `CRYPTO_ANSI_CPRNG` |
-| `kernel/crypto/anubis.ko` | `CRYPTO_ANUBIS` |
-| `kernel/crypto/arc4.ko` | `CRYPTO_ARC4` |
-| `kernel/crypto/keywrap.ko` | `CRYPTO_KEYWRAP` |
-| `kernel/crypto/khazad.ko` | `CRYPTO_KHAZAD` |
-| `kernel/crypto/seed.ko` | `CRYPTO_SEED` |
-| `kernel/crypto/tcrypt.ko` | `CRYPTO_TEST` |
-| `kernel/crypto/tea.ko` | `CRYPTO_TEA` |
-| `kernel/crypto/vmac.ko` | `CRYPTO_VMAC` |
-| `kernel/drivers/ata/pata_cs5520.ko` | `PATA_CS5520` |
-| `kernel/drivers/ata/pata_cs5530.ko` | `PATA_CS5530` |
-| `kernel/drivers/ata/pata_cs5535.ko` | `PATA_CS5535` |
-| `kernel/drivers/ata/pata_cs5536.ko` | `PATA_CS5536` |
-| `kernel/drivers/ata/pata_isapnp.ko` | `PATA_ISAPNP` |
 | `kernel/drivers/ata/pata_platform.ko` | `PATA_PLATFORM` |
-| `kernel/drivers/ata/pata_sc1200.ko` | `PATA_SC1200` |
-| `kernel/drivers/block/pktcdvd.ko` | `CDROM_PKTCDVD` |
-| `kernel/drivers/block/xen-blkback/xen-blkback.ko` | `XEN_BLKDEV_BACKEND` |
-| `kernel/drivers/char/agp/ali-agp.ko` | `AGP_ALI` |
-| `kernel/drivers/char/agp/ati-agp.ko` | `AGP_ATI` |
-| `kernel/drivers/char/agp/efficeon-agp.ko` | `AGP_EFFICEON` |
-| `kernel/drivers/char/agp/sworks-agp.ko` | `AGP_SWORKS` |
-| `kernel/drivers/char/dtlk.ko` | `DTLK` |
-| `kernel/drivers/char/mwave/mwave.ko` | `MWAVE` |
-| `kernel/drivers/char/nsc_gpio.ko` | `NSC_GPIO` |
-| `kernel/drivers/char/pc8736x_gpio.ko` | `PC8736x_GPIO` |
-| `kernel/drivers/char/scx200_gpio.ko` | `SCx200_GPIO` |
-| `kernel/drivers/char/sonypi.ko` | `SONYPI` |
-| `kernel/drivers/char/tpm/xen-tpmfront.ko` | `TCG_XEN` |
 | `kernel/drivers/clk/clk-s2mps11.ko` | `COMMON_CLK_S2MPS11` |
-| `kernel/drivers/clocksource/scx200_hrt.ko` | `SCx200HR_TIMER` |
-| `kernel/drivers/cpufreq/gx-suspmod.ko` | `X86_GX_SUSPMOD` |
-| `kernel/drivers/cpufreq/longhaul.ko` | `X86_LONGHAUL` |
-| `kernel/drivers/cpufreq/longrun.ko` | `X86_LONGRUN` |
-| `kernel/drivers/cpufreq/powernow-k6.ko` | `X86_POWERNOW_K6` |
-| `kernel/drivers/cpufreq/powernow-k7.ko` | `X86_POWERNOW_K7` |
-| `kernel/drivers/crypto/geode-aes.ko` | `CRYPTO_DEV_GEODE` |
+| `kernel/drivers/clk/clk-wm831x.ko` | `COMMON_CLK_WM831X` |
 | `kernel/drivers/dax/kmem.ko` | `DEV_DAX_KMEM` |
 | `kernel/drivers/dma/hsu/hsu_dma_pci.ko` | `HSU_DMA_PCI` |
-| `kernel/drivers/dma/pch_dma.ko` | `PCH_DMA` |
-| `kernel/drivers/dma/timb_dma.ko` | `TIMB_DMA` |
-| `kernel/drivers/edac/amd76x_edac.ko` | `EDAC_AMD76X` |
-| `kernel/drivers/edac/e7xxx_edac.ko` | `EDAC_E7XXX` |
 | `kernel/drivers/edac/i5000_edac.ko` | `EDAC_I5000` |
-| `kernel/drivers/edac/i82860_edac.ko` | `EDAC_I82860` |
-| `kernel/drivers/edac/i82875p_edac.ko` | `EDAC_I82875P` |
-| `kernel/drivers/edac/r82600_edac.ko` | `EDAC_R82600` |
-| `kernel/drivers/gpio/gpio-cs5535.ko` | `GPIO_CS5535` |
-| `kernel/drivers/gpio/gpio-pch.ko` | `GPIO_PCH` |
-| `kernel/drivers/gpu/drm/i2c/tda9950.ko` | `DRM_I2C_NXP_TDA9950` |
-| `kernel/drivers/gpu/drm/tiny/st7586.ko` | `TINYDRM_ST7586` |
-| `kernel/drivers/gpu/drm/tiny/st7735r.ko` | `TINYDRM_ST7735R` |
-| `kernel/drivers/gpu/drm/xen/drm_xen_front.ko` | `DRM_XEN_FRONTEND` |
+| `kernel/drivers/extcon/extcon-intel-mrfld.ko` | `EXTCON_INTEL_MRFLD` |
+| `kernel/drivers/gpio/gpio-da9052.ko` | `GPIO_DA9052` |
+| `kernel/drivers/gpio/gpio-tps65912.ko` | `GPIO_TPS65912` |
+| `kernel/drivers/gpio/gpio-wm831x.ko` | `GPIO_WM831X` |
+| `kernel/drivers/gpio/gpio-wm8350.ko` | `GPIO_WM8350` |
 | `kernel/drivers/hwmon/aspeed-pwm-tacho.ko` | `SENSORS_ASPEED` |
-| `kernel/drivers/i2c/busses/i2c-amd756-s4882.ko` | `I2C_AMD756_S4882` |
-| `kernel/drivers/i2c/busses/i2c-eg20t.ko` | `I2C_EG20T` |
-| `kernel/drivers/i2c/busses/i2c-nforce2-s4985.ko` | `I2C_NFORCE2_S4985` |
-| `kernel/drivers/i2c/busses/i2c-pca-isa.ko` | `I2C_PCA_ISA` |
-| `kernel/drivers/i2c/busses/scx200_acb.ko` | `SCx200_ACB` |
-| `kernel/drivers/iio/accel/bma180.ko` | `BMA180` |
+| `kernel/drivers/hwmon/da9052-hwmon.ko` | `SENSORS_DA9052_ADC` |
+| `kernel/drivers/hwmon/wm831x-hwmon.ko` | `SENSORS_WM831X` |
+| `kernel/drivers/hwmon/wm8350-hwmon.ko` | `SENSORS_WM8350` |
 | `kernel/drivers/iio/adc/ti_am335x_adc.ko` | `TI_AM335X_ADC` |
-| `kernel/drivers/input/evbug.ko` | `INPUT_EVBUG` |
-| `kernel/drivers/input/gameport/lightning.ko` | `GAMEPORT_L4` |
-| `kernel/drivers/input/gameport/ns558.ko` | `GAMEPORT_NS558` |
-| `kernel/drivers/input/keyboard/adp5589-keys.ko` | `KEYBOARD_ADP5589` |
-| `kernel/drivers/input/keyboard/tca6416-keypad.ko` | `KEYBOARD_TCA6416` |
-| `kernel/drivers/input/misc/pcf50633-input.ko` | `INPUT_PCF50633_PMU` |
-| `kernel/drivers/input/misc/wistron_btns.ko` | `INPUT_WISTRON_BTNS` |
-| `kernel/drivers/input/misc/xen-kbdfront.ko` | `INPUT_XEN_KBDDEV_FRONTEND` |
-| `kernel/drivers/input/mouse/logibm.ko` | `MOUSE_LOGIBM` |
-| `kernel/drivers/input/mouse/pc110pad.ko` | `MOUSE_PC110PAD` |
-| `kernel/drivers/input/touchscreen/htcpen.ko` | `TOUCHSCREEN_HTCPEN` |
-| `kernel/drivers/input/touchscreen/mk712.ko` | `TOUCHSCREEN_MK712` |
+| `kernel/drivers/iio/chemical/sps30.ko` | `SPS30` |
+| `kernel/drivers/infiniband/hw/usnic/usnic_verbs.ko` | `INFINIBAND_USNIC` |
+| `kernel/drivers/input/misc/adxl34x-i2c.ko` | `INPUT_ADXL34X_I2C` |
+| `kernel/drivers/input/misc/adxl34x-spi.ko` | `INPUT_ADXL34X_SPI` |
+| `kernel/drivers/input/misc/adxl34x.ko` | `INPUT_ADXL34X` |
+| `kernel/drivers/input/misc/bma150.ko` | `INPUT_BMA150` |
+| `kernel/drivers/input/misc/da9052_onkey.ko` | `INPUT_DA9052_ONKEY` |
+| `kernel/drivers/input/misc/wm831x-on.ko` | `INPUT_WM831X_ON` |
+| `kernel/drivers/input/touchscreen/da9052_tsi.ko` | `TOUCHSCREEN_DA9052` |
 | `kernel/drivers/input/touchscreen/ti_am335x_tsc.ko` | `TOUCHSCREEN_TI_AM335X_TSC` |
+| `kernel/drivers/input/touchscreen/wm831x-ts.ko` | `TOUCHSCREEN_WM831X` |
 | `kernel/drivers/isdn/capi/capi.ko` (now `drivers/isdn/capi/kernelcapi.ko`) | `BT_CMTP` |
 | `kernel/drivers/isdn/capi/kernelcapi.ko` | `BT_CMTP` |
 | `kernel/drivers/leds/leds-clevo-mail.ko` | `LEDS_CLEVO_MAIL` |
+| `kernel/drivers/leds/leds-da9052.ko` | `LEDS_DA9052` |
 | `kernel/drivers/leds/leds-lp5521.ko` | `LEDS_LP5521` |
 | `kernel/drivers/leds/leds-lp5523.ko` | `LEDS_LP5523` |
 | `kernel/drivers/leds/leds-lp5562.ko` | `LEDS_LP5562` |
 | `kernel/drivers/leds/leds-lp55xx-common.ko` | `LEDS_LP55XX_COMMON` |
 | `kernel/drivers/leds/leds-lp8501.ko` | `LEDS_LP8501` |
-| `kernel/drivers/leds/leds-net48xx.ko` | `LEDS_NET48XX` |
-| `kernel/drivers/leds/leds-ot200.ko` | `LEDS_OT200` |
-| `kernel/drivers/leds/leds-wrap.ko` | `LEDS_WRAP` |
-| `kernel/drivers/media/i2c/mt9v032.ko` | `VIDEO_MT9V032` |
-| `kernel/drivers/media/i2c/ov6650.ko` | `VIDEO_OV6650` |
+| `kernel/drivers/leds/leds-wm831x-status.ko` | `LEDS_WM831X_STATUS` |
+| `kernel/drivers/leds/leds-wm8350.ko` | `LEDS_WM8350` |
 | `kernel/drivers/media/platform/aspeed-video.ko` (now `drivers/media/platform/aspeed/aspeed-video.ko`) | `VIDEO_ASPEED` |
-| `kernel/drivers/media/radio/radio-aimslab.ko` | `RADIO_RTRACK` |
-| `kernel/drivers/media/radio/radio-aztech.ko` | `RADIO_AZTECH` |
-| `kernel/drivers/media/radio/radio-cadet.ko` | `RADIO_CADET` |
-| `kernel/drivers/media/radio/radio-gemtek.ko` | `RADIO_GEMTEK` |
-| `kernel/drivers/media/radio/radio-isa.ko` | `RADIO_ISA` |
-| `kernel/drivers/media/radio/radio-miropcm20.ko` | `RADIO_MIROPCM20` |
-| `kernel/drivers/media/radio/radio-rtrack2.ko` | `RADIO_RTRACK2` |
-| `kernel/drivers/media/radio/radio-sf16fmi.ko` | `RADIO_SF16FMI` |
-| `kernel/drivers/media/radio/radio-sf16fmr2.ko` | `RADIO_SF16FMR2` |
-| `kernel/drivers/media/radio/radio-terratec.ko` | `RADIO_TERRATEC` |
-| `kernel/drivers/media/radio/radio-timb.ko` | `RADIO_TIMBERDALE` |
-| `kernel/drivers/media/radio/radio-trust.ko` | `RADIO_TRUST` |
-| `kernel/drivers/media/radio/radio-typhoon.ko` | `RADIO_TYPHOON` |
-| `kernel/drivers/media/radio/radio-wl1273.ko` | `RADIO_WL1273` |
-| `kernel/drivers/media/radio/radio-zoltrix.ko` | `RADIO_ZOLTRIX` |
-| `kernel/drivers/media/radio/wl128x/fm_drv.ko` | `RADIO_WL128X` |
-| `kernel/drivers/mfd/cs5535-mfd.ko` | `MFD_CS5535` |
-| `kernel/drivers/mfd/pcf50633-adc.ko` | `PCF50633_ADC` |
-| `kernel/drivers/mfd/pcf50633-gpio.ko` | `PCF50633_GPIO` |
-| `kernel/drivers/mfd/pcf50633.ko` | `MFD_PCF50633` |
+| `kernel/drivers/mfd/intel_soc_pmic_mrfld.ko` | `INTEL_SOC_PMIC_MRFLD` |
 | `kernel/drivers/mfd/ti_am335x_tscadc.ko` | `MFD_TI_AM335X_TSCADC` |
-| `kernel/drivers/mfd/timberdale.ko` | `MFD_TIMBERDALE` |
-| `kernel/drivers/mfd/wl1273-core.ko` | `MFD_WL1273_CORE` |
-| `kernel/drivers/misc/echo/echo.ko` | `ECHO` |
 | `kernel/drivers/misc/habanalabs/habanalabs.ko` (now `drivers/accel/habanalabs/habanalabs.ko`) | `DRM_ACCEL_HABANALABS` |
-| `kernel/drivers/misc/pch_phub.ko` | `PCH_PHUB` |
-| `kernel/drivers/misc/ti-st/st_drv.ko` | `TI_ST` |
-| `kernel/drivers/mtd/maps/scx200_docflash.ko` | `MTD_SCx200_DOCFLASH` |
-| `kernel/drivers/mtd/nand/raw/cs553x_nand.ko` | `MTD_NAND_CS553X` |
-| `kernel/drivers/net/arcnet/com20020-isa.ko` | `ARCNET_COM20020_ISA` |
-| `kernel/drivers/net/can/sja1000/tscan1.ko` | `CAN_TSCAN1` |
-| `kernel/drivers/net/ethernet/3com/3c509.ko` | `EL3` |
-| `kernel/drivers/net/ethernet/3com/3c515.ko` | `3C515` |
-| `kernel/drivers/net/ethernet/8390/8390p.ko` | `NE2000` |
-| `kernel/drivers/net/ethernet/8390/ne.ko` | `NE2000` |
-| `kernel/drivers/net/ethernet/8390/smc-ultra.ko` | `ULTRA` |
-| `kernel/drivers/net/ethernet/8390/wd.ko` | `WD80x3` |
-| `kernel/drivers/net/ethernet/amd/lance.ko` | `LANCE` |
-| `kernel/drivers/net/ethernet/cirrus/cs89x0.ko` | `CS89x0` |
-| `kernel/drivers/net/ethernet/dnet.ko` | `DNET` |
-| `kernel/drivers/net/ethernet/neterion/s2io.ko` | `S2IO` |
-| `kernel/drivers/net/ethernet/oki-semi/pch_gbe/pch_gbe.ko` | `PCH_GBE` |
-| `kernel/drivers/net/ethernet/realtek/atp.ko` | `ATP` |
-| `kernel/drivers/net/ethernet/smsc/smc9194.ko` | `SMC9194` |
-| `kernel/drivers/net/hamradio/baycom_epp.ko` | `BAYCOM_EPP` |
-| `kernel/drivers/net/hamradio/scc.ko` | `SCC` |
-| `kernel/drivers/net/phy/spi_ks8995.ko` | `MICREL_KS8995MA` |
-| `kernel/drivers/net/sb1000.ko` | `NET_SB1000` |
-| `kernel/drivers/net/wan/c101.ko` | `C101` |
-| `kernel/drivers/net/wan/n2.ko` | `N2` |
-| `kernel/drivers/net/xen-netback/xen-netback.ko` | `XEN_NETDEV_BACKEND` |
-| `kernel/drivers/nvdimm/nd_btt.ko` | `ND_BTT` |
-| `kernel/drivers/nvdimm/nd_pmem.ko` | `BLK_DEV_PMEM` |
-| `kernel/drivers/nvdimm/nd_virtio.ko` | `VIRTIO_PMEM` |
-| `kernel/drivers/nvdimm/virtio_pmem.ko` | `VIRTIO_PMEM` |
-| `kernel/drivers/pci/hotplug/cpqphp.ko` | `HOTPLUG_PCI_COMPAQ` |
-| `kernel/drivers/pci/hotplug/ibmphp.ko` | `HOTPLUG_PCI_IBM` |
 | `kernel/drivers/pci/xen-pcifront.ko` | `XEN_PCIDEV_FRONTEND` |
-| `kernel/drivers/pcmcia/i82365.ko` | `I82365` |
-| `kernel/drivers/pcmcia/tcic.ko` | `TCIC` |
-| `kernel/drivers/power/supply/pcf50633-charger.ko` | `CHARGER_PCF50633` |
-| `kernel/drivers/ptp/ptp_pch.ko` | `PTP_1588_CLOCK_PCH` |
+| `kernel/drivers/platform/x86/intel_mrfld_pwrbtn.ko` (now `drivers/platform/x86/intel/intel_mrfld_pwrbtn.ko`) | `INTEL_MRFLD_PWRBTN` |
+| `kernel/drivers/platform/x86/intel_scu_ipcutil.ko` | `INTEL_SCU_IPC_UTIL` |
+| `kernel/drivers/power/supply/da9052-battery.ko` | `BATTERY_DA9052` |
+| `kernel/drivers/power/supply/wm831x_backup.ko` | `WM831X_BACKUP` |
+| `kernel/drivers/power/supply/wm831x_power.ko` | `WM831X_POWER` |
+| `kernel/drivers/power/supply/wm8350_power.ko` | `WM8350_POWER` |
 | `kernel/drivers/regulator/anatop-regulator.ko` | `REGULATOR_ANATOP` |
-| `kernel/drivers/regulator/pcf50633-regulator.ko` | `REGULATOR_PCF50633` |
+| `kernel/drivers/regulator/da9052-regulator.ko` | `REGULATOR_DA9052` |
 | `kernel/drivers/regulator/pfuze100-regulator.ko` | `REGULATOR_PFUZE100` |
 | `kernel/drivers/regulator/s2mpa01.ko` | `REGULATOR_S2MPA01` |
 | `kernel/drivers/regulator/s2mps11.ko` | `REGULATOR_S2MPS11` |
 | `kernel/drivers/regulator/s5m8767.ko` | `REGULATOR_S5M8767` |
+| `kernel/drivers/regulator/tps65912-regulator.ko` | `REGULATOR_TPS65912` |
+| `kernel/drivers/regulator/wm831x-dcdc.ko` | `REGULATOR_WM831X` |
+| `kernel/drivers/regulator/wm831x-isink.ko` | `REGULATOR_WM831X` |
+| `kernel/drivers/regulator/wm831x-ldo.ko` | `REGULATOR_WM831X` |
+| `kernel/drivers/regulator/wm8350-regulator.ko` | `REGULATOR_WM8350` |
 | `kernel/drivers/rtc/rtc-bq4802.ko` | `RTC_DRV_BQ4802` |
-| `kernel/drivers/rtc/rtc-pcf50633.ko` | `RTC_DRV_PCF50633` |
+| `kernel/drivers/rtc/rtc-da9052.ko` | `RTC_DRV_DA9052` |
 | `kernel/drivers/rtc/rtc-s5m.ko` | `RTC_DRV_S5M` |
+| `kernel/drivers/rtc/rtc-wm831x.ko` | `RTC_DRV_WM831X` |
+| `kernel/drivers/rtc/rtc-wm8350.ko` | `RTC_DRV_WM8350` |
 | `kernel/drivers/scsi/53c700.ko` | `BVME6000_SCSI`, `MVME16x_SCSI`, `SCSI_A4000T`, `SCSI_LASI700`, `SCSI_SIM710`, `SCSI_SNI_53C710`, `SCSI_ZORRO7XX` |
-| `kernel/drivers/scsi/aha152x.ko` | `SCSI_AHA152X` |
-| `kernel/drivers/scsi/aha1542.ko` | `SCSI_AHA1542` |
 | `kernel/drivers/scsi/aha1740.ko` | `SCSI_AHA1740` |
-| `kernel/drivers/scsi/fdomain_isa.ko` | `SCSI_FDOMAIN_ISA` |
-| `kernel/drivers/scsi/g_NCR5380.ko` | `SCSI_GENERIC_NCR5380` |
-| `kernel/drivers/scsi/nsp32.ko` | `SCSI_NSP32` |
-| `kernel/drivers/scsi/pcmcia/nsp_cs.ko` | `PCMCIA_NINJA_SCSI` |
-| `kernel/drivers/scsi/qlogicfas.ko` | `SCSI_QLOGIC_FAS` |
 | `kernel/drivers/scsi/sim710.ko` | `SCSI_SIM710` |
 | `kernel/drivers/scsi/ufs/tc-dwc-g210-pltfrm.ko` (now `drivers/ufs/host/tc-dwc-g210-pltfrm.ko`) | `SCSI_UFS_DWC_TC_PLATFORM` |
-| `kernel/drivers/scsi/xen-scsifront.ko` | `XEN_SCSI_FRONTEND` |
-| `kernel/drivers/slimbus/slim-qcom-ctrl.ko` | `SLIM_QCOM_CTRL` |
 | `kernel/drivers/spi/spi-nxp-fspi.ko` | `SPI_NXP_FLEXSPI` |
-| `kernel/drivers/spi/spi-topcliff-pch.ko` | `SPI_TOPCLIFF_PCH` |
-| `kernel/drivers/staging/comedi/drivers/ssv_dnp.ko` (now `drivers/comedi/drivers/ssv_dnp.ko`) | `COMEDI_SSV_DNP` |
-| `kernel/drivers/staging/fieldbus/fieldbus_dev.ko` | `FIELDBUS_DEV` |
-| `kernel/drivers/staging/gdm724x/gdmtty.ko` | `LTE_GDM724X` |
-| `kernel/drivers/staging/gdm724x/gdmulte.ko` | `LTE_GDM724X` |
-| `kernel/drivers/staging/iio/accel/adis16240.ko` | `ADIS16240` |
-| `kernel/drivers/staging/rtl8192e/rtl8192e/r8192e_pci.ko` | `RTL8192E` |
-| `kernel/drivers/staging/rtl8192e/rtllib.ko` | `RTLLIB` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_ccmp.ko` | `RTLLIB_CRYPTO_CCMP` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_tkip.ko` | `RTLLIB_CRYPTO_TKIP` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_wep.ko` | `RTLLIB_CRYPTO_WEP` |
-| `kernel/drivers/staging/rts5208/rts5208.ko` | `RTS5208` |
-| `kernel/drivers/staging/speakup/speakup_acntpc.ko` (now `drivers/accessibility/speakup/speakup_acntpc.ko`) | `SPEAKUP_SYNTH_ACNTPC` |
-| `kernel/drivers/staging/speakup/speakup_decpc.ko` (now `drivers/accessibility/speakup/speakup_decpc.ko`) | `SPEAKUP_SYNTH_DECPC` |
-| `kernel/drivers/staging/speakup/speakup_dtlk.ko` (now `drivers/accessibility/speakup/speakup_dtlk.ko`) | `SPEAKUP_SYNTH_DTLK` |
-| `kernel/drivers/staging/speakup/speakup_keypc.ko` (now `drivers/accessibility/speakup/speakup_keypc.ko`) | `SPEAKUP_SYNTH_KEYPC` |
-| `kernel/drivers/staging/vt6655/vt6655_stage.ko` | `VT6655` |
-| `kernel/drivers/staging/vt6656/vt6656_stage.ko` | `VT6656` |
 | `kernel/drivers/thermal/intel/int340x_thermal/acpi_thermal_rel.ko` | `ACPI_THERMAL_REL` |
 | `kernel/drivers/thermal/intel/int340x_thermal/int3400_thermal.ko` | `INT340X_THERMAL` |
 | `kernel/drivers/thermal/intel/int340x_thermal/int3402_thermal.ko` | `INT340X_THERMAL` |
@@ -2233,123 +1896,37 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/thermal/intel/int340x_thermal/int3406_thermal.ko` | `INT3406_THERMAL` |
 | `kernel/drivers/thermal/intel/int340x_thermal/int340x_thermal_zone.ko` | `INT340X_THERMAL` |
 | `kernel/drivers/thermal/intel/int340x_thermal/processor_thermal_device.ko` | `INT340X_THERMAL` |
-| `kernel/drivers/tty/serial/8250/8250_accent.ko` | `SERIAL_8250_ACCENT` |
-| `kernel/drivers/tty/serial/8250/8250_boca.ko` | `SERIAL_8250_BOCA` |
-| `kernel/drivers/tty/serial/8250/8250_exar_st16c554.ko` | `SERIAL_8250_EXAR_ST16C554` |
-| `kernel/drivers/tty/serial/8250/8250_fourport.ko` | `SERIAL_8250_FOURPORT` |
-| `kernel/drivers/tty/serial/8250/8250_hub6.ko` | `SERIAL_8250_HUB6` |
-| `kernel/drivers/tty/serial/pch_uart.ko` | `SERIAL_PCH_UART` |
-| `kernel/drivers/tty/serial/timbuart.ko` | `SERIAL_TIMBERDALE` |
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
-| `kernel/drivers/usb/gadget/udc/mv_u3d_core.ko` | `USB_MV_U3D` |
-| `kernel/drivers/usb/gadget/udc/mv_udc.ko` | `USB_MV_UDC` |
-| `kernel/drivers/usb/gadget/udc/net2272.ko` | `USB_NET2272` |
+| `kernel/drivers/usb/gadget/function/usb_f_uac1_legacy.ko` | `USB_F_UAC1_LEGACY` |
 | `kernel/drivers/vfio/mdev/mdev.ko` | `VFIO_MDEV` |
 | `kernel/drivers/vfio/mdev/vfio_mdev.ko` (now `drivers/vfio/mdev/mdev.ko`) | `VFIO_MDEV` |
-| `kernel/drivers/video/backlight/pcf50633-backlight.ko` | `BACKLIGHT_PCF50633` |
-| `kernel/drivers/video/console/mdacon.ko` | `MDA_CONSOLE` |
-| `kernel/drivers/video/fbdev/geode/gx1fb.ko` | `FB_GEODE_GX1` |
-| `kernel/drivers/video/fbdev/geode/gxfb.ko` | `FB_GEODE_GX` |
-| `kernel/drivers/video/fbdev/geode/lxfb.ko` | `FB_GEODE_LX` |
-| `kernel/drivers/video/fbdev/hyperv_fb.ko` | `FB_HYPERV` |
-| `kernel/drivers/video/fbdev/i810/i810fb.ko` | `FB_I810` |
-| `kernel/drivers/video/fbdev/xen-fbfront.ko` | `XEN_FBDEV_FRONTEND` |
-| `kernel/drivers/watchdog/cpu5wdt.ko` | `CPU5_WDT` |
+| `kernel/drivers/video/backlight/da9052_bl.ko` | `BACKLIGHT_DA9052` |
+| `kernel/drivers/video/backlight/wm831x_bl.ko` | `BACKLIGHT_WM831X` |
+| `kernel/drivers/watchdog/da9052_wdt.ko` | `DA9052_WATCHDOG` |
 | `kernel/drivers/watchdog/intel-mid_wdt.ko` | `INTEL_MID_WATCHDOG` |
-| `kernel/drivers/watchdog/mixcomwd.ko` | `MIXCOMWD` |
-| `kernel/drivers/watchdog/pcwd.ko` | `PCWATCHDOG` |
-| `kernel/drivers/watchdog/sbc7240_wdt.ko` | `SBC7240_WDT` |
-| `kernel/drivers/watchdog/sbc8360.ko` | `SBC8360_WDT` |
-| `kernel/drivers/watchdog/scx200_wdt.ko` | `SCx200_WDT` |
-| `kernel/drivers/watchdog/wdt.ko` | `WDT` |
-| `kernel/drivers/watchdog/xen_wdt.ko` | `XEN_WDT` |
-| `kernel/drivers/xen/pvcalls-front.ko` | `XEN_PVCALLS_FRONTEND` |
-| `kernel/drivers/xen/xen-evtchn.ko` | `XEN_DEV_EVTCHN` |
-| `kernel/drivers/xen/xen-front-pgdir-shbuf.ko` | `XEN_FRONT_PGDIR_SHBUF` |
-| `kernel/drivers/xen/xen-gntalloc.ko` | `XEN_GRANT_DEV_ALLOC` |
-| `kernel/drivers/xen/xen-gntdev.ko` | `XEN_GNTDEV` |
-| `kernel/drivers/xen/xen-pciback/xen-pciback.ko` | `XEN_PCIDEV_BACKEND`, `XEN_PCIDEV_STUB` |
-| `kernel/drivers/xen/xen-privcmd.ko` | `XEN_PRIVCMD` |
-| `kernel/drivers/xen/xen-scsiback.ko` | `XEN_SCSI_BACKEND` |
-| `kernel/drivers/xen/xenfs/xenfs.ko` | `XENFS` |
-| `kernel/fs/nfs/blocklayout/blocklayoutdriver.ko` | `PNFS_BLOCK` |
-| `kernel/fs/nfs/filelayout/nfs_layout_nfsv41_files.ko` | `PNFS_FILE_LAYOUT` |
-| `kernel/fs/nfs/flexfilelayout/nfs_layout_flexfiles.ko` | `PNFS_FLEXFILE_LAYOUT` |
-| `kernel/fs/reiserfs/reiserfs.ko` | `REISERFS_FS` |
-| `kernel/fs/sysv/sysv.ko` | `SYSV_FS` |
-| `kernel/kernel/torture.ko` | `TORTURE_TEST` |
-| `kernel/lib/crc4.ko` | `CRC4` |
+| `kernel/drivers/watchdog/wm831x_wdt.ko` | `WM831X_WATCHDOG` |
+| `kernel/drivers/watchdog/wm8350_wdt.ko` | `WM8350_WATCHDOG` |
 | `kernel/lib/memory-notifier-error-inject.ko` | `MEMORY_NOTIFIER_ERROR_INJECT` |
-| `kernel/lib/test_blackhole_dev.ko` | `TEST_BLACKHOLE_DEV` |
-| `kernel/mm/z3fold.ko` | `Z3FOLD` |
-| `kernel/net/9p/9pnet_xen.ko` | `NET_9P_XEN` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
-| `kernel/net/dccp/dccp.ko` | `IP_DCCP` |
-| `kernel/net/dccp/dccp_diag.ko` | `INET_DCCP_DIAG` |
-| `kernel/net/dccp/dccp_ipv4.ko` | `IP_DCCP` |
-| `kernel/sound/drivers/opl4/snd-opl4-lib.ko` | `SND_OPL4_LIB` |
-| `kernel/sound/drivers/opl4/snd-opl4-synth.ko` | `SND_OPL4_LIB_SEQ` |
-| `kernel/sound/i2c/snd-tea6330t.ko` | `SND_INTERWAVE_STB` |
-| `kernel/sound/isa/ad1816a/snd-ad1816a.ko` | `SND_AD1816A` |
-| `kernel/sound/isa/ad1848/snd-ad1848.ko` | `SND_AD1848` |
-| `kernel/sound/isa/cs423x/snd-cs4231.ko` | `SND_CS4231` |
-| `kernel/sound/isa/cs423x/snd-cs4236.ko` | `SND_CS4236` |
-| `kernel/sound/isa/es1688/snd-es1688-lib.ko` | `SND_ES1688`, `SND_GUSEXTREME` |
-| `kernel/sound/isa/es1688/snd-es1688.ko` | `SND_ES1688` |
-| `kernel/sound/isa/galaxy/snd-azt1605.ko` | `SND_AZT1605` |
-| `kernel/sound/isa/galaxy/snd-azt2316.ko` | `SND_AZT2316` |
-| `kernel/sound/isa/gus/snd-gus-lib.ko` | `SND_GUSCLASSIC`, `SND_GUSEXTREME`, `SND_GUSMAX`, `SND_INTERWAVE`, `SND_INTERWAVE_STB` |
-| `kernel/sound/isa/gus/snd-gusclassic.ko` | `SND_GUSCLASSIC` |
-| `kernel/sound/isa/gus/snd-gusextreme.ko` | `SND_GUSEXTREME` |
-| `kernel/sound/isa/gus/snd-gusmax.ko` | `SND_GUSMAX` |
-| `kernel/sound/isa/gus/snd-interwave-stb.ko` | `SND_INTERWAVE_STB` |
-| `kernel/sound/isa/gus/snd-interwave.ko` | `SND_INTERWAVE` |
-| `kernel/sound/isa/msnd/snd-msnd-classic.ko` | `SND_MSND_CLASSIC` |
-| `kernel/sound/isa/msnd/snd-msnd-lib.ko` | `SND_MSND_CLASSIC`, `SND_MSND_PINNACLE` |
-| `kernel/sound/isa/msnd/snd-msnd-pinnacle.ko` | `SND_MSND_PINNACLE` |
-| `kernel/sound/isa/opti9xx/snd-miro.ko` | `SND_MIRO` |
-| `kernel/sound/isa/opti9xx/snd-opti92x-ad1848.ko` | `SND_OPTI92X_AD1848` |
-| `kernel/sound/isa/opti9xx/snd-opti92x-cs4231.ko` | `SND_OPTI92X_CS4231` |
-| `kernel/sound/isa/opti9xx/snd-opti93x.ko` | `SND_OPTI93X` |
-| `kernel/sound/isa/sb/snd-emu8000-synth.ko` | `SND_SBAWE_SEQ` |
-| `kernel/sound/isa/sb/snd-jazz16.ko` | `SND_JAZZ16` |
-| `kernel/sound/isa/sb/snd-sb16-csp.ko` | `SND_SB16`, `SND_SBAWE` |
-| `kernel/sound/isa/sb/snd-sb16-dsp.ko` | `SND_SB16_DSP` |
-| `kernel/sound/isa/sb/snd-sb16.ko` | `SND_SB16` |
-| `kernel/sound/isa/sb/snd-sb8-dsp.ko` | `SND_SB8_DSP` |
-| `kernel/sound/isa/sb/snd-sb8.ko` | `SND_SB8` |
-| `kernel/sound/isa/sb/snd-sbawe.ko` | `SND_SBAWE` |
-| `kernel/sound/isa/snd-adlib.ko` | `SND_ADLIB` |
-| `kernel/sound/isa/snd-als100.ko` | `SND_ALS100` |
-| `kernel/sound/isa/snd-azt2320.ko` | `SND_AZT2320` |
-| `kernel/sound/isa/snd-cmi8328.ko` | `SND_CMI8328` |
-| `kernel/sound/isa/snd-cmi8330.ko` | `SND_CMI8330` |
-| `kernel/sound/isa/snd-es18xx.ko` | `SND_ES18XX` |
-| `kernel/sound/isa/snd-opl3sa2.ko` | `SND_OPL3SA2` |
-| `kernel/sound/isa/snd-sc6000.ko` | `SND_SC6000` |
-| `kernel/sound/isa/snd-sscape.ko` | `SND_SSCAPE` |
-| `kernel/sound/isa/wavefront/snd-wavefront.ko` | `SND_WAVEFRONT` |
-| `kernel/sound/isa/wss/snd-wss-lib.ko` | `SND_WSS_LIB` |
-| `kernel/sound/pci/cs5535audio/snd-cs5535audio.ko` | `SND_CS5535AUDIO` |
-| `kernel/sound/pci/snd-cs5530.ko` | `SND_CS5530` |
-| `kernel/sound/pci/snd-sis7019.ko` | `SND_SIS7019` |
+| `kernel/samples/trace_printk/trace-printk.ko` | `SAMPLE_TRACE_PRINTK` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
 | `kernel/sound/soc/codecs/snd-soc-inno-rk3036.ko` | `SND_SOC_INNO_RK3036` |
+| `kernel/sound/soc/codecs/snd-soc-nau8825.ko` | `SND_SOC_NAU8825` |
 | `kernel/sound/soc/codecs/snd-soc-rk3328.ko` | `SND_SOC_RK3328` |
+| `kernel/sound/soc/codecs/snd-soc-rt298.ko` | `SND_SOC_RT298` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/img/img-i2s-in.ko` | `SND_SOC_IMG_I2S_IN` |
-| `kernel/sound/soc/img/img-i2s-out.ko` | `SND_SOC_IMG_I2S_OUT` |
-| `kernel/sound/soc/img/img-parallel-out.ko` | `SND_SOC_IMG_PARALLEL_OUT` |
-| `kernel/sound/soc/img/img-spdif-in.ko` | `SND_SOC_IMG_SPDIF_IN` |
-| `kernel/sound/soc/img/img-spdif-out.ko` | `SND_SOC_IMG_SPDIF_OUT` |
-| `kernel/sound/soc/img/pistachio-internal-dac.ko` | `SND_SOC_IMG_PISTACHIO_INTERNAL_DAC` |
+| `kernel/sound/soc/codecs/snd-soc-rt5514.ko` | `SND_SOC_RT5514` |
+| `kernel/sound/soc/codecs/snd-soc-rt5660.ko` | `SND_SOC_RT5660` |
+| `kernel/sound/soc/codecs/snd-soc-rt5663.ko` | `SND_SOC_RT5663` |
+| `kernel/sound/soc/codecs/snd-soc-tlv320aic3x.ko` | `SND_SOC_TLV320AIC3X` |
+| `kernel/sound/soc/codecs/snd-soc-wm8731.ko` | `SND_SOC_WM8731` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
-| `kernel/sound/xen/snd_xen_front.ko` | `SND_XEN_FRONTEND` |
+| `kernel/sound/soc/sof/snd-sof-acpi.ko` | `SND_SOC_SOF_ACPI_DEV` |
 
 #### Built-in options (y) of this kernel that are off in `deb-686-pae`
 
-`AGP_AMD`, `AGP_NVIDIA`, `ALIX`, `ATH9K_AHB`, `BATMAN_ADV_NC`, `BTT`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `DRM_XEN`, `DW_APB_TIMER`, `EISA`, `EISA_NAMES`, `EISA_PCI_EISA`, `EISA_VIRTUAL_ROOT`, `EISA_VLB_PRIMING`, `FB_EFI`, `FB_GEODE`, `FB_SIMPLE`, `FB_VESA`, `GDB_SCRIPTS`, `GEOS`, `GPIO_TIMBERDALE`, `HIGHPTE`, `HOTPLUG_PCI_COMPAQ_NVRAM`, `HVC_IRQ`, `HVC_XEN`, `HVC_XEN_FRONTEND`, `HZ_250`, `IMA_DEFAULT_HASH_SHA1`, `INIT_STACK_NONE`, `ISA`, `ISAPNP`, `ITCO_VENDOR_SUPPORT`, `KERNEL_GZIP`, `LDISC_AUTOLOAD`, `LEGACY_PTYS`, `LIBNVDIMM`, `ND_CLAIM`, `NET5501`, `NET_VENDOR_CIRRUS`, `NFS_V4_1`, `NFS_V4_1_MIGRATION`, `NFS_V4_2`, `NFS_V4_SECURITY_LABEL`, `NO_HZ_COMMON`, `NO_HZ_IDLE`, `NVDIMM_KEYS`, `PCI_XEN`, `PCMCIA_PROBE`, `PNPBIOS`, `PNPBIOS_PROC_FS`, `PREEMPT_VOLUNTARY`, `REISERFS_FS_POSIX_ACL`, `REISERFS_FS_SECURITY`, `REISERFS_FS_XATTR`, `SCTP_COOKIE_HMAC_SHA1`, `SCTP_DEFAULT_COOKIE_HMAC_SHA1`, `SERIAL_KGDB_NMI`, `SND_ISA`, `SND_SB16_CSP`, `SND_SOC_IMG`, `SPARSEMEM`, `SPARSEMEM_MANUAL`, `SUNRPC_BACKCHANNEL`, `SYS_HYPERVISOR`, `USB_NET2272_DMA`, `USELIB`, `V4L_RADIO_ISA_DRIVERS`, `VIDEO_ADV7511_CEC`, `VM86`, `X86_APM_BOOT`, `X86_CPUFREQ_NFORCE2`, `X86_GENERIC`, `X86_INTEL_MID`, `X86_INTEL_USERCOPY`, `X86_LEGACY_VM86`, `X86_PMEM_LEGACY`, `X86_PMEM_LEGACY_DEVICE`, `X86_POWERNOW_K7_ACPI`, `X86_REBOOTFIXUPS`, `X86_SPEEDSTEP_ICH`, `X86_SPEEDSTEP_RELAXED_CAP_CHECK`, `X86_SPEEDSTEP_SMI`, `XEN`, `XEN_ACPI`, `XEN_AUTO_XLATE`, `XEN_BACKEND`, `XEN_BALLOON`, `XEN_BLKDEV_FRONTEND`, `XEN_COMPAT_XENFS`, `XEN_GNTDEV_DMABUF`, `XEN_GRANT_DMA_ALLOC`, `XEN_NETDEV_FRONTEND`, `XEN_PVH`, `XEN_PVHVM`, `XEN_PVHVM_SMP`, `XEN_SAVE_RESTORE`, `XEN_SCRUB_PAGES_DEFAULT`, `XEN_SYS_HYPERVISOR`, `XEN_XENBUS_FRONTEND`, `ZBUD`
+`8139TOO_PIO`, `ACPI_BGRT`, `AIX_PARTITION`, `ALIX`, `AMD_XGBE_DCB`, `ATH10K_DEBUGFS`, `ATH10K_SPECTRAL`, `ATH10K_TRACING`, `ATH9K_AHB`, `ATH9K_COMMON_DEBUG`, `ATH9K_COMMON_SPECTRAL`, `ATH9K_DEBUGFS`, `ATH9K_HTC_DEBUGFS`, `ATH9K_HWRNG`, `ATH9K_STATION_STATISTICS`, `ATH9K_WOW`, `BCMA_DRIVER_GMAC_CMN`, `BCMA_DRIVER_GPIO`, `BCMA_HOST_SOC`, `BCMA_SFLASH`, `BPF_KPROBE_OVERRIDE`, `BRCM_TRACING`, `CARL9170_HWRNG`, `CEPH_FS_SECURITY_LABEL`, `CEPH_LIB_USE_DNS_RESOLVER`, `CFG80211_DEBUGFS`, `CHARGER_MANAGER`, `CHELSIO_IPSEC_INLINE`, `CMA`, `CMDLINE_PARTITION`, `CONSOLE_POLL`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `CPU_IDLE_GOV_TEO`, `CRAMFS_MTD`, `CRYPTO_MANAGER_DISABLE_TESTS`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `DEVFREQ_GOV_PASSIVE`, `DEVFREQ_GOV_PERFORMANCE`, `DEVFREQ_GOV_POWERSAVE`, `DEVFREQ_GOV_USERSPACE`, `DMAR_TABLE`, `DM_INIT`, `DVB_PLATFORM_DRIVERS`, `DVB_USB_CXUSB_ANALOG`, `DW_APB_TIMER`, `EARLY_PRINTK_DBGP`, `EARLY_PRINTK_USB`, `EARLY_PRINTK_USB_XDBC`, `EDAC_GHES`, `EDD_OFF`, `EFI_RCI2_TABLE`, `EISA`, `EISA_NAMES`, `EISA_PCI_EISA`, `EISA_VIRTUAL_ROOT`, `EISA_VLB_PRIMING`, `EVM_ADD_XATTRS`, `EVM_EXTRA_SMACK_XATTRS`, `FB_ASILIANT`, `FB_IMSTT`, `FB_NVIDIA_I2C`, `FB_RIVA_I2C`, `FONT_6x10`, `FONT_ACORN_8x8`, `FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER`, `FUNCTION_ERROR_INJECTION`, `FUNCTION_PROFILER`, `FUSION_LOGGING`, `GADGET_UAC1`, `GDB_SCRIPTS`, `GEOS`, `GPIO_PALMAS`, `GPIO_RC5T583`, `GPIO_TIMBERDALE`, `GPIO_TPS6586X`, `GPIO_TPS65910`, `HAVE_INTEL_TXT`, `HID_PICOLCD_LCD`, `HOTPLUG_PCI_COMPAQ_NVRAM`, `HWLAT_TRACER`, `HWSPINLOCK`, `IDLE_PAGE_TRACKING`, `IEEE802154_CA8210_DEBUGFS`, `IMA_APPRAISE_MODSIG`, `IMA_DEFAULT_HASH_SHA1`, `IMA_NG_TEMPLATE`, `INIT_STACK_NONE`, `INTEGRITY_TRUSTED_KEYRING`, `INTEL_IOMMU`, `INTEL_IOMMU_FLOPPY_WA`, `INTEL_TXT`, `IOSF_MBI_DEBUG`, `IO_DELAY_0XED`, `IWLEGACY_DEBUGFS`, `IWLWIFI_DEBUGFS`, `IWLWIFI_DEVICE_TRACING`, `JFFS2_CMODE_FAVOURLZO`, `JFS_STATISTICS`, `JOYSTICK_PSXPAD_SPI_FF`, `KALLSYMS_ALL`, `KDB_KEYBOARD`, `KERNEL_GZIP`, `KEXEC_JUMP`, `KEYS_REQUEST_CACHE`, `KGDB`, `KGDB_KDB`, `KGDB_LOW_LEVEL_TRAP`, `KGDB_SERIAL_CONSOLE`, `LEDS_PCA9532_GPIO`, `LEDS_PCA955X_GPIO`, `LEGACY_PTYS`, `MAC80211_DEBUGFS`, `MAC80211_MESSAGE_TRACING`, `MD_AUTODETECT`, `MFD_CS47L15`, `MFD_CS47L24`, `MFD_CS47L35`, `MFD_CS47L85`, `MFD_CS47L90`, `MFD_CS47L92`, `MFD_DA9052_I2C`, `MFD_DA9052_SPI`, `MFD_SM501_GPIO`, `MFD_TPS65912`, `MFD_TPS65912_I2C`, `MFD_TPS65912_SPI`, `MFD_WM5102`, `MFD_WM5110`, `MFD_WM831X`, `MFD_WM831X_I2C`, `MFD_WM831X_SPI`, `MFD_WM8350`, `MFD_WM8350_I2C`, `MFD_WM8997`, `MFD_WM8998`, `MLX5_EN_IPSEC`, `MODULE_SIG_SHA512`, `MODULE_SRCVERSION_ALL`, `MOUSE_PS2_TOUCHKIT`, `MTD_DATAFLASH_OTP`, `MTD_PHYSMAP_GPIO_ADDR`, `MTD_UBI_FASTMAP`, `MUSB_PIO_ONLY`, `NCSI_OEM_CMD_GET_MAC`, `NET5501`, `NET_DSA_MV88E6XXX_PTP`, `NET_DSA_SJA1105_PTP`, `NET_DSA_SJA1105_TAS`, `NET_NCSI`, `NET_TC_SKB_EXT`, `NET_VENDOR_ARC`, `NET_VENDOR_SEEQ`, `NFSD_FLEXFILELAYOUT`, `NFSD_SCSILAYOUT`, `NFS_V4_1_MIGRATION`, `NO_HZ`, `NO_HZ_COMMON`, `NO_HZ_IDLE`, `NTB_MSI`, `PARPORT_PC_FIFO`, `PCIE_DW`, `PCIE_DW_EP`, `PCIE_DW_HOST`, `PCIE_DW_PLAT`, `PCIE_DW_PLAT_EP`, `PCIE_DW_PLAT_HOST`, `PCI_ENDPOINT`, `PCI_ENDPOINT_CONFIGFS`, `PINCTRL_CS47L15`, `PINCTRL_CS47L35`, `PINCTRL_CS47L85`, `PINCTRL_CS47L90`, `PINCTRL_CS47L92`, `PINCTRL_SX150X`, `PMIC_DA9052`, `PM_DEVFREQ_EVENT`, `PM_TRACE`, `PM_TRACE_RTC`, `PM_WAKELOCKS`, `PM_WAKELOCKS_GC`, `PNPBIOS_PROC_FS`, `POWER_RESET`, `POWER_RESET_RESTART`, `PROCESSOR_SELECT`, `PROC_VMCORE_DEVICE_DUMP`, `RAPIDIO_DMA_ENGINE`, `RMI4_F54`, `ROMFS_BACKED_BY_BLOCK`, `RT2800USB_UNKNOWN`, `RTC_DRV_DS1307_CENTURY`, `RTC_DRV_DS1374_WDT`, `RTC_DRV_M41T80_WDT`, `RTL8XXXU_UNTESTED`, `RTW88_DEBUG`, `RTW88_DEBUGFS`, `SAMPLES`, `SATA_DWC_OLD_DMA`, `SCHED_TRACER`, `SCSI_FLASHPOINT`, `SCSI_IPR_DUMP`, `SCSI_IPR_TRACE`, `SCSI_PROC_FS`, `SCSI_UFS_BSG`, `SDR_PLATFORM_DRIVERS`, `SECURITY_INFINIBAND`, `SECURITY_SAFESETID`, `SECURITY_SELINUX_BOOTPARAM`, `SECURITY_SMACK`, `SECURITY_SMACK_APPEND_SIGNALS`, `SECURITY_SMACK_NETFILTER`, `SENSORS_LTC2978_REGULATOR`, `SERIAL_8250_RT288X`, `SERIAL_KGDB_NMI`, `SERIAL_MAX310X`, `SERIAL_SCCNXP`, `SERIAL_SCCNXP_CONSOLE`, `SHUFFLE_PAGE_ALLOCATOR`, `SIGNED_PE_FILE_VERIFICATION`, `SMS_SIANO_DEBUGFS`, `SND_DESIGNWARE_PCM`, `SOC_TI`, `SOFT_WATCHDOG_PRETIMEOUT`, `SPARSEMEM`, `SPARSEMEM_MANUAL`, `SRAM`, `SSB_DRIVER_GPIO`, `SW_SYNC`, `SYSTEM_EXTRA_CERTIFICATE`, `SYSTEM_REVOCATION_LIST`, `SYSV68_PARTITION`, `TAHVO_USB_HOST_BY_DEFAULT`, `THERMAL_EMULATION`, `THINKPAD_ACPI_DEBUGFACILITIES`, `TOUCHSCREEN_ATMEL_MXT_T37`, `TOUCHSCREEN_TSC2007_IIO`, `TRANSPARENT_HUGEPAGE_MADVISE`, `TRUSTED_KEYS`, `UBIFS_FS_AUTHENTICATION`, `UCLAMP_TASK`, `UCLAMP_TASK_GROUP`, `UDMABUF`, `USB_CHIPIDEA_HOST`, `USB_CHIPIDEA_UDC`, `USB_CONFIGFS_F_TCM`, `USB_CONFIGFS_F_UAC1_LEGACY`, `USB_DWC2_HOST`, `USB_DWC3_ULPI`, `USB_ETH_EEM`, `USB_NET2272_DMA`, `USB_SL811_HCD_ISO`, `USB_XHCI_DBGCAP`, `U_SERIAL_CONSOLE`, `VALIDATE_FS_PARSER`, `VFIO_NOIOMMU`, `VIA_RHINE_MMIO`, `VIDEO_ADV7511_CEC`, `VIDEO_ADV7604_CEC`, `VIDEO_ADV7842_CEC`, `VIDEO_FB_IVTV_FORCE_PAT`, `VIDEO_TC358743_CEC`, `VIRTIO_MMIO_CMDLINE_DEVICES`, `VM86`, `WILC1000_HW_OOB_INTR`, `WQ_POWER_EFFICIENT_DEFAULT`, `X86_BOOTPARAM_MEMORY_CORRUPTION_CHECK`, `X86_CHECK_BIOS_CORRUPTION`, `X86_EXTENDED_PLATFORM`, `X86_INTEL_MID`, `X86_LEGACY_VM86`, `X86_MCELOG_LEGACY`, `XEN_GNTDEV_DMABUF`, `XEN_GRANT_DMA_ALLOC`, `XZ_DEC_ARM`, `XZ_DEC_ARMTHUMB`, `XZ_DEC_POWERPC`, `XZ_DEC_SPARC`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (474)</summary>
 
@@ -2857,18 +2434,18 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `RD_LZ4` | y | y |
 | `RD_ZSTD` | – | y |
 | `UID16` | y | y |
-| `USELIB` | y | n ⚠ |
+| `USELIB` | y | y |
 | `SYSVIPC` | y | y |
 | `X86_PAE` | y | y |
 | `HIGHMEM4G` | n | n |
 | `HIGHMEM64G` | y | y |
-| `NR_CPUS` | 8 | 8 |
-| `HZ` | 250 | 1000 |
-| `PREEMPT_NONE` | n | y |
-| `PREEMPT_VOLUNTARY` | y | n ⚠ |
+| `NR_CPUS` | 8 | 32 |
+| `HZ` | 250 | 250 |
+| `PREEMPT_NONE` | n | n |
+| `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
-| `TRANSPARENT_HUGEPAGE_ALWAYS` | n | n |
-| `TRANSPARENT_HUGEPAGE_MADVISE` | y | y |
+| `TRANSPARENT_HUGEPAGE_ALWAYS` | n | y |
+| `TRANSPARENT_HUGEPAGE_MADVISE` | y | n ⚠ |
 | `CGROUPS` | y | y |
 | `MEMCG` | y | y |
 | `MEMCG_V1` | – | y |
@@ -2891,7 +2468,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `DEFAULT_SECURITY_SELINUX` | n | n |
 | `DEFAULT_SECURITY_APPARMOR` | y | y |
 | `DEFAULT_SECURITY_DAC` | n | n |
-| `LSM` | "lockdown,yama,integrity,apparmor" | "landlock,lockdown,yama,integrity,apparmor,bpf" |
+| `LSM` | "lockdown,yama,integrity,apparmor" | "landlock,lockdown,yama,loadpin,safesetid,integrity,apparmor,selinux,smack,tomoyo,bpf" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
 | `SECURITY_DMESG_RESTRICT` | n | y |
@@ -2903,56 +2480,56 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFT_COMPAT` | m | m |
 | `BRIDGE_NETFILTER` | m | m |
 | `NETFILTER_XT_MATCH_CONNTRACK` | m | m |
-| `NF_CONNTRACK_PROCFS` | n | n |
+| `NF_CONNTRACK_PROCFS` | n | y |
 | `IP_VS` | m | m |
 | `VETH` | m | m |
 | `OVERLAY_FS` | m | m |
 | `AUFS_FS` | m | – ⚠ |
 | `EXT2_FS` | n | n |
 | `EXT3_FS` | n | n |
-| `EXT4_FS` | y | y |
+| `EXT4_FS` | y | m |
 | `EXT4_USE_FOR_EXT2` | y | y |
 | `XFS_FS` | m | m |
 | `XFS_SUPPORT_V4` | – | y |
 | `BTRFS_FS` | m | m |
-| `REISERFS_FS` | m | n ⚠ |
+| `REISERFS_FS` | m | m |
 | `JFS_FS` | m | m |
 | `NFS_FS` | m | m |
 | `NFS_V2` | m | m |
 | `NFS_V3` | m | m |
 | `NFS_V4` | m | m |
-| `NFS_V4_1` | y | n ⚠ |
-| `NFS_V4_2` | y | – ⚠ |
+| `NFS_V4_1` | y | y |
+| `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
 | `NFSD_V2` | – | n |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
-| `FUSE_FS` | y | y |
-| `SQUASHFS` | y | y |
+| `FUSE_FS` | y | m |
+| `SQUASHFS` | y | m |
 | `ISO9660_FS` | m | m |
 | `UDF_FS` | m | m |
-| `VFAT_FS` | y | y |
-| `NTFS_FS` | m | m |
+| `VFAT_FS` | y | m |
+| `NTFS_FS` | m | n ⚠ |
 | `NTFS3_FS` | – | m |
-| `BLK_DEV_DM` | y | y |
-| `BLK_DEV_MD` | y | y |
+| `BLK_DEV_DM` | y | m |
+| `BLK_DEV_MD` | y | m |
 | `MD_RAID456` | m | m |
 | `DM_CRYPT` | m | m |
 | `DM_MULTIPATH` | m | m |
-| `BLK_DEV_LOOP` | y | y |
+| `BLK_DEV_LOOP` | y | m |
 | `EFI` | y | y |
 | `EFI_STUB` | y | y |
 | `EFI_VARS` | y | – ⚠ |
-| `EFIVAR_FS` | y | y |
-| `FB_EFI` | y | n ⚠ |
-| `FB_VESA` | y | n ⚠ |
-| `DRM_SIMPLEDRM` | – | y |
-| `SYSFB_SIMPLEFB` | – | y |
+| `EFIVAR_FS` | y | m |
+| `FB_EFI` | y | y |
+| `FB_VESA` | y | y |
+| `DRM_SIMPLEDRM` | – | n |
+| `SYSFB_SIMPLEFB` | – | n |
 | `DRM_FBDEV_EMULATION` | y | y |
 | `VT` | y | y |
 | `VT_CONSOLE` | y | y |
-| `INPUT_EVDEV` | y | y |
+| `INPUT_EVDEV` | y | m |
 | `KEXEC` | y | y |
 | `CRASH_DUMP` | y | y |
 | `HIBERNATION` | y | y |
@@ -2960,25 +2537,25 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `HYPERVISOR_GUEST` | y | y |
 | `PARAVIRT` | y | y |
 | `KVM_GUEST` | y | y |
-| `XEN` | y | – ⚠ |
-| `HYPERV` | m | y |
+| `XEN` | y | y |
+| `HYPERV` | m | m |
 | `VMWARE_PVSCSI` | m | m |
 | `VMXNET3` | m | m |
 | `VBOXGUEST` | n | m |
-| `VIRTIO_PCI` | y | y |
-| `VIRTIO_BLK` | m | y |
-| `VIRTIO_NET` | m | y |
-| `VIRTIO_CONSOLE` | y | y |
-| `VIRTIO_BALLOON` | y | y |
+| `VIRTIO_PCI` | y | m |
+| `VIRTIO_BLK` | m | m |
+| `VIRTIO_NET` | m | m |
+| `VIRTIO_CONSOLE` | y | m |
+| `VIRTIO_BALLOON` | y | m |
 
 </details>
 
 ### 4.15.0-213-generic (x86_64)
 
-Variant compared: `deb` (`configs/deb.config`)
+Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
-- modules: 5164; in 6.12 and a module in the variant: 4597; built in: 41; in 6.12 but off in the variant: 134; **not in 6.12: 392**
-- options set (y/m): 7335; unknown in 6.12: 711; in 6.12 but not available on x86_64: 186; available but off in the variant: 112
+- modules: 5164; in 6.12 and a module in the variant: 4686; built in: 37; in 6.12 but off in the variant: 44; **not in 6.12: 397**
+- options set (y/m): 7335; unknown in 6.12: 711; in 6.12 but not available on x86_64: 186; available but off in the variant: 15
 
 #### Modules not in 6.12
 
@@ -3008,6 +2585,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/block/paride/pd.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/paride/pf.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/paride/pg.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
+| `kernel/drivers/block/paride/pt.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/rsxx/rsxx.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/skd.ko` | debian-bullseye-11 5.10.0-46-amd64 | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/sx8.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
@@ -3019,6 +2597,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/char/pcmcia/cm4040_cs.ko` | debian-bookworm-12 6.1.0-57-amd64 | PCMCIA serial/smart-card driver, removed from Linux |
 | `kernel/drivers/char/pcmcia/scr24x_cs.ko` | debian-bookworm-12 6.1.0-57-amd64 | PCMCIA serial/smart-card driver, removed from Linux |
 | `kernel/drivers/char/pcmcia/synclink_cs.ko` | debian-bookworm-12 6.1.0-57-amd64 | PCMCIA serial/smart-card driver, removed from Linux |
+| `kernel/drivers/char/raw.ko` | debian-bullseye-11 5.10.0-46-amd64 | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/dma/mic_x100_dma.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Intel MIC (Xeon Phi) support was removed from Linux (5.10) |
 | `kernel/drivers/extcon/extcon-arizona.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/fmc/fmc-chardev.ko` | ubuntu-bionic-18.04 4.15.0-213-generic | FMC (FPGA Mezzanine Card) bus was removed from Linux (5.1) |
@@ -3298,6 +2877,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/uwb/hwa-rc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/i1480/dfu/i1480-dfu-usb.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/i1480/i1480-est.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
+| `kernel/drivers/uwb/umc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/uwb.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/whc-rc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
 | `kernel/drivers/uwb/whci.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ultra Wideband / Wireless USB was removed from Linux |
@@ -3371,7 +2951,9 @@ distribution's own patches) after that version.
 | `kernel/spl/spl.ko` | ubuntu-noble-24.04 7.0.0-44-generic | **ZFS (OpenZFS) is not part of Linux**; Ubuntu builds it into its kernels. With this kernel ZFS needs zfs-dkms in a version that supports 6.12 (OpenZFS 2.2.7 or later); a ZFS root does not boot without it |
 | `kernel/spl/splat.ko` | ubuntu-bionic-18.04 4.15.0-213-generic | **ZFS (OpenZFS) is not part of Linux**; Ubuntu builds it into its kernels. With this kernel ZFS needs zfs-dkms in a version that supports 6.12 (OpenZFS 2.2.7 or later); a ZFS root does not boot without it |
 | `kernel/ubuntu/hio/hio.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ubuntu-only driver (ubuntu/ in Ubuntu's kernel tree, often a backport of a newer driver); not in Linux |
+| `kernel/ubuntu/vbox/vboxguest/vboxguest.ko` | ubuntu-noble-24.04 7.0.0-44-generic | Ubuntu-only driver (ubuntu/ in Ubuntu's kernel tree, often a backport of a newer driver); not in Linux |
 | `kernel/ubuntu/xr-usb-serial/xr_usb_serial_common.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ubuntu-only driver (ubuntu/ in Ubuntu's kernel tree, often a backport of a newer driver); not in Linux |
+| `kernel/wireguard/wireguard.ko` | ubuntu-noble-24.04 7.0.0-44-generic | still in a kernel newer than 6.12: a driver added after 6.12, a module split or renamed later, or a backport by the distribution |
 | `kernel/zfs/icp.ko` | ubuntu-focal-20.04 5.15.0-139-generic | **ZFS (OpenZFS) is not part of Linux**; Ubuntu builds it into its kernels. With this kernel ZFS needs zfs-dkms in a version that supports 6.12 (OpenZFS 2.2.7 or later); a ZFS root does not boot without it |
 | `kernel/zfs/zavl.ko` | ubuntu-focal-20.04 5.15.0-139-generic | **ZFS (OpenZFS) is not part of Linux**; Ubuntu builds it into its kernels. With this kernel ZFS needs zfs-dkms in a version that supports 6.12 (OpenZFS 2.2.7 or later); a ZFS root does not boot without it |
 | `kernel/zfs/zcommon.ko` | ubuntu-focal-20.04 5.15.0-139-generic | **ZFS (OpenZFS) is not part of Linux**; Ubuntu builds it into its kernels. With this kernel ZFS needs zfs-dkms in a version that supports 6.12 (OpenZFS 2.2.7 or later); a ZFS root does not boot without it |
@@ -3484,50 +3066,22 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/net/netfilter/nft_set_hash.ko` | `net/netfilter/nf_tables.ko` | no |
 | `kernel/net/netfilter/nft_set_rbtree.ko` | `net/netfilter/nf_tables.ko` | no |
 
-#### Modules in 6.12, off in `deb`
+#### Modules in 6.12, off in `ubuntu`
 
 | module | option(s) |
 |---|---|
-| `kernel/arch/x86/crypto/crc32-pclmul.ko` | `CRYPTO_CRC32_PCLMUL` |
-| `kernel/arch/x86/crypto/crct10dif-pclmul.ko` | `CRYPTO_CRCT10DIF_PCLMUL` |
-| `kernel/arch/x86/crypto/sha1-mb/sha1-mb.ko` (now `arch/x86/crypto/sha1-ssse3.ko`) | `CRYPTO_SHA1_SSSE3` |
-| `kernel/arch/x86/crypto/sha1-ssse3.ko` | `CRYPTO_SHA1_SSSE3` |
-| `kernel/arch/x86/crypto/sha256-mb/sha256-mb.ko` (now `arch/x86/crypto/sha256-ssse3.ko`) | `CRYPTO_SHA256_SSSE3` |
-| `kernel/arch/x86/crypto/sha256-ssse3.ko` | `CRYPTO_SHA256_SSSE3` |
-| `kernel/arch/x86/crypto/sha512-mb/sha512-mb.ko` (now `arch/x86/crypto/sha512-ssse3.ko`) | `CRYPTO_SHA512_SSSE3` |
-| `kernel/arch/x86/crypto/sha512-ssse3.ko` | `CRYPTO_SHA512_SSSE3` |
-| `kernel/crypto/aes_ti.ko` | `CRYPTO_AES_TI` |
-| `kernel/crypto/ansi_cprng.ko` | `CRYPTO_ANSI_CPRNG` |
-| `kernel/crypto/anubis.ko` | `CRYPTO_ANUBIS` |
-| `kernel/crypto/arc4.ko` | `CRYPTO_ARC4` |
-| `kernel/crypto/keywrap.ko` | `CRYPTO_KEYWRAP` |
-| `kernel/crypto/khazad.ko` | `CRYPTO_KHAZAD` |
-| `kernel/crypto/seed.ko` | `CRYPTO_SEED` |
-| `kernel/crypto/tcrypt.ko` | `CRYPTO_TEST` |
-| `kernel/crypto/tea.ko` | `CRYPTO_TEA` |
-| `kernel/crypto/vmac.ko` | `CRYPTO_VMAC` |
 | `kernel/drivers/ata/pata_platform.ko` | `PATA_PLATFORM` |
-| `kernel/drivers/block/pktcdvd.ko` | `CDROM_PKTCDVD` |
-| `kernel/drivers/char/mwave/mwave.ko` | `MWAVE` |
 | `kernel/drivers/clk/clk-s2mps11.ko` | `COMMON_CLK_S2MPS11` |
 | `kernel/drivers/edac/i5000_edac.ko` | `EDAC_I5000` |
 | `kernel/drivers/fsi/fsi-core.ko` | `FSI` |
 | `kernel/drivers/fsi/fsi-master-gpio.ko` | `FSI_MASTER_GPIO` |
 | `kernel/drivers/fsi/fsi-master-hub.ko` | `FSI_MASTER_HUB` |
 | `kernel/drivers/fsi/fsi-scom.ko` | `FSI_SCOM` |
-| `kernel/drivers/gpu/drm/tinydrm/st7586.ko` (now `drivers/gpu/drm/tiny/st7586.ko`) | `TINYDRM_ST7586` |
 | `kernel/drivers/hwmon/aspeed-pwm-tacho.ko` | `SENSORS_ASPEED` |
-| `kernel/drivers/i2c/busses/i2c-amd756-s4882.ko` | `I2C_AMD756_S4882` |
-| `kernel/drivers/i2c/busses/i2c-nforce2-s4985.ko` | `I2C_NFORCE2_S4985` |
 | `kernel/drivers/iio/accel/bma180.ko` | `BMA180` |
 | `kernel/drivers/iio/adc/ti_am335x_adc.ko` | `TI_AM335X_ADC` |
-| `kernel/drivers/infiniband/hw/qib/ib_qib.ko` | `INFINIBAND_QIB` |
-| `kernel/drivers/input/evbug.ko` | `INPUT_EVBUG` |
 | `kernel/drivers/input/gameport/lightning.ko` | `GAMEPORT_L4` |
 | `kernel/drivers/input/gameport/ns558.ko` | `GAMEPORT_NS558` |
-| `kernel/drivers/input/keyboard/adp5589-keys.ko` | `KEYBOARD_ADP5589` |
-| `kernel/drivers/input/keyboard/tca6416-keypad.ko` | `KEYBOARD_TCA6416` |
-| `kernel/drivers/input/misc/pcf50633-input.ko` | `INPUT_PCF50633_PMU` |
 | `kernel/drivers/input/touchscreen/mk712.ko` | `TOUCHSCREEN_MK712` |
 | `kernel/drivers/input/touchscreen/ti_am335x_tsc.ko` | `TOUCHSCREEN_TI_AM335X_TSC` |
 | `kernel/drivers/isdn/capi/capi.ko` (now `drivers/isdn/capi/kernelcapi.ko`) | `BT_CMTP` |
@@ -3539,93 +3093,31 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/leds/leds-lp55xx-common.ko` | `LEDS_LP55XX_COMMON` |
 | `kernel/drivers/leds/leds-lp8501.ko` | `LEDS_LP8501` |
 | `kernel/drivers/leds/leds-lp8860.ko` | `LEDS_LP8860` |
-| `kernel/drivers/media/pci/zoran/videocodec.ko` (now `drivers/media/pci/zoran/zr36067.ko`) | `VIDEO_ZORAN` |
-| `kernel/drivers/media/pci/zoran/zr36016.ko` (now `drivers/media/pci/zoran/zr36067.ko`) | `VIDEO_ZORAN` |
-| `kernel/drivers/media/pci/zoran/zr36050.ko` (now `drivers/media/pci/zoran/zr36067.ko`) | `VIDEO_ZORAN` |
-| `kernel/drivers/media/pci/zoran/zr36060.ko` (now `drivers/media/pci/zoran/zr36067.ko`) | `VIDEO_ZORAN` |
-| `kernel/drivers/media/pci/zoran/zr36067.ko` | `VIDEO_ZORAN` |
-| `kernel/drivers/media/radio/radio-wl1273.ko` | `RADIO_WL1273` |
-| `kernel/drivers/media/radio/wl128x/fm_drv.ko` | `RADIO_WL128X` |
-| `kernel/drivers/mfd/pcf50633-adc.ko` | `PCF50633_ADC` |
-| `kernel/drivers/mfd/pcf50633-gpio.ko` | `PCF50633_GPIO` |
-| `kernel/drivers/mfd/pcf50633.ko` | `MFD_PCF50633` |
 | `kernel/drivers/mfd/ti_am335x_tscadc.ko` | `MFD_TI_AM335X_TSCADC` |
-| `kernel/drivers/mfd/wl1273-core.ko` | `MFD_WL1273_CORE` |
-| `kernel/drivers/misc/echo/echo.ko` | `ECHO` |
-| `kernel/drivers/misc/ti-st/st_drv.ko` | `TI_ST` |
-| `kernel/drivers/mtd/devices/docg3.ko` | `MTD_DOCG3` |
 | `kernel/drivers/mtd/nand/gpio.ko` (now `drivers/soc/fsl/qe/gpio.ko`) | `QE_GPIO` |
-| `kernel/drivers/mtd/onenand/generic.ko` (now `mm/kasan/generic.ko`) | `KASAN_GENERIC` |
-| `kernel/drivers/net/ethernet/dnet.ko` | `DNET` |
-| `kernel/drivers/net/ethernet/neterion/s2io.ko` | `S2IO` |
-| `kernel/drivers/net/ethernet/realtek/atp.ko` | `ATP` |
-| `kernel/drivers/net/phy/spi_ks8995.ko` | `MICREL_KS8995MA` |
 | `kernel/drivers/net/sb1000.ko` | `NET_SB1000` |
-| `kernel/drivers/power/supply/pcf50633-charger.ko` | `CHARGER_PCF50633` |
 | `kernel/drivers/regulator/anatop-regulator.ko` | `REGULATOR_ANATOP` |
 | `kernel/drivers/regulator/da9063-regulator.ko` | `REGULATOR_DA9063` |
-| `kernel/drivers/regulator/pcf50633-regulator.ko` | `REGULATOR_PCF50633` |
 | `kernel/drivers/regulator/pfuze100-regulator.ko` | `REGULATOR_PFUZE100` |
 | `kernel/drivers/regulator/s2mpa01.ko` | `REGULATOR_S2MPA01` |
 | `kernel/drivers/regulator/s2mps11.ko` | `REGULATOR_S2MPS11` |
 | `kernel/drivers/regulator/s5m8767.ko` | `REGULATOR_S5M8767` |
 | `kernel/drivers/rtc/rtc-bq4802.ko` | `RTC_DRV_BQ4802` |
-| `kernel/drivers/rtc/rtc-pcf50633.ko` | `RTC_DRV_PCF50633` |
 | `kernel/drivers/rtc/rtc-s5m.ko` | `RTC_DRV_S5M` |
 | `kernel/drivers/scsi/ufs/tc-dwc-g210-pltfrm.ko` (now `drivers/ufs/host/tc-dwc-g210-pltfrm.ko`) | `SCSI_UFS_DWC_TC_PLATFORM` |
-| `kernel/drivers/staging/gdm724x/gdmtty.ko` | `LTE_GDM724X` |
-| `kernel/drivers/staging/gdm724x/gdmulte.ko` | `LTE_GDM724X` |
-| `kernel/drivers/staging/iio/accel/adis16240.ko` | `ADIS16240` |
-| `kernel/drivers/staging/rtl8192e/rtl8192e/r8192e_pci.ko` | `RTL8192E` |
-| `kernel/drivers/staging/rtl8192e/rtllib.ko` | `RTLLIB` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_ccmp.ko` | `RTLLIB_CRYPTO_CCMP` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_tkip.ko` | `RTLLIB_CRYPTO_TKIP` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_wep.ko` | `RTLLIB_CRYPTO_WEP` |
-| `kernel/drivers/staging/rts5208/rts5208.ko` | `RTS5208` |
-| `kernel/drivers/staging/vt6655/vt6655_stage.ko` | `VT6655` |
-| `kernel/drivers/staging/vt6656/vt6656_stage.ko` | `VT6656` |
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
-| `kernel/drivers/usb/gadget/udc/mv_u3d_core.ko` | `USB_MV_U3D` |
-| `kernel/drivers/usb/gadget/udc/mv_udc.ko` | `USB_MV_UDC` |
-| `kernel/drivers/usb/gadget/udc/net2272.ko` | `USB_NET2272` |
 | `kernel/drivers/usb/host/isp1362-hcd.ko` | `USB_ISP1362_HCD` |
-| `kernel/drivers/uwb/umc.ko` (now `arch/x86/kernel/cpu/umc.ko`) | `CPU_SUP_UMC_32` |
-| `kernel/drivers/video/backlight/pcf50633-backlight.ko` | `BACKLIGHT_PCF50633` |
 | `kernel/drivers/video/fbdev/broadsheetfb.ko` | `FB_BROADSHEET` |
-| `kernel/drivers/video/fbdev/hyperv_fb.ko` | `FB_HYPERV` |
-| `kernel/drivers/watchdog/cpu5wdt.ko` | `CPU5_WDT` |
-| `kernel/fs/nfs/blocklayout/blocklayoutdriver.ko` | `PNFS_BLOCK` |
-| `kernel/fs/nfs/filelayout/nfs_layout_nfsv41_files.ko` | `PNFS_FILE_LAYOUT` |
-| `kernel/fs/nfs/flexfilelayout/nfs_layout_flexfiles.ko` | `PNFS_FLEXFILE_LAYOUT` |
-| `kernel/fs/reiserfs/reiserfs.ko` | `REISERFS_FS` |
-| `kernel/fs/sysv/sysv.ko` | `SYSV_FS` |
-| `kernel/kernel/time/test_udelay.ko` | `TEST_UDELAY` |
-| `kernel/kernel/torture.ko` | `TORTURE_TEST` |
-| `kernel/lib/crc4.ko` | `CRC4` |
-| `kernel/lib/test_firmware.ko` | `TEST_FIRMWARE` |
-| `kernel/lib/test_module.ko` | `TEST_LKM` |
-| `kernel/lib/test_static_key_base.ko` | `TEST_STATIC_KEYS` |
-| `kernel/lib/test_static_keys.ko` | `TEST_STATIC_KEYS` |
-| `kernel/mm/z3fold.ko` | `Z3FOLD` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
-| `kernel/net/dccp/dccp.ko` | `IP_DCCP` |
-| `kernel/net/dccp/dccp_diag.ko` | `INET_DCCP_DIAG` |
-| `kernel/net/dccp/dccp_ipv4.ko` | `IP_DCCP` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
 | `kernel/sound/soc/codecs/snd-soc-inno-rk3036.ko` | `SND_SOC_INNO_RK3036` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/img/img-i2s-in.ko` | `SND_SOC_IMG_I2S_IN` |
-| `kernel/sound/soc/img/img-i2s-out.ko` | `SND_SOC_IMG_I2S_OUT` |
-| `kernel/sound/soc/img/img-parallel-out.ko` | `SND_SOC_IMG_PARALLEL_OUT` |
-| `kernel/sound/soc/img/img-spdif-in.ko` | `SND_SOC_IMG_SPDIF_IN` |
-| `kernel/sound/soc/img/img-spdif-out.ko` | `SND_SOC_IMG_SPDIF_OUT` |
-| `kernel/sound/soc/img/pistachio-internal-dac.ko` | `SND_SOC_IMG_PISTACHIO_INTERNAL_DAC` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
-#### Built-in options (y) of this kernel that are off in `deb`
+#### Built-in options (y) of this kernel that are off in `ubuntu`
 
-`ATH9K_AHB`, `BATMAN_ADV_NC`, `BCH_CONST_PARAMS`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FB_EFI`, `FB_SIMPLE`, `FB_VESA`, `GDB_SCRIPTS`, `HZ_250`, `IMA_DEFAULT_HASH_SHA1`, `INFINIBAND_QIB_DCA`, `ITCO_VENDOR_SUPPORT`, `KERNEL_GZIP`, `LDISC_AUTOLOAD`, `LEGACY_PTYS`, `NFS_V4_1`, `NFS_V4_1_MIGRATION`, `NFS_V4_2`, `NFS_V4_SECURITY_LABEL`, `NO_HZ_IDLE`, `PREEMPT_VOLUNTARY`, `REISERFS_FS_POSIX_ACL`, `REISERFS_FS_SECURITY`, `REISERFS_FS_XATTR`, `SCTP_COOKIE_HMAC_SHA1`, `SCTP_DEFAULT_COOKIE_HMAC_SHA1`, `SERIAL_KGDB_NMI`, `SND_SOC_IMG`, `SUNRPC_BACKCHANNEL`, `TICK_CPU_ACCOUNTING`, `USB_NET2272_DMA`, `USELIB`, `ZBUD`
+`BCH_CONST_PARAMS`, `CMA`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FB_EFI`, `FB_SIMPLE`, `FB_VESA`, `GDB_SCRIPTS`, `HZ_250`, `IMA_DEFAULT_HASH_SHA1`, `KERNEL_GZIP`, `NO_HZ_IDLE`, `TICK_CPU_ACCOUNTING`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (711)</summary>
 
@@ -4351,7 +3843,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 <details><summary>Compatibility options</summary>
 
-| option | 4.15.0-213-generic | `deb` |
+| option | 4.15.0-213-generic | `ubuntu` |
 |---|---|---|
 | `DEVTMPFS` | y | y |
 | `DEVTMPFS_MOUNT` | y | y |
@@ -4378,12 +3870,12 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `LEGACY_VSYSCALL_XONLY` | – | y |
 | `LEGACY_VSYSCALL_NONE` | n | n |
 | `UID16` | y | y |
-| `USELIB` | y | n ⚠ |
+| `USELIB` | y | y |
 | `SYSVIPC` | y | y |
 | `NR_CPUS` | 8192 | 8192 |
 | `HZ` | 250 | 1000 |
-| `PREEMPT_NONE` | n | y |
-| `PREEMPT_VOLUNTARY` | y | n ⚠ |
+| `PREEMPT_NONE` | n | n |
+| `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
 | `TRANSPARENT_HUGEPAGE_ALWAYS` | n | n |
 | `TRANSPARENT_HUGEPAGE_MADVISE` | y | y |
@@ -4408,7 +3900,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `DEFAULT_SECURITY_SELINUX` | – | n |
 | `DEFAULT_SECURITY_APPARMOR` | y | y |
 | `DEFAULT_SECURITY_DAC` | – | n |
-| `LSM` | – | "landlock,lockdown,yama,integrity,apparmor,bpf" |
+| `LSM` | – | "landlock,lockdown,yama,integrity,apparmor" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
 | `SECURITY_DMESG_RESTRICT` | n | y |
@@ -4432,14 +3924,14 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `XFS_FS` | m | m |
 | `XFS_SUPPORT_V4` | – | y |
 | `BTRFS_FS` | m | m |
-| `REISERFS_FS` | m | n ⚠ |
+| `REISERFS_FS` | m | m |
 | `JFS_FS` | m | m |
 | `NFS_FS` | m | m |
 | `NFS_V2` | m | m |
 | `NFS_V3` | m | m |
 | `NFS_V4` | m | m |
-| `NFS_V4_1` | y | n ⚠ |
-| `NFS_V4_2` | y | – ⚠ |
+| `NFS_V4_1` | y | y |
+| `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
 | `NFSD_V2` | – | n |
 | `NFSD_V3` | y | – ⚠ |
@@ -4450,7 +3942,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `ISO9660_FS` | m | m |
 | `UDF_FS` | m | m |
 | `VFAT_FS` | y | y |
-| `NTFS_FS` | m | m |
+| `NTFS_FS` | m | n ⚠ |
 | `NTFS3_FS` | – | m |
 | `BLK_DEV_DM` | y | y |
 | `BLK_DEV_MD` | y | y |
@@ -4479,7 +3971,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `PARAVIRT` | y | y |
 | `KVM_GUEST` | y | y |
 | `XEN` | y | y |
-| `HYPERV` | m | y |
+| `HYPERV` | m | m |
 | `VMWARE_PVSCSI` | m | m |
 | `VMXNET3` | m | m |
 | `VBOXGUEST` | – | m |
@@ -4493,10 +3985,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 ### 5.4.0-150-generic (x86_64)
 
-Variant compared: `deb` (`configs/deb.config`)
+Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
-- modules: 5501; in 6.12 and a module in the variant: 5063; built in: 37; in 6.12 but off in the variant: 128; **not in 6.12: 273**
-- options set (y/m): 7858; unknown in 6.12: 488; in 6.12 but not available on x86_64: 140; available but off in the variant: 116
+- modules: 5501; in 6.12 and a module in the variant: 5149; built in: 31; in 6.12 but off in the variant: 43; **not in 6.12: 278**
+- options set (y/m): 7858; unknown in 6.12: 488; in 6.12 but not available on x86_64: 140; available but off in the variant: 16
 
 #### Modules not in 6.12
 
@@ -4528,6 +4020,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/block/paride/pd.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/paride/pf.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/paride/pg.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
+| `kernel/drivers/block/paride/pt.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/rsxx/rsxx.ko` | ubuntu-focal-20.04 5.15.0-139-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/skd.ko` | debian-bullseye-11 5.10.0-46-amd64 | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
 | `kernel/drivers/block/sx8.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | block driver removed from Linux (cpqarray: use hpsa; DAC960: myrb/myrs; paride: pata_parport; cryptoloop: dm-crypt) |
@@ -4537,6 +4030,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/char/pcmcia/cm4040_cs.ko` | debian-bookworm-12 6.1.0-57-amd64 | PCMCIA serial/smart-card driver, removed from Linux |
 | `kernel/drivers/char/pcmcia/scr24x_cs.ko` | debian-bookworm-12 6.1.0-57-amd64 | PCMCIA serial/smart-card driver, removed from Linux |
 | `kernel/drivers/char/pcmcia/synclink_cs.ko` | debian-bookworm-12 6.1.0-57-amd64 | PCMCIA serial/smart-card driver, removed from Linux |
+| `kernel/drivers/char/raw.ko` | debian-bullseye-11 5.10.0-46-amd64 | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/drivers/dax/pmem/dax_pmem_compat.ko` | ubuntu-focal-20.04 5.15.0-139-generic | the dax_pmem compatibility interface (/sys/class/dax) was removed |
 | `kernel/drivers/dma/mic_x100_dma.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Intel MIC (Xeon Phi) support was removed from Linux (5.10) |
 | `kernel/drivers/extcon/extcon-arizona.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | not in the new series: removed, merged into another module, or not built for x86 |
@@ -4699,6 +4193,7 @@ distribution's own patches) after that version.
 | `kernel/drivers/staging/uwb/hwa-rc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
 | `kernel/drivers/staging/uwb/i1480/dfu/i1480-dfu-usb.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
 | `kernel/drivers/staging/uwb/i1480/i1480-est.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
+| `kernel/drivers/staging/uwb/umc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
 | `kernel/drivers/staging/uwb/uwb.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
 | `kernel/drivers/staging/uwb/whc-rc.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
 | `kernel/drivers/staging/uwb/whci.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | staging driver that was removed (or replaced by a mainline driver) |
@@ -4770,6 +4265,8 @@ distribution's own patches) after that version.
 | `kernel/sound/soc/zte/zx-tdm.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | not in the new series: removed, merged into another module, or not built for x86 |
 | `kernel/ubuntu/hio/hio.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ubuntu-only driver (ubuntu/ in Ubuntu's kernel tree, often a backport of a newer driver); not in Linux |
 | `kernel/ubuntu/xr-usb-serial/xr_usb_serial_common.ko` | ubuntu-bionic-18.04 5.4.0-150-generic | Ubuntu-only driver (ubuntu/ in Ubuntu's kernel tree, often a backport of a newer driver); not in Linux |
+| `kernel/virtualbox-guest/vboxguest.ko` | ubuntu-noble-24.04 7.0.0-44-generic | still in a kernel newer than 6.12: a driver added after 6.12, a module split or renamed later, or a backport by the distribution |
+| `kernel/wireguard/wireguard.ko` | ubuntu-noble-24.04 7.0.0-44-generic | still in a kernel newer than 6.12: a driver added after 6.12, a module split or renamed later, or a backport by the distribution |
 | `kernel/zfs/icp.ko` | ubuntu-focal-20.04 5.15.0-139-generic | **ZFS (OpenZFS) is not part of Linux**; Ubuntu builds it into its kernels. With this kernel ZFS needs zfs-dkms in a version that supports 6.12 (OpenZFS 2.2.7 or later); a ZFS root does not boot without it |
 | `kernel/zfs/spl.ko` | ubuntu-noble-24.04 7.0.0-44-generic | **ZFS (OpenZFS) is not part of Linux**; Ubuntu builds it into its kernels. With this kernel ZFS needs zfs-dkms in a version that supports 6.12 (OpenZFS 2.2.7 or later); a ZFS root does not boot without it |
 | `kernel/zfs/zavl.ko` | ubuntu-focal-20.04 5.15.0-139-generic | **ZFS (OpenZFS) is not part of Linux**; Ubuntu builds it into its kernels. With this kernel ZFS needs zfs-dkms in a version that supports 6.12 (OpenZFS 2.2.7 or later); a ZFS root does not boot without it |
@@ -4834,48 +4331,18 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/net/netfilter/nft_objref.ko` | `net/netfilter/nf_tables.ko` | no |
 | `kernel/net/tipc/diag.ko` | `net/tipc/tipc_diag.ko` | no |
 
-#### Modules in 6.12, off in `deb`
+#### Modules in 6.12, off in `ubuntu`
 
 | module | option(s) |
 |---|---|
-| `kernel/arch/x86/crypto/crc32-pclmul.ko` | `CRYPTO_CRC32_PCLMUL` |
-| `kernel/arch/x86/crypto/crct10dif-pclmul.ko` | `CRYPTO_CRCT10DIF_PCLMUL` |
-| `kernel/arch/x86/crypto/nhpoly1305-avx2.ko` | `CRYPTO_NHPOLY1305_AVX2` |
-| `kernel/arch/x86/crypto/nhpoly1305-sse2.ko` | `CRYPTO_NHPOLY1305_SSE2` |
-| `kernel/arch/x86/crypto/sha1-ssse3.ko` | `CRYPTO_SHA1_SSSE3` |
-| `kernel/arch/x86/crypto/sha256-ssse3.ko` | `CRYPTO_SHA256_SSSE3` |
-| `kernel/arch/x86/crypto/sha512-ssse3.ko` | `CRYPTO_SHA512_SSSE3` |
-| `kernel/crypto/aes_ti.ko` | `CRYPTO_AES_TI` |
-| `kernel/crypto/ansi_cprng.ko` | `CRYPTO_ANSI_CPRNG` |
-| `kernel/crypto/anubis.ko` | `CRYPTO_ANUBIS` |
-| `kernel/crypto/arc4.ko` | `CRYPTO_ARC4` |
-| `kernel/crypto/keywrap.ko` | `CRYPTO_KEYWRAP` |
-| `kernel/crypto/khazad.ko` | `CRYPTO_KHAZAD` |
-| `kernel/crypto/seed.ko` | `CRYPTO_SEED` |
-| `kernel/crypto/tcrypt.ko` | `CRYPTO_TEST` |
-| `kernel/crypto/tea.ko` | `CRYPTO_TEA` |
-| `kernel/crypto/vmac.ko` | `CRYPTO_VMAC` |
 | `kernel/drivers/ata/pata_platform.ko` | `PATA_PLATFORM` |
-| `kernel/drivers/block/pktcdvd.ko` | `CDROM_PKTCDVD` |
-| `kernel/drivers/char/mwave/mwave.ko` | `MWAVE` |
 | `kernel/drivers/clk/clk-s2mps11.ko` | `COMMON_CLK_S2MPS11` |
-| `kernel/drivers/crypto/chelsio/chtls/chtls.ko` (now `drivers/net/ethernet/chelsio/inline_crypto/chtls/chtls.ko`) | `CRYPTO_DEV_CHELSIO_TLS` |
 | `kernel/drivers/edac/i5000_edac.ko` | `EDAC_I5000` |
-| `kernel/drivers/gpu/drm/i2c/tda9950.ko` | `DRM_I2C_NXP_TDA9950` |
-| `kernel/drivers/gpu/drm/tiny/st7586.ko` | `TINYDRM_ST7586` |
-| `kernel/drivers/gpu/drm/tiny/st7735r.ko` | `TINYDRM_ST7735R` |
 | `kernel/drivers/hwmon/aspeed-pwm-tacho.ko` | `SENSORS_ASPEED` |
-| `kernel/drivers/i2c/busses/i2c-amd756-s4882.ko` | `I2C_AMD756_S4882` |
-| `kernel/drivers/i2c/busses/i2c-nforce2-s4985.ko` | `I2C_NFORCE2_S4985` |
 | `kernel/drivers/iio/accel/bma180.ko` | `BMA180` |
 | `kernel/drivers/iio/adc/ti_am335x_adc.ko` | `TI_AM335X_ADC` |
-| `kernel/drivers/infiniband/hw/qib/ib_qib.ko` | `INFINIBAND_QIB` |
-| `kernel/drivers/input/evbug.ko` | `INPUT_EVBUG` |
 | `kernel/drivers/input/gameport/lightning.ko` | `GAMEPORT_L4` |
 | `kernel/drivers/input/gameport/ns558.ko` | `GAMEPORT_NS558` |
-| `kernel/drivers/input/keyboard/adp5589-keys.ko` | `KEYBOARD_ADP5589` |
-| `kernel/drivers/input/keyboard/tca6416-keypad.ko` | `KEYBOARD_TCA6416` |
-| `kernel/drivers/input/misc/pcf50633-input.ko` | `INPUT_PCF50633_PMU` |
 | `kernel/drivers/input/touchscreen/mk712.ko` | `TOUCHSCREEN_MK712` |
 | `kernel/drivers/input/touchscreen/ti_am335x_tsc.ko` | `TOUCHSCREEN_TI_AM335X_TSC` |
 | `kernel/drivers/isdn/capi/capi.ko` (now `drivers/isdn/capi/kernelcapi.ko`) | `BT_CMTP` |
@@ -4886,90 +4353,35 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/leds/leds-lp5562.ko` | `LEDS_LP5562` |
 | `kernel/drivers/leds/leds-lp55xx-common.ko` | `LEDS_LP55XX_COMMON` |
 | `kernel/drivers/leds/leds-lp8501.ko` | `LEDS_LP8501` |
-| `kernel/drivers/media/i2c/mt9v032.ko` | `VIDEO_MT9V032` |
-| `kernel/drivers/media/i2c/ov6650.ko` | `VIDEO_OV6650` |
 | `kernel/drivers/media/platform/aspeed-video.ko` (now `drivers/media/platform/aspeed/aspeed-video.ko`) | `VIDEO_ASPEED` |
-| `kernel/drivers/media/radio/radio-wl1273.ko` | `RADIO_WL1273` |
-| `kernel/drivers/media/radio/wl128x/fm_drv.ko` | `RADIO_WL128X` |
-| `kernel/drivers/mfd/pcf50633-adc.ko` | `PCF50633_ADC` |
-| `kernel/drivers/mfd/pcf50633-gpio.ko` | `PCF50633_GPIO` |
-| `kernel/drivers/mfd/pcf50633.ko` | `MFD_PCF50633` |
 | `kernel/drivers/mfd/ti_am335x_tscadc.ko` | `MFD_TI_AM335X_TSCADC` |
-| `kernel/drivers/mfd/wl1273-core.ko` | `MFD_WL1273_CORE` |
-| `kernel/drivers/misc/echo/echo.ko` | `ECHO` |
-| `kernel/drivers/misc/ti-st/st_drv.ko` | `TI_ST` |
 | `kernel/drivers/net/ethernet/3com/3c509.ko` | `EL3` |
 | `kernel/drivers/net/ethernet/cirrus/cs89x0.ko` | `CS89x0` |
-| `kernel/drivers/net/ethernet/dnet.ko` | `DNET` |
-| `kernel/drivers/net/ethernet/neterion/s2io.ko` | `S2IO` |
-| `kernel/drivers/net/ethernet/realtek/atp.ko` | `ATP` |
-| `kernel/drivers/net/phy/spi_ks8995.ko` | `MICREL_KS8995MA` |
 | `kernel/drivers/net/sb1000.ko` | `NET_SB1000` |
-| `kernel/drivers/power/supply/pcf50633-charger.ko` | `CHARGER_PCF50633` |
 | `kernel/drivers/regulator/anatop-regulator.ko` | `REGULATOR_ANATOP` |
-| `kernel/drivers/regulator/pcf50633-regulator.ko` | `REGULATOR_PCF50633` |
 | `kernel/drivers/regulator/pfuze100-regulator.ko` | `REGULATOR_PFUZE100` |
 | `kernel/drivers/regulator/s2mpa01.ko` | `REGULATOR_S2MPA01` |
 | `kernel/drivers/regulator/s2mps11.ko` | `REGULATOR_S2MPS11` |
 | `kernel/drivers/regulator/s5m8767.ko` | `REGULATOR_S5M8767` |
 | `kernel/drivers/rtc/rtc-bq4802.ko` | `RTC_DRV_BQ4802` |
-| `kernel/drivers/rtc/rtc-pcf50633.ko` | `RTC_DRV_PCF50633` |
 | `kernel/drivers/rtc/rtc-s5m.ko` | `RTC_DRV_S5M` |
 | `kernel/drivers/scsi/53c700.ko` | `BVME6000_SCSI`, `MVME16x_SCSI`, `SCSI_A4000T`, `SCSI_LASI700`, `SCSI_SIM710`, `SCSI_SNI_53C710`, `SCSI_ZORRO7XX` |
 | `kernel/drivers/scsi/aha1740.ko` | `SCSI_AHA1740` |
 | `kernel/drivers/scsi/sim710.ko` | `SCSI_SIM710` |
 | `kernel/drivers/scsi/ufs/tc-dwc-g210-pltfrm.ko` (now `drivers/ufs/host/tc-dwc-g210-pltfrm.ko`) | `SCSI_UFS_DWC_TC_PLATFORM` |
-| `kernel/drivers/slimbus/slim-qcom-ctrl.ko` | `SLIM_QCOM_CTRL` |
 | `kernel/drivers/spi/spi-nxp-fspi.ko` | `SPI_NXP_FLEXSPI` |
-| `kernel/drivers/staging/fieldbus/fieldbus_dev.ko` | `FIELDBUS_DEV` |
-| `kernel/drivers/staging/gdm724x/gdmtty.ko` | `LTE_GDM724X` |
-| `kernel/drivers/staging/gdm724x/gdmulte.ko` | `LTE_GDM724X` |
-| `kernel/drivers/staging/iio/accel/adis16240.ko` | `ADIS16240` |
-| `kernel/drivers/staging/rtl8192e/rtl8192e/r8192e_pci.ko` | `RTL8192E` |
-| `kernel/drivers/staging/rtl8192e/rtllib.ko` | `RTLLIB` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_ccmp.ko` | `RTLLIB_CRYPTO_CCMP` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_tkip.ko` | `RTLLIB_CRYPTO_TKIP` |
-| `kernel/drivers/staging/rtl8192e/rtllib_crypt_wep.ko` | `RTLLIB_CRYPTO_WEP` |
-| `kernel/drivers/staging/rts5208/rts5208.ko` | `RTS5208` |
-| `kernel/drivers/staging/uwb/umc.ko` (now `arch/x86/kernel/cpu/umc.ko`) | `CPU_SUP_UMC_32` |
-| `kernel/drivers/staging/vt6655/vt6655_stage.ko` | `VT6655` |
-| `kernel/drivers/staging/vt6656/vt6656_stage.ko` | `VT6656` |
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
-| `kernel/drivers/usb/gadget/udc/mv_u3d_core.ko` | `USB_MV_U3D` |
-| `kernel/drivers/usb/gadget/udc/mv_udc.ko` | `USB_MV_UDC` |
-| `kernel/drivers/usb/gadget/udc/net2272.ko` | `USB_NET2272` |
-| `kernel/drivers/video/backlight/pcf50633-backlight.ko` | `BACKLIGHT_PCF50633` |
-| `kernel/drivers/video/fbdev/hyperv_fb.ko` | `FB_HYPERV` |
-| `kernel/drivers/watchdog/cpu5wdt.ko` | `CPU5_WDT` |
-| `kernel/fs/nfs/blocklayout/blocklayoutdriver.ko` | `PNFS_BLOCK` |
-| `kernel/fs/nfs/filelayout/nfs_layout_nfsv41_files.ko` | `PNFS_FILE_LAYOUT` |
-| `kernel/fs/nfs/flexfilelayout/nfs_layout_flexfiles.ko` | `PNFS_FLEXFILE_LAYOUT` |
-| `kernel/fs/reiserfs/reiserfs.ko` | `REISERFS_FS` |
-| `kernel/fs/sysv/sysv.ko` | `SYSV_FS` |
-| `kernel/kernel/torture.ko` | `TORTURE_TEST` |
-| `kernel/lib/crc4.ko` | `CRC4` |
-| `kernel/lib/test_blackhole_dev.ko` | `TEST_BLACKHOLE_DEV` |
-| `kernel/mm/z3fold.ko` | `Z3FOLD` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
-| `kernel/net/dccp/dccp.ko` | `IP_DCCP` |
-| `kernel/net/dccp/dccp_diag.ko` | `INET_DCCP_DIAG` |
-| `kernel/net/dccp/dccp_ipv4.ko` | `IP_DCCP` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
 | `kernel/sound/soc/codecs/snd-soc-inno-rk3036.ko` | `SND_SOC_INNO_RK3036` |
 | `kernel/sound/soc/codecs/snd-soc-rk3328.ko` | `SND_SOC_RK3328` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/img/img-i2s-in.ko` | `SND_SOC_IMG_I2S_IN` |
-| `kernel/sound/soc/img/img-i2s-out.ko` | `SND_SOC_IMG_I2S_OUT` |
-| `kernel/sound/soc/img/img-parallel-out.ko` | `SND_SOC_IMG_PARALLEL_OUT` |
-| `kernel/sound/soc/img/img-spdif-in.ko` | `SND_SOC_IMG_SPDIF_IN` |
-| `kernel/sound/soc/img/img-spdif-out.ko` | `SND_SOC_IMG_SPDIF_OUT` |
-| `kernel/sound/soc/img/pistachio-internal-dac.ko` | `SND_SOC_IMG_PISTACHIO_INTERNAL_DAC` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
-#### Built-in options (y) of this kernel that are off in `deb`
+#### Built-in options (y) of this kernel that are off in `ubuntu`
 
-`ATH9K_AHB`, `BATMAN_ADV_NC`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FB_EFI`, `FB_SIMPLE`, `FB_VESA`, `GDB_SCRIPTS`, `HZ_250`, `IMA_DEFAULT_HASH_SHA1`, `INFINIBAND_QIB_DCA`, `INIT_STACK_NONE`, `ITCO_VENDOR_SUPPORT`, `KERNEL_GZIP`, `LDISC_AUTOLOAD`, `LEGACY_PTYS`, `NFS_V4_1`, `NFS_V4_1_MIGRATION`, `NFS_V4_2`, `NFS_V4_SECURITY_LABEL`, `NO_HZ_IDLE`, `PREEMPT_VOLUNTARY`, `REISERFS_FS_POSIX_ACL`, `REISERFS_FS_SECURITY`, `REISERFS_FS_XATTR`, `SCTP_COOKIE_HMAC_SHA1`, `SCTP_DEFAULT_COOKIE_HMAC_SHA1`, `SERIAL_KGDB_NMI`, `SND_SOC_IMG`, `SUNRPC_BACKCHANNEL`, `TICK_CPU_ACCOUNTING`, `USB_NET2272_DMA`, `USELIB`, `VIDEO_ADV7511_CEC`, `ZBUD`
+`CMA`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FB_EFI`, `FB_SIMPLE`, `FB_VESA`, `GDB_SCRIPTS`, `HZ_250`, `IMA_DEFAULT_HASH_SHA1`, `INIT_STACK_NONE`, `KERNEL_GZIP`, `NO_HZ_IDLE`, `TICK_CPU_ACCOUNTING`, `VIDEO_ADV7511_CEC`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (488)</summary>
 
@@ -5472,7 +4884,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 <details><summary>Compatibility options</summary>
 
-| option | 5.4.0-150-generic | `deb` |
+| option | 5.4.0-150-generic | `ubuntu` |
 |---|---|---|
 | `DEVTMPFS` | y | y |
 | `DEVTMPFS_MOUNT` | y | y |
@@ -5498,12 +4910,12 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `LEGACY_VSYSCALL_XONLY` | y | y |
 | `LEGACY_VSYSCALL_NONE` | n | n |
 | `UID16` | y | y |
-| `USELIB` | y | n ⚠ |
+| `USELIB` | y | y |
 | `SYSVIPC` | y | y |
 | `NR_CPUS` | 8192 | 8192 |
 | `HZ` | 250 | 1000 |
-| `PREEMPT_NONE` | n | y |
-| `PREEMPT_VOLUNTARY` | y | n ⚠ |
+| `PREEMPT_NONE` | n | n |
+| `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
 | `TRANSPARENT_HUGEPAGE_ALWAYS` | n | n |
 | `TRANSPARENT_HUGEPAGE_MADVISE` | y | y |
@@ -5529,7 +4941,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `DEFAULT_SECURITY_SELINUX` | n | n |
 | `DEFAULT_SECURITY_APPARMOR` | y | y |
 | `DEFAULT_SECURITY_DAC` | n | n |
-| `LSM` | "lockdown,yama,integrity,apparmor" | "landlock,lockdown,yama,integrity,apparmor,bpf" |
+| `LSM` | "lockdown,yama,integrity,apparmor" | "landlock,lockdown,yama,integrity,apparmor" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
 | `SECURITY_DMESG_RESTRICT` | n | y |
@@ -5553,14 +4965,14 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `XFS_FS` | m | m |
 | `XFS_SUPPORT_V4` | – | y |
 | `BTRFS_FS` | m | m |
-| `REISERFS_FS` | m | n ⚠ |
+| `REISERFS_FS` | m | m |
 | `JFS_FS` | m | m |
 | `NFS_FS` | m | m |
 | `NFS_V2` | m | m |
 | `NFS_V3` | m | m |
 | `NFS_V4` | m | m |
-| `NFS_V4_1` | y | n ⚠ |
-| `NFS_V4_2` | y | – ⚠ |
+| `NFS_V4_1` | y | y |
+| `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
 | `NFSD_V2` | – | n |
 | `NFSD_V3` | y | – ⚠ |
@@ -5571,7 +4983,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `ISO9660_FS` | m | m |
 | `UDF_FS` | m | m |
 | `VFAT_FS` | y | y |
-| `NTFS_FS` | m | m |
+| `NTFS_FS` | m | n ⚠ |
 | `NTFS3_FS` | – | m |
 | `BLK_DEV_DM` | y | y |
 | `BLK_DEV_MD` | y | y |
@@ -5600,7 +5012,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `PARAVIRT` | y | y |
 | `KVM_GUEST` | y | y |
 | `XEN` | y | y |
-| `HYPERV` | m | y |
+| `HYPERV` | m | m |
 | `VMWARE_PVSCSI` | m | m |
 | `VMXNET3` | m | m |
 | `VBOXGUEST` | n | m |
