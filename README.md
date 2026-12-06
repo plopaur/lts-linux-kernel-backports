@@ -134,8 +134,7 @@ from `kernel-install` can be removed; uninstalling the rpm removes it too.
   has a signed [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
   that ties it to this repository, the commit and the workflow run that built
   it. Check it on the recent machine with the GitHub CLI:
-  `gh attestation verify <file> --repo plopaur/lts-linux-kernel-backports`
-  (v6.12.120-2 and v6.12.120-3 have none).
+  `gh attestation verify <file> --repo plopaur/lts-linux-kernel-backports`.
 - The `grep ... | sha256sum -c -` check works with any coreutils.
   `sha256sum -c SHA256SUMS --ignore-missing` would be shorter, but
   `--ignore-missing` needs coreutils 8.25 or later, which wheezy (8.13),

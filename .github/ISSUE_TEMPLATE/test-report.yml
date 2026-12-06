@@ -20,7 +20,7 @@ body:
     attributes:
       label: Release
       description: The release tag the packages came from.
-      placeholder: v6.12.120-2
+      placeholder: v6.12.121-1
     validations:
       required: true
   - type: dropdown
