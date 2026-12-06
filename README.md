@@ -195,11 +195,8 @@ of the family, carried over to 6.12 (new options get their defaults), plus:
 - the options the old userspace needs (`REQUIRED_OPTS`, see below), no debug
   info and no BTF, no module compression, and modules signed at build time.
 
-`reference/rebase.py` builds the configs this way from the configs and module
-lists in [`reference/`](reference/README.md); `reference/REBASE.md` lists every
-option that differs from the distribution's config, and the modules that could
-not be carried over (with the reason). `reference/<distro>/NOTES.md` lists, per
-original kernel, what is missing in 6.12.
+How the configs are generated, and how to regenerate them, is described in
+[How the configs are generated](#how-the-configs-are-generated).
 
 So the defaults follow the distribution: e.g. HZ 250 and ORC unwinder on
 Debian, HZ 1000 and frame pointers on Ubuntu, `PREEMPT_VOLUNTARY` everywhere,
@@ -418,12 +415,83 @@ Distro-specific checks:
   legacy iptables, because firewalld uses nftables there. Stream 9 also checks
   `CGROUP_BPF`, which cgroup v2 (its default) needs for device control.
 
-When a new kernel series adds options, run with `--save-config` to write the
-resolved config back to `configs/<variant>.config`, then review and commit the
-diff. To rebuild the configs from the distributions' configs (after changing
-`REQUIRED_OPTS`, a fragment in `reference/fragments/` or `BASE_CONFIG`), run
-`python3 reference/rebase.py --src <unpacked 6.12 tree>` (see
-[`reference/README.md`](reference/README.md)).
+## How the configs are generated
+
+`configs/<variant>.config` is not written by hand. `reference/rebase.py`
+generates it from the kernels the distributions ship themselves, so that the
+new kernel can replace them without surprises.
+
+**Input** (all in [`reference/`](reference/README.md), kept in the repository):
+
+- the config and module list of the last kernel of every supported release
+  and of its newest backport/HWE series (`reference/<distro>/<arch>/`),
+  downloaded by `reference/fetch.sh` from the URLs in `reference/sources.tsv`
+  and checked against `reference/SHA256SUMS`;
+- `BASE_CONFIG` in `variants/<variant>.conf`: the newest of these configs in
+  the variant's family (Debian 12's 6.12 for `deb`, Ubuntu 24.04's 6.8 for
+  `ubuntu`, Debian 12's 6.1 686-pae for `deb-686-pae`, CentOS Stream 9's 5.14
+  for `el`);
+- `REQUIRED_OPTS` of the variant's distros (`distros/*.conf`);
+- `reference/fragments/`: `common.config` (no debug info and no BTF, modules
+  signed at build time with a fresh key, no distribution keys),
+  `<variant>.config` for a single variant, and `hypervisor.config` (guest
+  drivers for KVM/virtio, Hyper-V, VMware, VirtualBox, Xen and the clouds).
+
+**Steps**, per variant, in an unpacked tree of the new kernel:
+
+1. `make olddefconfig` on the base config: it is carried over to the new
+   kernel, and options that are new there get their Kconfig defaults.
+2. `REQUIRED_OPTS` and the fragments `common.config` and `<variant>.config`
+   are set exactly.
+3. Every module that any reference kernel of the variant's distros had and
+   that still exists (also under a new name, see `reference/renamed.tsv`) and
+   every option of `hypervisor.config` is raised to at least a module;
+   nothing is lowered.
+4. Options these depend on (menus, buses) are enabled, following the
+   `depends on` and `select` lines of the Kconfig files, and everything is
+   resolved again with `make olddefconfig`, until nothing changes.
+
+It never changes a choice of the distribution (CPU type, preemption model,
+HZ, ...), never turns off an option the distribution has on (the module that
+would do so is left out), and never enables options that change how every
+machine boots or are meant for test builds (IOMMU, extra x86 platforms, EISA,
+device tree, `COMPILE_TEST`, ...; `NEVER` in `rebase.py`).
+
+**Output:**
+
+- `configs/<variant>.config`: the resolved config, used as is by `build.sh`;
+- `reference/REBASE.md`: per variant every option that differs from the
+  distribution's config, and every module that could not be carried over, with
+  the reason (mostly drivers built only for 32-bit x86 or other architectures,
+  and broken ones);
+- `reference/<distro>/NOTES.md` (from `reference/compare.py`): per original
+  kernel, its modules that are missing in the new kernel and why (removed
+  upstream: `reference/removed.tsv`), and its options the variant does not have.
+
+**When to regenerate:**
+
+- A new point release of the series (6.12.x): nothing to do. `build.sh` runs
+  `make olddefconfig` on every build, and the compatibility checks catch a
+  change that matters.
+- After changing `REQUIRED_OPTS`, a fragment or `BASE_CONFIG`, or after adding
+  a reference kernel (a line in `reference/sources.tsv`, then
+  `reference/fetch.sh <distro>`).
+- For a new LTS series: unpack it, regenerate, and add the modules it dropped
+  or renamed to `reference/removed.tsv` or `reference/renamed.tsv`.
+
+```sh
+tar -xf downloads/linux-6.12.121.tar.xz -C /tmp       # any unpacked tree of the series
+python3 reference/rebase.py --src /tmp/linux-6.12.121  # all variants, or name some
+python3 reference/compare.py --src /tmp/linux-6.12.121 # rewrites the NOTES.md files
+./build.sh -V deb --config-only                        # compatibility checks, per variant
+git diff configs/ reference/REBASE.md                  # review, then commit
+```
+
+Both scripts need only Python 3 and the kernel tree; `make olddefconfig` runs
+with the host gcc, also for the 32-bit variant. `build.sh --save-config` still
+writes the config resolved by a build back to `configs/<variant>.config`, e.g.
+to take over the defaults of a new compiler, but a later `rebase.py` run
+replaces it.
 
 ## Adding a distro
 
