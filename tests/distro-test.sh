@@ -60,7 +60,10 @@ esac
 variant=""
 for v in $VARIANT; do
     load_variant "$v"
-    [ "$kver" != "${kver%%-*}$LOCALVERSION" ] || variant=$v
+    # Also a build with an extra (extras/<name>.config): <version><suffix>-<name>.
+    for x in "" $(list_extras); do
+        [ "$kver" != "${kver%%-*}$LOCALVERSION${x:+-$x}" ] || variant=$v
+    done
 done
 [ -n "$variant" ] || die "$(basename "$pkg") ($kver) is not from a variant of $distro ($VARIANT)"
 load_variant "$variant"

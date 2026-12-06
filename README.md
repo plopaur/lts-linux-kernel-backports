@@ -554,6 +554,39 @@ TITLE="Foo Linux 1-3"         # heading in the release notes (which distros)
 # IGNORE_OPTS=(CONFIG_...)    # distro checks that do not apply to this arch
 ```
 
+## Extras
+
+An extra adds a few options on top of a variant's config for a handful of
+users, without changing `configs/` or the releases: it is built only on request
+and never published as a release. Each one is a fragment
+`extras/<name>.config` with a `# Variants:` line naming the variants it is
+for. The kernel gets a name of its own, `<version><variant suffix>-<name>`
+(e.g. `6.12.121-plopaur-lts-deb-binder`), so its packages install next to the
+release kernels and an update of one never replaces the other.
+
+| Extra | Variants | What it adds |
+|---|---|---|
+| `binder` | `deb` | Android binder IPC and binderfs, built in (Debian/Ubuntu ship it as the module `binder_linux`, which needs their own patch), no device created at boot: for Waydroid |
+
+**binder caveat:** binderfs can be mounted inside a user namespace, so on a
+system that allows unprivileged user namespaces (Debian 11 and later by
+default) every local user can reach the binder code, which has had serious
+security holes. Meant for desktops running Waydroid, not for production
+servers. Users of an extra get no automatic updates: each new kernel is a new
+run.
+
+```sh
+./build.sh -x binder -d debian-bullseye-11              # locally
+gh workflow run build.yml -f extra=binder -f distros=debian-bullseye-11   # in CI
+```
+
+The CI run builds only the variants of the extra (the other variants of the
+given distros are skipped), runs the same tests and keeps the packages as
+workflow artifacts for 30 days (download needs a GitHub login), named
+`linux-<version>-<variant>-<extra>`. `release=true` is ignored with a warning.
+A new extra also needs its name in the `extra` options of
+`.github/workflows/build.yml`.
+
 ## CI and releases
 
 `.github/workflows/build.yml` builds the variants needed by all distros (or,
@@ -593,6 +626,7 @@ gh workflow run build.yml -f version=6.12.120
 gh workflow run build.yml -f distros="centos-7 centos-stream-9"  # only these targets (builds el only)
 gh workflow run build.yml -f release=true                   # build and publish a release
 gh workflow run build.yml -f release=true -f revision=2     # re-release the same version
+gh workflow run build.yml -f extra=binder -f distros=debian-bullseye-11  # an extra, no release
 gh workflow disable build.yml                               # turn it off (enable: turn it on)
 ```
 
@@ -607,6 +641,7 @@ lib/deb.sh        .deb packaging
 lib/rpm.sh        .rpm packaging (CentOS 7 and later)
 configs/          kernel configs per variant (deb, ubuntu, deb-686-pae, el), generated
 variants/         per-variant settings: format, kernel suffix, config
+extras/           option fragments built only on request, never released (binder)
 distros/          per-distro settings: variant, compatibility checks, test image
 tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or i686+PAE)
 tests/distro-test.sh  boots a built kernel with a distro's real userspace in QEMU

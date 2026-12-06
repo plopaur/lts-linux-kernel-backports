@@ -36,3 +36,23 @@ check_required() {
     [ "$failed" = 0 ] || die "compatibility check failed; adjust configs/ or the distro's REQUIRED_OPTS"
     log "compatibility options OK (${#} checked)"
 }
+
+# apply_extra <srcdir> <fragment>: set the options of an extra on top of the
+# variant's config and check that every one of them stuck.
+apply_extra() {
+    local src=$1 frag=$2 opts=() opt name
+    log "applying extra $(basename "$frag" .config)"
+    # CONFIG_X=v and "# CONFIG_X is not set" lines, as CONFIG_X=v / CONFIG_X=n
+    mapfile -t opts < <(sed -n 's/^\(CONFIG_[A-Za-z0-9_]*=.*\)$/\1/p
+                                s/^# \(CONFIG_[A-Za-z0-9_]*\) is not set$/\1=n/p' "$frag")
+    for opt in "${opts[@]}"; do
+        name=${opt%%=*}
+        sed -i "/^$name=/d; /^# $name is not set\$/d" "$src/.config"
+        case $opt in
+            *=n) echo "# $name is not set" ;;
+            *)   echo "$opt" ;;
+        esac >> "$src/.config"
+    done
+    make -C "$src" -s olddefconfig
+    check_required "$src" "${opts[@]}"
+}

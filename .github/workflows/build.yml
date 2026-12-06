@@ -11,6 +11,11 @@ name: Build kernel packages
 # If one does, nothing is built (the run takes seconds). If not, it builds
 # revision 1 and publishes a GitHub Release with all packages. Manual runs
 # always build and publish a release only when "release" is ticked.
+#
+# Extras: a manual run with "extra" (e.g. binder) also applies
+# extras/<extra>.config, builds only the variants the extra is meant for, adds
+# -<extra> to the kernel name and never publishes a release; the packages are
+# only workflow artifacts.
 # Turn off/on with: gh workflow disable build.yml / gh workflow enable build.yml
 on:
   workflow_dispatch:
@@ -30,9 +35,14 @@ on:
         description: "Space-separated distros (empty = all)"
         default: ""
       release:
-        description: "Publish a GitHub Release with the packages"
+        description: "Publish a GitHub Release with the packages (never with an extra)"
         type: boolean
         default: false
+      extra:
+        description: "Extra on top of the variant config (extras/*.config), built on request, never released"
+        type: choice
+        options: ["none", "binder"]   # one per extras/<name>.config
+        default: "none"
   schedule:
     # Every 3 hours from 05:37 to 20:37 UTC. kernel.org publishes stable releases
     # between about 04:00 and 19:00 UTC (6.12.77-6.12.121, Mar-Dec 2026: mostly
@@ -65,6 +75,7 @@ jobs:
       revision: ${{ steps.v.outputs.revision }}
       distros: ${{ steps.d.outputs.distros }}
       matrix: ${{ steps.d.outputs.matrix }}
+      extra: ${{ steps.d.outputs.extra }}
       build: ${{ steps.check.outputs.build }}
       release: ${{ steps.check.outputs.release }}
       tag: ${{ steps.check.outputs.tag }}
@@ -85,7 +96,12 @@ jobs:
       - id: d
         env:
           WANTED: ${{ inputs.distros }}
+          EXTRA: ${{ inputs.extra }}
         run: |
+          # "none" (and scheduled runs, without inputs): no extra.
+          [ "$EXTRA" != none ] || EXTRA=""
+          echo "extra=$EXTRA" >> "$GITHUB_OUTPUT"
+          [ -z "$EXTRA" ] || echo "Extra: $EXTRA (no release)" >> "$GITHUB_STEP_SUMMARY"
           # Empty (also in scheduled runs) or "all": every distro.
           wanted=$WANTED
           { [ -z "$wanted" ] || [ "$wanted" = all ]; } && wanted=$(./build.sh --list)
@@ -97,6 +113,7 @@ jobs:
           # One build job per variant: {"include":[{variant,format,suffix,distros,title}, ...]}
           args=()
           for d in $wanted; do args+=(-d "$d"); done
+          [ -z "$EXTRA" ] || args+=(-x "$EXTRA")
           matrix=$(./build.sh --print-variants "${args[@]}" | jq -Rsc '
             split("\n") | map(select(length > 0) | split("\t")
               | {variant: .[0], format: .[1], suffix: .[2], distros: .[3], title: .[4]}) | {include: .}')
@@ -109,6 +126,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
           WANT_RELEASE: ${{ inputs.release }}
+          EXTRA: ${{ steps.d.outputs.extra }}
           VERSION: ${{ steps.v.outputs.version }}
           TAG: v${{ steps.v.outputs.version }}-${{ steps.v.outputs.revision }}
         run: |
@@ -127,6 +145,10 @@ jobs:
           else
             build=true
             release=${WANT_RELEASE:-false}
+            if [ -n "$EXTRA" ] && [ "$release" = true ]; then
+              echo "::warning::builds with an extra ($EXTRA) are never released; building without release"
+              release=false
+            fi
             if [ "$release" = true ] && [ "$exists" = true ]; then
               echo "::error::release $TAG already exists; use another revision"
               exit 1
@@ -219,9 +241,11 @@ jobs:
           REVISION: ${{ needs.resolve.outputs.revision }}
           DISTROS: ${{ matrix.distros }}
           VARIANT: ${{ matrix.variant }}
+          EXTRA: ${{ needs.resolve.outputs.extra }}
         run: |
           args=()
           for d in $DISTROS; do args+=(-d "$d"); done
+          [ -z "$EXTRA" ] || args+=(-x "$EXTRA")
           # -V: these distros may also list other variants, built in their own jobs.
           ./build.sh "${args[@]}" -V "$VARIANT" -v "$VERSION" -r "$REVISION"
 
@@ -279,7 +303,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: distro-boot-logs-${{ needs.resolve.outputs.version }}-${{ matrix.variant }}
+          name: distro-boot-logs-${{ needs.resolve.outputs.version }}-${{ matrix.variant }}${{ needs.resolve.outputs.extra && format('-{0}', needs.resolve.outputs.extra) || '' }}
           path: distro-logs/
           if-no-files-found: ignore
           retention-days: 14
@@ -302,7 +326,7 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: linux-${{ needs.resolve.outputs.version }}-${{ matrix.variant }}
+          name: linux-${{ needs.resolve.outputs.version }}-${{ matrix.variant }}${{ needs.resolve.outputs.extra && format('-{0}', needs.resolve.outputs.extra) || '' }}
           path: |
             out/${{ matrix.variant }}/*.deb
             out/${{ matrix.variant }}/*.rpm

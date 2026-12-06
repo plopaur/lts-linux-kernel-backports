@@ -20,6 +20,9 @@ Usage: $(basename "$0") [options]
                         distros of the same variant are compiled only once
   -V, --variant NAME    build only this variant of the selected distros, repeatable
                         (default: every variant the distros list)
+  -x, --extra NAME      also apply extras/NAME.config (e.g. binder) and add
+                        -NAME to the kernel name; only for the variants the
+                        extra names, the others are skipped
   -f, --format FMT      deb|rpm, overrides the variant's PKG setting
   -j, --jobs N          parallel make jobs (default: nproc)
   -r, --revision N      package revision, e.g. 6.12.119-N (default: 1)
@@ -34,6 +37,7 @@ Usage: $(basename "$0") [options]
 
 Distros:  $(list_distros | tr '\n' ' ')
 Variants: $(list_variants | tr '\n' ' ')
+Extras:   $(list_extras | tr '\n' ' ')
 EOF
 }
 
@@ -42,6 +46,7 @@ VERSION=""
 DISTROS=()
 ONLY_VARIANTS=()
 FORMAT=""
+EXTRA=""
 JOBS=$(nproc)
 REVISION=1
 VERIFY=1
@@ -56,6 +61,7 @@ while [ $# -gt 0 ]; do
         -v|--version)   VERSION=${2:?}; shift ;;
         -d|--distro)    DISTROS+=("${2:?}"); shift ;;
         -V|--variant)   ONLY_VARIANTS+=("${2:?}"); shift ;;
+        -x|--extra)     EXTRA=${2:?}; shift ;;
         -f|--format)    FORMAT=${2:?}; shift ;;
         -j|--jobs)      JOBS=${2:?}; shift ;;
         -r|--revision)  REVISION=${2:?}; shift ;;
@@ -91,6 +97,19 @@ for d in "${DISTROS[@]}"; do
     done
 done
 [ ${#VARIANTS[@]} -gt 0 ] || die "none of the selected distros uses variant(s) ${ONLY_VARIANTS[*]}"
+
+if [ -n "$EXTRA" ]; then
+    extra_for=$(extra_variants "$EXTRA")
+    kept=()
+    for v in "${VARIANTS[@]}"; do
+        case " $extra_for " in
+            *" $v "*) kept+=("$v") ;;
+            *) log "skipping variant $v: extra $EXTRA is only for: $extra_for" ;;
+        esac
+    done
+    [ ${#kept[@]} -gt 0 ] || die "extra $EXTRA is only for variant(s) $extra_for, none of them selected"
+    VARIANTS=("${kept[@]}")
+fi
 
 if [ "$PRINT_VARIANTS" = 1 ]; then
     for v in "${VARIANTS[@]}"; do
@@ -143,6 +162,7 @@ for v in "${VARIANTS[@]}"; do
     use_baseline_gcc "${CROSS_COMPILE}gcc" "$MARCH"
     src=$(extract_kernel "$VERSION" "$v")
     apply_config "$src" "$cfg"
+    [ -z "$EXTRA" ] || apply_extra "$src" "$EXTRA_DIR/$EXTRA.config"
     for d in ${VARIANT_DISTROS[$v]}; do
         load_distro "$d"
         log "checking compatibility options for $d"

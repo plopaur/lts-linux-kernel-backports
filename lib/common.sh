@@ -10,6 +10,7 @@ OUT_DIR=${OUT_DIR:-$ROOT_DIR/out}
 CONFIG_DIR=$ROOT_DIR/configs
 DISTRO_DIR=$ROOT_DIR/distros
 VARIANT_DIR=$ROOT_DIR/variants
+EXTRA_DIR=$ROOT_DIR/extras
 
 log()  { printf '\033[1;34m==>\033[0m %s\n' "$*" >&2; }
 warn() { printf '\033[1;33mWARN:\033[0m %s\n' "$*" >&2; }
@@ -58,9 +59,27 @@ load_variant() {
     # shellcheck source=/dev/null
     . "$file"
     [ -n "$LOCALVERSION" ] || die "variant '$name' sets no LOCALVERSION"
+    # An extra (extras/<name>.config, build.sh -x) gets a kernel name of its own.
+    [ -z "${EXTRA:-}" ] || LOCALVERSION+="-$EXTRA"
     CONFIG=${CONFIG:-$CONFIG_DIR/$name.config}
     case $CONFIG in /*) ;; *) CONFIG=$ROOT_DIR/$CONFIG ;; esac
     [ -f "$CONFIG" ] || die "config file '$CONFIG' for variant '$name' not found"
+}
+
+# List all extra names (basename of extras/*.config).
+list_extras() {
+    local f
+    for f in "$EXTRA_DIR"/*.config; do
+        [ -e "$f" ] || continue
+        basename "$f" .config
+    done
+}
+
+# extra_variants <extra>: the variants an extra is meant for (its "# Variants:" line).
+extra_variants() {
+    local file=$EXTRA_DIR/$1.config
+    [ -f "$file" ] || die "unknown extra '$1' (available: $(list_extras | tr '\n' ' '))"
+    sed -n 's/^# Variants: *//p' "$file"
 }
 
 # use_baseline_gcc <compiler> <march>
