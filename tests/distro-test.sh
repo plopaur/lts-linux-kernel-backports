@@ -11,7 +11,9 @@
 # package from <package-dir> (linux-image-*.deb or kernel-*.rpm, whatever the
 # distro's variant produces) with the distro's own tools, builds the initrd and
 # adds a boot hook (rc.local) that prints
-# "LTS-BOOT-OK <uname -r>" and powers off. The container's file system becomes
+# "LTS-BOOT-OK <uname -r>" and powers off. The hook reports on a second serial
+# port (ttyS1): on the console (ttyS0) kernel and systemd messages can split
+# its lines. Its report is appended to the console log. The container's file system becomes
 # an ext4 disk (mke2fs -d, no root needed), which QEMU boots with the installed
 # kernel and initrd. 64-bit kernels run under KVM when /dev/kvm is accessible,
 # 32-bit kernels are emulated (TCG): under nested KVM on AMD hosts (e.g. the
@@ -138,7 +140,7 @@ cp "/boot/vmlinuz-$KVER" /boot/lts-test-vmlinuz
 
 cat > /usr/local/sbin/lts-boot-ok <<'HOOK'
 #!/bin/sh
-# Boot test hook: report success on the serial console and power off.
+# Boot test hook: report success on the second serial port and power off.
 {
     echo "LTS-BOOT-OK $(uname -r)"
     if command -v systemctl >/dev/null 2>&1; then
@@ -207,7 +209,7 @@ cat > /usr/local/sbin/lts-boot-ok <<'HOOK'
             [ -n "$(ls /sys/bus/vmbus/devices 2>/dev/null)" ]; say vmbus $?
             drv vmbus hv_balloon ;;
     esac
-} > /dev/ttyS0 2>&1
+} > /dev/ttyS1 2>&1
 sync
 poweroff -f
 HOOK
@@ -267,10 +269,12 @@ boot() {
     # the early dmesg lines for the "Hypervisor detected" check.
     timeout "${TEST_TIMEOUT:-1200}" "$qemu" "${accel[@]}" -cpu "$bcpu" -m 2048 -smp 2 \
         -nographic -no-reboot -kernel "$work/boot/lts-test-vmlinuz" \
-        -initrd "$work/boot/lts-test-initrd" "$@" \
+        -initrd "$work/boot/lts-test-initrd" -serial mon:stdio -serial "file:$work/$name.hook" "$@" \
         -append "root=$root rw console=ttyS0 panic=-1 selinux=0 net.ifnames=0 lts.platform=$name log_buf_len=4M" \
         </dev/null > "$work/$name.log" 2>&1 || true
     tr -d '\r' < "$work/$name.log" > "$work/$name.txt"
+    # The hook's report (ttyS1), after the console output.
+    { echo "--- boot hook report (ttyS1) ---"; tr -d '\r' < "$work/$name.hook"; } >> "$work/$name.txt" 2>/dev/null || true
     # TEST_LOG=<file> keeps the console output (CI uploads it).
     if [ -n "${TEST_LOG:-}" ]; then
         if [ "$name" = kvm ]; then cp "$work/$name.txt" "$TEST_LOG"
