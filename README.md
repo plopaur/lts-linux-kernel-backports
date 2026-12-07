@@ -491,9 +491,10 @@ finds no root disk (see [Hyper-V and Azure](#hyper-v-and-azure)), and QEMU
 cannot boot that path itself.
 
 With `TEST_HYPERV=1` (not yet in CI) a 64-bit kernel boots a second time, under
-KVM with Hyper-V enlightenments (`-cpu host,hv-relaxed,...,hv-synic,hv-stimer,...`)
+KVM with Hyper-V enlightenments (`-cpu host,kvm=off,hv-relaxed,...,hv-synic,hv-stimer,...`)
 and QEMU's VMBus with a Hyper-V balloon (`-device vmbus-bridge -device
-hv-balloon`). The hook then checks that the kernel detected Hyper-V, offers the
+hv-balloon`). `kvm=off` hides KVM's own signature, which Linux would otherwise
+prefer to Hyper-V's. The hook then checks that the kernel detected Hyper-V, offers the
 `hyperv_clocksource_tsc_page` clocksource, found devices on the VMBus and bound
 `hv_balloon` to the balloon (loaded by the distro's udev when it is a module).
 A failed check fails the test; the console log goes to

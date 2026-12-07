@@ -273,17 +273,21 @@ fi
 # Second boot on the same disk, with the Hyper-V enlightenments the Linux
 # Hyper-V code uses (VMBus needs SynIC and VP index, its timers stimer) and
 # QEMU's VMBus with a balloon device; log_buf_len keeps early dmesg lines.
+# kvm=off hides KVM's own CPUID signature: with both offered, Linux takes the
+# one at the higher CPUID leaf, which is KVM's (0x40000100, Hyper-V 0x40000000).
 log "booting $kver with $distro userspace on QEMU's Hyper-V emulation"
-hv="hv-relaxed,hv-vapic,hv-spinlocks=0x1fff,hv-vpindex,hv-runtime,hv-time,hv-synic"
-hv="$hv,hv-stimer,hv-tlbflush,hv-ipi,hv-frequencies,hv-reset,hv-crash"
+hv="kvm=off,hv-relaxed,hv-vapic,hv-spinlocks=0x1fff,hv-vpindex,hv-runtime,hv-time"
+hv="$hv,hv-synic,hv-stimer,hv-tlbflush,hv-ipi,hv-frequencies,hv-reset,hv-crash"
 boot hyperv "$cpu,$hv" "lts.hyperv log_buf_len=4M" -device vmbus-bridge -device hv-balloon
 if ! grep -aq "^LTS-BOOT-OK $kver" "$work/hyperv.txt"; then
     tail -n 60 "$work/hyperv.txt" >&2
     die "distro test FAILED: $distro did not finish booting $kver on QEMU's Hyper-V emulation (console above)"
 fi
-grep -a '^LTS-HYPERV ' "$work/hyperv.txt" | sed 's/^LTS-HYPERV /Hyper-V: /' >&2 || true
-if [ "$(grep -ac '^LTS-HYPERV ' "$work/hyperv.txt")" -ne 4 ] ||
-   grep -aq '^LTS-HYPERV [a-z_]* missing' "$work/hyperv.txt"; then
+# Not anchored: systemd's status line can end up in front of a hook line.
+grep -ao 'LTS-HYPERV [a-z_]* .*' "$work/hyperv.txt" > "$work/hyperv.res" || true
+sed 's/^LTS-HYPERV /Hyper-V: /' "$work/hyperv.res" >&2
+if [ "$(wc -l < "$work/hyperv.res")" -ne 4 ] ||
+   grep -q '^LTS-HYPERV [a-z_]* missing' "$work/hyperv.res"; then
     die "distro test FAILED: $distro boots $kver on QEMU's Hyper-V emulation, but a Hyper-V check failed"
 fi
 log "Hyper-V test passed: $kver detects Hyper-V and binds hv_balloon on QEMU's VMBus"
