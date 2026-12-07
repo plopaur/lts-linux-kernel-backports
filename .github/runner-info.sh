@@ -28,9 +28,19 @@ elif j=$(get -H Metadata:true 'http://169.254.169.254/metadata/instance?api-vers
     pubip_md=$(jq -r '.network.interface[0].ipv4.ipAddress[0].publicIpAddress // empty' <<<"$j")
 fi
 # The image's apt mirror names the cloud even when the metadata service is blocked.
-mirror=$(grep -ohE 'https?://[^ /]*archive\.ubuntu\.com' \
-             /etc/apt/sources.list.d/*.sources /etc/apt/sources.list 2>/dev/null | head -n 1)
+# GitHub's images point apt at a mirror list (URIs: mirror+file:/etc/apt/apt-mirrors.txt,
+# first line = highest priority); follow such references.
+apt=${APT_DIR:-/etc/apt}
+srcs=$(cat "$apt"/sources.list "$apt"/sources.list.d/*.list "$apt"/sources.list.d/*.sources \
+           2>/dev/null | grep -v '^[[:space:]]*#')
+while read -r f; do
+    [ -z "$f" ] || srcs+=$'\n'$(cat "$f" 2>/dev/null)
+done < <(grep -oE 'mirror\+file:[^[:space:]]+' <<<"$srcs" | sed 's/^mirror+file://' | sort -u)
+mirror=$(grep -oE 'https?://[^[:space:]/]*archive\.ubuntu\.com' <<<"$srcs" | head -n 1)
+[ -n "$mirror" ] || mirror=$(grep -oE 'https?://[^[:space:]/]+' <<<"$srcs" | head -n 1)
 mirror=${mirror#*://}
+# Unknown: show what apt is configured with, to fix this for the next run.
+[ -n "$mirror" ] || mirror="? ($(grep -E '^(URIs:|deb )' <<<"$srcs" | sort -u | head -n 3 | xargs))"
 if [ -z "$cloud" ]; then
     case $mirror in
         *.ec2.*)  cloud="aws (mirror)" region=${mirror%%.ec2.*} ;;
