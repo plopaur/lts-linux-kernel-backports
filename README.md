@@ -26,13 +26,13 @@ and keep the distribution's own kernel installed as a fallback.
 
 | Distro                  | VMware | KVM | Bare metal | VMware 32-bit | KVM 32-bit | Bare metal 32-bit |
 |-------------------------|:------:|:---:|:----------:|:-------------:|:----------:|:-----------------:|
-| Debian 7 "wheezy"       | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/4) |     |            |               |            |                   |
+| Debian 7 "wheezy"       | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/7) |     |            |               |            |                   |
 | Debian 8 "jessie"       |        |     |            |               |            |                   |
 | Debian 9 "stretch"      |        |     |            |               |            |                   |
-| Debian 10 "buster"      | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/5) |     |            |               |            |                   |
+| Debian 10 "buster"      | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/8) |     |            |               |            |                   |
 | Debian 11 "bullseye"    |        |     |            |               |            |                   |
 | Debian 12 "bookworm"    |        |     |            |               |            |                   |
-| Ubuntu 14.04 "trusty"   | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/6) |     |            |               |            |                   |
+| Ubuntu 14.04 "trusty"   | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/9) |     |            |               |            |                   |
 | Ubuntu 16.04 "xenial"   |        |     |            |               |            |                   |
 | Ubuntu 18.04 "bionic"   |        |     |            |               |            |                   |
 | Ubuntu 20.04 "focal"    |        |     |            |       –       |     –      |         –         |
