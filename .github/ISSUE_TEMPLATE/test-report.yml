@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing! Positive reports become a ✅ in the test table of the README.
+        Thanks for testing! Positive reports become a ✅ (64-bit) or ☑️ (32-bit) in the test table of the README.
         Please test on a non-critical system first and keep the distribution's own kernel installed.
   - type: input
     id: distro

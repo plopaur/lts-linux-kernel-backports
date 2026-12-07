@@ -24,29 +24,30 @@ and keep the distribution's own kernel installed as a fallback.
 
 ## Distros and tests
 
-| Distro                  | VMware | KVM | Bare metal | VMware 32-bit | KVM 32-bit | Bare metal 32-bit |
-|-------------------------|:------:|:---:|:----------:|:-------------:|:----------:|:-----------------:|
-| Debian 7 "wheezy"       | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/7) |     |            |               |            |                   |
-| Debian 8 "jessie"       |        |     |            |               |            |                   |
-| Debian 9 "stretch"      |        |     |            |               |            |                   |
-| Debian 10 "buster"      | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/8) |     |            |               |            |                   |
-| Debian 11 "bullseye"    |        |     |            |               |            |                   |
-| Debian 12 "bookworm"    |        |     |            |               |            |                   |
-| Ubuntu 14.04 "trusty"   | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/9) |     |            |               |            |                   |
-| Ubuntu 16.04 "xenial"   |        |     |            |               |            |                   |
-| Ubuntu 18.04 "bionic"   |        |     |            |               |            |                   |
-| Ubuntu 20.04 "focal"    |        |     |            |       –       |     –      |         –         |
-| Ubuntu 22.04 "jammy"    |        |     |            |       –       |     –      |         –         |
-| Ubuntu 24.04 "noble"    |        |     |            |       –       |     –      |         –         |
-| CentOS 7                |        |     |            |       –       |     –      |         –         |
-| CentOS 8 / Stream 8     |        |     |            |       –       |     –      |         –         |
-| CentOS Stream 9         |        |     |            |       –       |     –      |         –         |
+| Distro                  | VMware | KVM | Hyper-V | Bare metal |
+|-------------------------|:------:|:---:|:-------:|:----------:|
+| Debian 7 "wheezy"       | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/7) |     |         |            |
+| Debian 8 "jessie"       |        |     |         |            |
+| Debian 9 "stretch"      |        |     |         |            |
+| Debian 10 "buster"      | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/8) |     |         |            |
+| Debian 11 "bullseye"    |        |     |         |            |
+| Debian 12 "bookworm"    |        |     |         |            |
+| Ubuntu 14.04 "trusty"   | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/9) |     |         |            |
+| Ubuntu 16.04 "xenial"   |        |     |         |            |
+| Ubuntu 18.04 "bionic"   |        |     |         |            |
+| Ubuntu 20.04 "focal"    |        |     |         |            |
+| Ubuntu 22.04 "jammy"    |        |     |         |            |
+| Ubuntu 24.04 "noble"    |        |     |         |            |
+| CentOS 7                |        |     |         |            |
+| CentOS 8 / Stream 8     |        |     |         |            |
+| CentOS Stream 9         |        |     |         |            |
 
-✅: someone installed a release (v6.12.120-2 or later) by hand on that
-distribution, in a VMware VM, a KVM/QEMU VM or on bare metal, and it booted
-and worked; the ✅ links to the test report where there is one. It stays until
-a later report says the distro broke. "–": there is no 32-bit build for that
-distro. In production use: Debian 7, Debian 10 and Ubuntu 14.04 (64-bit, VMware).
+✅ (64-bit) or ☑️ (32-bit): someone installed a release (v6.12.120-2 or
+later) by hand on that distribution, in a VMware, KVM/QEMU or Hyper-V/Azure
+VM or on bare metal, and it booted and worked; the mark links to the test
+report where there is one. It stays until a later report says the distro
+broke. Ubuntu 20.04 and later and CentOS have no 32-bit build. In
+production use: Debian 7, Debian 10 and Ubuntu 14.04 (64-bit, VMware).
 Tested a kernel? Please open a [test report](https://github.com/plopaur/lts-linux-kernel-backports/issues/new?template=test-report.yml),
 whether it works or not.
 
