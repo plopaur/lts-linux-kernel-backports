@@ -7,3 +7,4 @@
 *.changes
 *.tar.xz
 *.tar.sign
+__pycache__/
