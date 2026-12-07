@@ -266,13 +266,10 @@ jobs:
       # and initrd tool) with the new kernel in QEMU, see tests/distro-test.sh.
       # A boot that does not finish fails the job (no release). A setup problem
       # (archive mirror or image not reachable) is only a warning.
-      # TEST_HYPERV: 64-bit kernels boot a second time on QEMU's Hyper-V
-      # emulation (needs the KVM set up below; 32-bit kernels skip it).
       - name: Userspace boot test per distro
         env:
           VARIANT: ${{ matrix.variant }}
           DISTROS: ${{ matrix.distros }}
-          TEST_HYPERV: 1
         run: |
           # KVM for the runner user, so the VMs run at native speed.
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \

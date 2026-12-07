@@ -231,10 +231,11 @@ storage (`hv_storvsc`), network (`hv_netvsc`), keyboard, mouse, display,
 memory balloon, the integration services (`hv_utils`) and vsock. The 64-bit
 variants also have PCI passthrough and Accelerated Networking (`pci-hyperv`,
 `mana` for Azure's MANA network adapter). None of this has been booted on
-real Hyper-V. The [userspace boot test](#userspace-boot-test) boots the 64-bit
-kernels on QEMU's Hyper-V emulation, which covers Hyper-V detection, its
-clocksource, the VMBus and the balloon driver, but QEMU has no Hyper-V storage
-or network devices: for those the test only checks that `hv_vmbus` and
+real Hyper-V. The [userspace boot test](#userspace-boot-test) can boot the
+64-bit kernels on QEMU's Hyper-V emulation (`TEST_HYPERV=1`, not yet in CI),
+which covers Hyper-V detection, its clocksource, the VMBus and the balloon
+driver, but QEMU has no Hyper-V storage or network devices: for those the test
+only checks that `hv_vmbus` and
 `hv_storvsc` are built in or in the initrd; without them the VM finds no root
 disk. Test reports from Hyper-V or Azure are welcome.
 
@@ -487,7 +488,7 @@ The test also lists the initrd (`lsinitramfs`, `lsinitrd`) and fails if
 finds no root disk (see [Hyper-V and Azure](#hyper-v-and-azure)), and QEMU
 cannot boot that path itself.
 
-With `TEST_HYPERV=1` (set in CI) a 64-bit kernel boots a second time, under
+With `TEST_HYPERV=1` (not yet in CI) a 64-bit kernel boots a second time, under
 KVM with Hyper-V enlightenments (`-cpu host,hv-relaxed,...,hv-synic,hv-stimer,...`)
 and QEMU's VMBus with a Hyper-V balloon (`-device vmbus-bridge -device
 hv-balloon`). The hook then checks that the kernel detected Hyper-V, offers the
