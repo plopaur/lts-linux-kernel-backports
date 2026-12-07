@@ -723,6 +723,14 @@ the compiler and with it the CPU level and the gcc needed for external modules
 (see [CPU level](#cpu-level)), so a new image is a deliberate change. Actions
 are pinned to commit SHAs; Dependabot proposes updates monthly.
 
+Every job of every workflow starts with `.github/runner-info.sh`, which logs
+where it runs: cloud, region and instance type (from the metadata service or
+the image's apt mirror; GitHub's runners run on AWS and Azure), public and
+local IP addresses, CPU model, cores and GHz, memory, free disk space, KVM,
+runner name and image version, and adds one row to the run summary. It is
+there to analyse failures that may depend on the runner, such as the
+`HTTP 403` when publishing a release.
+
 ### Releases
 
 The workflow runs every 3 hours from 05:37 to 20:37 UTC. kernel.org publishes
