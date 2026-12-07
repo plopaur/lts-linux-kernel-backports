@@ -58,23 +58,45 @@ fetch_kernel() {
 # is in the keyring. KERNEL_SIGNING_KEYS (space-separated) overrides the list.
 KERNEL_SIGNING_KEYS=${KERNEL_SIGNING_KEYS:-"ABAF11C65A2970B130ABE3C479BE3E4300411886 647F28654894E3BD457199BE38DBBDC86092693E"}
 
+# The public keys themselves come with the repository (exported from WKD,
+# primary fingerprints checked against the list above), so a build does not
+# depend on WKD lookups, which sometimes time out on CI runners.
+KERNEL_KEYS_FILE=${KERNEL_KEYS_FILE:-$ROOT_DIR/keys/kernel.org.asc}
+
+# Fetch the current kernel.org keys via WKD (fallback for keys the file lacks).
+locate_keys_wkd() {
+    local try
+    for try in 1 2 3 4 5; do
+        log "importing kernel.org release keys via WKD (attempt $try of 5)"
+        gpg --auto-key-locate clear,wkd --locate-keys torvalds@kernel.org gregkh@kernel.org \
+            >/dev/null && return 0
+        [ "$try" = 5 ] || sleep $((try * 10))
+    done
+    warn "could not fetch the kernel.org release keys via WKD"
+    return 1
+}
+
+# Print gpg's status lines for the signature $2 of the tarball $1.
+gpg_verify() {
+    xz -dc "$1" | LC_ALL=C gpg --batch --status-fd 1 --verify "$2" - 2>/dev/null || true
+}
+
 verify_kernel() {
-    local tarball=$1 sig=$2
-    # Make sure the kernel.org release signing keys are available.
-    if ! gpg --list-keys torvalds@kernel.org gregkh@kernel.org >/dev/null 2>&1; then
-        # WKD lookups sometimes time out on CI runners; try a few times.
-        local try
-        for try in 1 2 3 4 5; do
-            log "importing kernel.org release keys via WKD (attempt $try of 5)"
-            gpg --auto-key-locate clear,wkd --locate-keys torvalds@kernel.org gregkh@kernel.org \
-                >/dev/null && break
-            [ "$try" = 5 ] && die "could not import kernel.org signing keys (use --no-verify to skip)"
-            sleep $((try * 10))
-        done
+    local tarball=$1 sig=$2 status fpr
+    # shellcheck disable=SC2086
+    if ! gpg --batch --list-keys $KERNEL_SIGNING_KEYS >/dev/null 2>&1; then
+        log "importing kernel.org release keys from ${KERNEL_KEYS_FILE#"$ROOT_DIR"/}"
+        gpg --batch --quiet --import "$KERNEL_KEYS_FILE" \
+            || die "could not import $KERNEL_KEYS_FILE (use --no-verify to skip)"
     fi
     log "verifying signature of $(basename "$tarball")"
-    local status fpr
-    status=$(xz -dc "$tarball" | LC_ALL=C gpg --batch --status-fd 1 --verify "$sig" - 2>/dev/null) || true
+    status=$(gpg_verify "$tarball" "$sig")
+    # Signed by a key the keyring lacks, or one that has expired or been revoked
+    # since keys/kernel.org.asc was exported: refresh via WKD and try once more.
+    if grep -qE '^\[GNUPG:\] (ERRSIG|NO_PUBKEY|EXPKEYSIG|REVKEYSIG) ' <<<"$status" &&
+       locate_keys_wkd; then
+        status=$(gpg_verify "$tarball" "$sig")
+    fi
     # VALIDSIG <fpr> <date> <timestamp> <expire> <version> <reserved> <pubkey-algo>
     #          <hash-algo> <class> <primary-key-fpr>: the last field names the key.
     fpr=$(sed -n 's/^\[GNUPG:\] VALIDSIG .* \([0-9A-F]\{40\}\)$/\1/p' <<<"$status" | head -n1)

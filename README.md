@@ -363,8 +363,10 @@ What it does:
    `https://www.kernel.org/releases.json`; if the series has dropped out of that
    list, it falls back to the `cdn.kernel.org` directory index.
 2. Downloads the tarball into `downloads/` (cached) and checks its GPG
-   signature. The kernel.org keys of Linus Torvalds and Greg Kroah-Hartman are
-   imported via WKD the first time. Only a signature by one of their keys counts:
+   signature. The kernel.org keys of Linus Torvalds and Greg Kroah-Hartman come
+   with the repository (`keys/kernel.org.asc`) and are imported the first time;
+   if the signing key is missing from it or has expired, they are refreshed via
+   WKD. Only a signature by one of their keys counts:
    the fingerprints from <https://www.kernel.org/signature.html> are fixed in
    `lib/fetch.sh`, so another key in the keyring with the same name or email is
    rejected. Use `--no-verify` to skip the check.
@@ -772,6 +774,7 @@ configs/          kernel configs per variant (deb, ubuntu, deb-686-pae, el), gen
 variants/         per-variant settings: format, kernel suffix, config
 extras/           option fragments built only on request, never released (binder)
 distros/          per-distro settings: variant, compatibility checks, test image
+keys/             kernel.org release signing keys (Torvalds, Kroah-Hartman)
 tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or i686+PAE)
 tests/distro-test.sh  boots a built kernel with a distro's real userspace in QEMU
 reference/        the distributions' own kernel configs and module lists, compared with 6.12
