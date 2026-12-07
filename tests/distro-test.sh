@@ -25,13 +25,21 @@
 # initrd must contain hv_vmbus and hv_storvsc (unless built in), without which a
 # Hyper-V or Azure VM finds no root disk; QEMU cannot boot that path, so only
 # the contents are checked (listed with the distro's lsinitramfs or lsinitrd).
-# TEST_HYPERV=1 boots 64-bit kernels a second time, under KVM with Hyper-V
-# enlightenments and QEMU's VMBus with a Hyper-V balloon device, and checks
-# that the kernel detects Hyper-V, offers the Hyper-V clocksource, finds the
-# VMBus and binds hv_balloon. QEMU has no Hyper-V storage or network devices.
-# 32-bit kernels skip it; without KVM it cannot run (VMBus needs KVM's SynIC).
-# TEST_LOG=<file> saves the console output (the Hyper-V boot's goes to
-# <file without .log>-hyperv.log), TEST_TIMEOUT the boot timeout (s).
+#
+# TEST_PLATFORMS (default "kvm") names the boots, each with the devices of one
+# hypervisor; the hook checks that their drivers bound (udev loads modules):
+#   kvm     root on virtio-blk; virtio-net, -scsi, -balloon, -rng. Under KVM
+#           also: "Hypervisor detected: KVM" and the kvm-clock clocksource.
+#   vmware  root on PVSCSI; vmxnet3, LSI Logic SAS (mptsas), e1000. QEMU cannot
+#           make the guest detect VMware (no VMware CPUID signature), so the
+#           balloon, VMCI and the SVGA driver are not covered.
+#   hyperv  KVM with Hyper-V enlightenments (kvm=off) and QEMU's VMBus with a
+#           Hyper-V balloon: Hyper-V detected, its clocksource, the VMBus and
+#           hv_balloon. QEMU has no Hyper-V storage or network devices. Needs
+#           KVM (VMBus needs KVM's SynIC); 32-bit kernels skip it.
+# The kvm boot always runs first; a failed boot or check fails the test.
+# TEST_LOG=<file> saves the console output (the other boots' go to
+# <file without .log>-<platform>.log), TEST_TIMEOUT the boot timeout (s).
 # Exit status: 0 passed, 1 boot failed, 3 setup failed (image or mirror not
 # reachable, package install failed): says nothing about the kernel.
 # Needs podman or docker, qemu-system-x86, e2fsprogs >= 1.47.1, GNU tar.
@@ -47,7 +55,14 @@ TEST_IMAGE="" TEST_SETUP=""
 . "$DISTRO_DIR/$distro.conf"
 [ -n "$TEST_IMAGE" ] || die "$distro has no TEST_IMAGE; no userspace boot test for it"
 case ${TEST_ACCEL:-auto} in kvm|tcg|auto) ;; *) die "TEST_ACCEL must be kvm, tcg or auto" ;; esac
-case ${TEST_HYPERV:-0} in 0|1) ;; *) die "TEST_HYPERV must be 0 or 1" ;; esac
+platforms=kvm
+for p in ${TEST_PLATFORMS:-kvm}; do
+    case $p in
+        kvm) ;;
+        vmware|hyperv) platforms="$platforms $p" ;;
+        *) die "TEST_PLATFORMS: unknown platform '$p' (kvm, vmware, hyperv)" ;;
+    esac
+done
 
 # The package in <package-dir> decides the variant (64-bit or 32-bit).
 pkg="" arch=""
@@ -67,14 +82,13 @@ case $arch in
     i386|i686)    platform=linux/386   qemu=qemu-system-i386 ;;
     *)            die "unsupported architecture '$arch'" ;;
 esac
-hyperv=${TEST_HYPERV:-0}
-if [ "$hyperv" = 1 ]; then
+case " $platforms " in *" hyperv "*)
     if [ "$platform" != linux/amd64 ]; then
-        log "TEST_HYPERV=1: no Hyper-V boot for a 32-bit kernel"; hyperv=0
+        log "no Hyper-V boot for a 32-bit kernel"; platforms=${platforms/ hyperv/}
     elif [ "${TEST_ACCEL:-auto}" = tcg ] || [ ! -w /dev/kvm ]; then
-        die "TEST_HYPERV=1 needs KVM (/dev/kvm writable, TEST_ACCEL not tcg)"
-    fi
-fi
+        die "the hyperv boot needs KVM (/dev/kvm writable, TEST_ACCEL not tcg)"
+    fi ;;
+esac
 variant=""
 for v in $VARIANT; do
     load_variant "$v"
@@ -159,28 +173,40 @@ cat > /usr/local/sbin/lts-boot-ok <<'HOOK'
         echo "LTS-CGROUP1 $ctl $res"
         [ -z "$mnt" ] || { umount "$mnt"; rmdir "$mnt"; }
     done
-    # Hyper-V boot (lts.hyperv on the command line): QEMU's Hyper-V emulation.
-    if grep -q 'lts\.hyperv' /proc/cmdline; then
-        res=missing
-        dmesg | grep -q 'Hypervisor detected: Microsoft Hyper-V' && res=ok
-        echo "LTS-HYPERV detected $res"
-        res=missing cs=/sys/devices/system/clocksource/clocksource0
-        grep -q hyperv_clocksource_tsc_page "$cs/available_clocksource" 2>/dev/null && res=ok
-        echo "LTS-HYPERV clocksource $res (in use: $(cat "$cs/current_clocksource" 2>/dev/null))"
-        res=missing
-        [ -z "$(ls /sys/bus/vmbus/devices 2>/dev/null)" ] || res=ok
-        echo "LTS-HYPERV vmbus $res"
-        # udev loads hv_balloon for the device; give it a few seconds.
-        res=missing i=0
-        while [ $i -lt 15 ]; do
-            for l in /sys/bus/vmbus/drivers/hv_balloon/*; do
-                [ -e "$l/class_id" ] && res=ok
+    # Platform checks (lts.platform=<name> on the command line), one line each:
+    # "LTS-CHECK <name> ok|missing".
+    say() { if [ "$2" = 0 ]; then echo "LTS-CHECK $1 ok${3:+ $3}"; else echo "LTS-CHECK $1 missing${3:+ $3}"; fi; }
+    # bound <bus> <driver>: a device is bound to the driver; udev may still be
+    # loading the module, so wait up to 20 s.
+    bound() {
+        i=0
+        while [ $i -lt 20 ]; do
+            for l in /sys/bus/$1/drivers/$2/*; do
+                case ${l##*/} in bind|unbind|uevent|new_id|remove_id|module) continue ;; esac
+                [ -L "$l" ] && return 0
             done
-            [ $res = missing ] || break
             sleep 1; i=$((i + 1))
         done
-        echo "LTS-HYPERV hv_balloon $res"
-    fi
+        return 1
+    }
+    drv() { bound "$1" "$2"; say "$2" $?; }
+    detected() { dmesg | grep -q "Hypervisor detected: $1"; say hypervisor $?; }
+    clock() {
+        cs=/sys/devices/system/clocksource/clocksource0
+        grep -qw "$1" "$cs/available_clocksource" 2>/dev/null
+        say clocksource $? "(in use: $(cat "$cs/current_clocksource" 2>/dev/null))"
+    }
+    case $(sed -n 's/.*lts\.platform=\([a-z]*\).*/\1/p' /proc/cmdline) in
+        kvm)
+            detected KVM; clock kvm-clock
+            for d in virtio_blk virtio_net virtio_scsi virtio_balloon virtio_rng; do drv virtio $d; done ;;
+        vmware)
+            for d in vmw_pvscsi vmxnet3 mptsas e1000; do drv pci $d; done ;;
+        hyperv)
+            detected 'Microsoft Hyper-V'; clock hyperv_clocksource_tsc_page
+            [ -n "$(ls /sys/bus/vmbus/devices 2>/dev/null)" ]; say vmbus $?
+            drv vmbus hv_balloon ;;
+    esac
 } > /dev/ttyS0 2>&1
 sync
 poweroff -f
@@ -197,7 +223,8 @@ rm -f /usr/sbin/policy-rc.d
 if dpkg-divert --list /sbin/initctl 2>/dev/null | grep -q local; then
     rm -f /sbin/initctl && dpkg-divert --local --rename --remove /sbin/initctl
 fi
-echo "/dev/vda / ext4 defaults 0 1" > /etc/fstab
+# By label: the root disk is /dev/vda (virtio) or /dev/sda (PVSCSI).
+echo "LABEL=root / ext4 defaults 0 1" > /etc/fstab
 INSIDE
 
 log "distro test: $distro, $(basename "$pkg") in $TEST_IMAGE ($platform)"
@@ -231,63 +258,91 @@ case ${TEST_ACCEL:-auto} in
     *)    die "TEST_ACCEL must be kvm, tcg or auto" ;;   # checked at the start already
 esac
 
-# boot <name> <cpu> <extra kernel args> [<extra QEMU args>...]: console in
-# $work/<name>.txt, and in TEST_LOG (<name> other than boot: -<name>.log).
+# boot <name> <cpu> <root> [<QEMU args>...]: console in $work/<name>.txt, and
+# in TEST_LOG (the kvm boot) or <TEST_LOG without .log>-<name>.log.
 boot() {
-    local name=$1 bcpu=$2 args=$3
+    local name=$1 bcpu=$2 root=$3
     shift 3
-    # selinux=0: the image's files have no SELinux labels.
+    # selinux=0: the image's files have no SELinux labels. log_buf_len keeps
+    # the early dmesg lines for the "Hypervisor detected" check.
     timeout "${TEST_TIMEOUT:-1200}" "$qemu" "${accel[@]}" -cpu "$bcpu" -m 2048 -smp 2 \
         -nographic -no-reboot -kernel "$work/boot/lts-test-vmlinuz" \
-        -initrd "$work/boot/lts-test-initrd" \
-        -drive file="$work/disk.img",if=virtio,format=raw "$@" \
-        -append "root=/dev/vda rw console=ttyS0 panic=-1 selinux=0 net.ifnames=0${args:+ $args}" \
+        -initrd "$work/boot/lts-test-initrd" "$@" \
+        -append "root=$root rw console=ttyS0 panic=-1 selinux=0 net.ifnames=0 lts.platform=$name log_buf_len=4M" \
         </dev/null > "$work/$name.log" 2>&1 || true
     tr -d '\r' < "$work/$name.log" > "$work/$name.txt"
     # TEST_LOG=<file> keeps the console output (CI uploads it).
     if [ -n "${TEST_LOG:-}" ]; then
-        if [ "$name" = boot ]; then cp "$work/$name.txt" "$TEST_LOG"
+        if [ "$name" = kvm ]; then cp "$work/$name.txt" "$TEST_LOG"
         else cp "$work/$name.txt" "${TEST_LOG%.log}-$name.log"; fi
     fi
 }
 
-log "booting $kver with $distro userspace (${accel[*]:-TCG, slow})"
-boot boot "$cpu" ""
-if grep -aq "^LTS-BOOT-OK $kver" "$work/boot.txt"; then
-    grep -a 'LTS-FAILED-UNIT' "$work/boot.txt" | sed 's/^LTS-FAILED-UNIT /failed unit: /' >&2 || true
-    grep -a '^LTS-CGROUP1 ' "$work/boot.txt" | sed 's/^LTS-CGROUP1 /cgroup v1 controller: /' >&2 || true
-    if grep -aq '^LTS-CGROUP1 .* missing$' "$work/boot.txt"; then
-        die "distro test FAILED: $distro boots $kver, but a cgroup v1 controller is missing (CONFIG_MEMCG_V1, CONFIG_CPUSETS_V1)"
-    fi
-    sed 's/^/Hyper-V root disk module: /' "$work/boot/lts-test-hyperv" >&2
-    if grep -q ' missing$' "$work/boot/lts-test-hyperv"; then
-        die "distro test FAILED: $distro boots $kver, but a Hyper-V root disk module is neither built in nor in the initrd"
-    fi
-    log "distro test passed: $distro boots $kver to the end of its init sequence"
-else
-    tail -n 60 "$work/boot.txt" >&2
-    die "distro test FAILED: $distro did not finish booting $kver (console above)"
-fi
+# checks <name> <expected check names>: the hook's results; fails the test if
+# one is missing or not ok.
+checks() {
+    local name=$1 c bad=""
+    shift
+    # Not anchored: systemd's status line can end up in front of a hook line.
+    grep -ao 'LTS-CHECK [a-z0-9_]* .*' "$work/$name.txt" > "$work/$name.res" || true
+    sed "s/^LTS-CHECK /$name: /" "$work/$name.res" >&2
+    for c in "$@"; do
+        grep -q "^LTS-CHECK $c ok" "$work/$name.res" || bad="$bad $c"
+    done
+    [ -z "$bad" ] || die "distro test FAILED: $distro boots $kver on the $name platform, but these checks failed:$bad"
+}
 
-[ "$hyperv" = 1 ] || exit 0
-# Second boot on the same disk, with the Hyper-V enlightenments the Linux
-# Hyper-V code uses (VMBus needs SynIC and VP index, its timers stimer) and
-# QEMU's VMBus with a balloon device; log_buf_len keeps early dmesg lines.
-# kvm=off hides KVM's own CPUID signature: with both offered, Linux takes the
-# one at the higher CPUID leaf, which is KVM's (0x40000100, Hyper-V 0x40000000).
-log "booting $kver with $distro userspace on QEMU's Hyper-V emulation"
-hv="kvm=off,hv-relaxed,hv-vapic,hv-spinlocks=0x1fff,hv-vpindex,hv-runtime,hv-time"
-hv="$hv,hv-synic,hv-stimer,hv-tlbflush,hv-ipi,hv-frequencies,hv-reset,hv-crash"
-boot hyperv "$cpu,$hv" "lts.hyperv log_buf_len=4M" -device vmbus-bridge -device hv-balloon
-if ! grep -aq "^LTS-BOOT-OK $kver" "$work/hyperv.txt"; then
-    tail -n 60 "$work/hyperv.txt" >&2
-    die "distro test FAILED: $distro did not finish booting $kver on QEMU's Hyper-V emulation (console above)"
-fi
-# Not anchored: systemd's status line can end up in front of a hook line.
-grep -ao 'LTS-HYPERV [a-z_]* .*' "$work/hyperv.txt" > "$work/hyperv.res" || true
-sed 's/^LTS-HYPERV /Hyper-V: /' "$work/hyperv.res" >&2
-if [ "$(wc -l < "$work/hyperv.res")" -ne 4 ] ||
-   grep -q '^LTS-HYPERV [a-z_]* missing' "$work/hyperv.res"; then
-    die "distro test FAILED: $distro boots $kver on QEMU's Hyper-V emulation, but a Hyper-V check failed"
-fi
-log "Hyper-V test passed: $kver detects Hyper-V and binds hv_balloon on QEMU's VMBus"
+disk=(-drive "file=$work/disk.img,if=virtio,format=raw")
+for p in $platforms; do
+    case $p in
+        kvm)
+            log "booting $kver with $distro userspace: KVM/virtio devices (${accel[*]:-TCG, slow})"
+            boot kvm "$cpu" /dev/vda "${disk[@]}" -device virtio-scsi-pci \
+                -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
+                -device virtio-balloon-pci -device virtio-rng-pci
+            ;;
+        vmware)
+            log "booting $kver with $distro userspace: VMware devices, root on PVSCSI"
+            boot vmware "$cpu" /dev/sda -device pvscsi,id=pv \
+                -drive "file=$work/disk.img,if=none,id=root,format=raw" \
+                -device scsi-hd,drive=root,bus=pv.0 -device mptsas1068 \
+                -netdev user,id=n0 -device vmxnet3,netdev=n0 \
+                -netdev user,id=n1 -device e1000,netdev=n1
+            ;;
+        hyperv)
+            # kvm=off hides KVM's own CPUID signature: with both offered, Linux
+            # takes the one at the higher CPUID leaf, which is KVM's (0x40000100,
+            # Hyper-V 0x40000000). VMBus needs SynIC and VP index, its timers stimer.
+            log "booting $kver with $distro userspace: Hyper-V emulation"
+            hv="kvm=off,hv-relaxed,hv-vapic,hv-spinlocks=0x1fff,hv-vpindex,hv-runtime,hv-time"
+            hv="$hv,hv-synic,hv-stimer,hv-tlbflush,hv-ipi,hv-frequencies,hv-reset,hv-crash"
+            boot hyperv "$cpu,$hv" /dev/vda "${disk[@]}" -device vmbus-bridge -device hv-balloon
+            ;;
+    esac
+    if ! grep -aq "^LTS-BOOT-OK $kver" "$work/$p.txt"; then
+        tail -n 60 "$work/$p.txt" >&2
+        die "distro test FAILED: $distro did not finish booting $kver on the $p platform (console above)"
+    fi
+    case $p in
+        kvm)
+            grep -a 'LTS-FAILED-UNIT' "$work/kvm.txt" | sed 's/^LTS-FAILED-UNIT /failed unit: /' >&2 || true
+            grep -a '^LTS-CGROUP1 ' "$work/kvm.txt" | sed 's/^LTS-CGROUP1 /cgroup v1 controller: /' >&2 || true
+            if grep -aq '^LTS-CGROUP1 .* missing$' "$work/kvm.txt"; then
+                die "distro test FAILED: $distro boots $kver, but a cgroup v1 controller is missing (CONFIG_MEMCG_V1, CONFIG_CPUSETS_V1)"
+            fi
+            sed 's/^/Hyper-V root disk module: /' "$work/boot/lts-test-hyperv" >&2
+            if grep -q ' missing$' "$work/boot/lts-test-hyperv"; then
+                die "distro test FAILED: $distro boots $kver, but a Hyper-V root disk module is neither built in nor in the initrd"
+            fi
+            # Without KVM no hypervisor is detected and kvm-clock is missing.
+            if [ ${#accel[@]} -gt 0 ]; then
+                checks kvm hypervisor clocksource virtio_blk virtio_net virtio_scsi virtio_balloon virtio_rng
+            else
+                checks kvm virtio_blk virtio_net virtio_scsi virtio_balloon virtio_rng
+            fi
+            ;;
+        vmware) checks vmware vmw_pvscsi vmxnet3 mptsas e1000 ;;
+        hyperv) checks hyperv hypervisor clocksource vmbus hv_balloon ;;
+    esac
+    log "distro test passed: $distro boots $kver to the end of its init sequence on the $p platform"
+done

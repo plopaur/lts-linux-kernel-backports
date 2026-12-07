@@ -23,6 +23,11 @@ Usage: reference/rebase.py --src <kernel tree> [--tmp dir] [--check] [variant...
 
 --check writes nothing: it compares configs/<variant>.config with a new run
 (both resolved by `make olddefconfig`) and exits with 1 if they differ.
+
+Both modes also exit with 1 if an option of reference/fragments/hypervisor.config
+ends up off (or does not exist), unless the variant lists it in HYPERVISOR_SKIP
+(options its architecture does not have); a listed option that is on is an
+error too, so the list stays exact.
 """
 import argparse, glob, os, re, subprocess, sys, tempfile
 
@@ -464,6 +469,29 @@ def olddefconfig(src, karch, values, out):
     return compare.parse_config(os.path.join(out, '.config'))
 
 
+HV_PROBLEMS = []   # hypervisor fragment options off without HYPERVISOR_SKIP, over all variants
+
+
+def hypervisor_problems(variant, vconf, kc, cur, failed):
+    """Options of the hypervisor fragment that are off in the generated config
+    (or listed in HYPERVISOR_SKIP but on)."""
+    with open(vconf) as f:
+        m = re.search(r'^HYPERVISOR_SKIP=\(([^)]*)\)', f.read(), re.M)
+    skip = set(re.findall(r'CONFIG_(\w+)', m[1])) if m else set()
+    out = []
+    for k in read_fragment(os.path.join(FRAG, 'hypervisor.config')):
+        on = cur.get(k, 'n') in ('y', 'm')
+        if k in skip:
+            if on:
+                out.append(f'CONFIG_{k} is on, but listed in HYPERVISOR_SKIP of variants/{variant}.conf')
+        elif not on:
+            why = failed.get(k) or ('does not exist in this kernel' if k not in kc.type else 'off')
+            out.append(f'CONFIG_{k} is off: {why}')
+    for msg in out:
+        print(f'{variant}: hypervisor fragment: {msg}', file=sys.stderr)
+    return [f'{variant}: {msg}' for msg in out]
+
+
 def rebase(args, variant, kc, kmap, byname):
     vconf = os.path.join(ROOT, 'variants', variant + '.conf')
     karch = read_conf(vconf, 'KARCH') or 'x86_64'
@@ -579,6 +607,7 @@ def rebase(args, variant, kc, kmap, byname):
     wrong = {k: (v, cur.get(k, 'n')) for k, v in exact.items()
              if cur.get(k, 'n') != v and not (v == '""' and k not in cur)}
     out = os.path.join(ROOT, 'configs', variant + '.config')
+    HV_PROBLEMS.extend(hypervisor_problems(variant, vconf, kc, cur, failed))
     if args.check:
         return check(args, variant, karch, out, cur)
     header = ''
@@ -676,10 +705,16 @@ def main():
     print(f'Kconfig: {len(kc.type)} options', file=sys.stderr)
     kmap, byname = compare.load_tree(args.src)
     parts = [rebase(args, v, kc, kmap, byname) for v in variants]
+    hv_msg = ('hypervisor fragment check failed (see above): enable a missing option\'s '
+              'dependencies, list options the architecture does not have in the variant\'s '
+              'HYPERVISOR_SKIP, and remove listed options that are on')
     if args.check:
         if any(parts):
             sys.exit('configs/ is out of date: run reference/rebase.py and commit the result '
-                     '(a newer kernel of the series can also change the result)')
+                     '(a newer kernel of the series can also change the result)'
+                     + (f'; also {hv_msg}' if HV_PROBLEMS else ''))
+        if HV_PROBLEMS:
+            sys.exit(hv_msg)
         return
     with open(os.path.join(args.src, 'Makefile')) as f:
         mk = f.read()
@@ -698,6 +733,8 @@ def main():
                 '"base" is the distribution config after `make olddefconfig` in the new series,\n'
                 '"now" the value in `configs/<variant>.config`.\n\n')
         f.write('\n'.join(old[v] for v in sorted(old)))
+    if HV_PROBLEMS:
+        sys.exit(hv_msg)
 
 
 if __name__ == '__main__':

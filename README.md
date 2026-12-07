@@ -231,11 +231,10 @@ storage (`hv_storvsc`), network (`hv_netvsc`), keyboard, mouse, display,
 memory balloon, the integration services (`hv_utils`) and vsock. The 64-bit
 variants also have PCI passthrough and Accelerated Networking (`pci-hyperv`,
 `mana` for Azure's MANA network adapter). None of this has been booted on
-real Hyper-V. The [userspace boot test](#userspace-boot-test) can boot the
-64-bit kernels on QEMU's Hyper-V emulation (`TEST_HYPERV=1`, not yet in CI),
-which covers Hyper-V detection, its clocksource, the VMBus and the balloon
-driver, but QEMU has no Hyper-V storage or network devices: for those the test
-only checks that `hv_vmbus` and
+real Hyper-V. The [userspace boot test](#userspace-boot-test) boots the 64-bit
+kernels on QEMU's Hyper-V emulation (the `hyperv` platform), which covers Hyper-V detection, its
+clocksource, the VMBus and the balloon driver, but QEMU has no Hyper-V storage
+or network devices: for those the test only checks that `hv_vmbus` and
 `hv_storvsc` are built in or in the initrd; without them the VM finds no root
 disk. Test reports from Hyper-V or Azure are welcome.
 
@@ -490,16 +489,33 @@ The test also lists the initrd (`lsinitramfs`, `lsinitrd`) and fails if
 finds no root disk (see [Hyper-V and Azure](#hyper-v-and-azure)), and QEMU
 cannot boot that path itself.
 
-With `TEST_HYPERV=1` (not yet in CI) a 64-bit kernel boots a second time, under
-KVM with Hyper-V enlightenments (`-cpu host,kvm=off,hv-relaxed,...,hv-synic,hv-stimer,...`)
-and QEMU's VMBus with a Hyper-V balloon (`-device vmbus-bridge -device
-hv-balloon`). `kvm=off` hides KVM's own signature, which Linux would otherwise
-prefer to Hyper-V's. The hook then checks that the kernel detected Hyper-V, offers the
-`hyperv_clocksource_tsc_page` clocksource, found devices on the VMBus and bound
-`hv_balloon` to the balloon (loaded by the distro's udev when it is a module).
-A failed check fails the test; the console log goes to
-`<TEST_LOG without .log>-hyperv.log`. It needs KVM, as QEMU's VMBus needs KVM's
-Hyper-V SynIC; 32-bit kernels skip it.
+`TEST_PLATFORMS` (default `kvm`; CI: `kvm vmware hyperv`) boots the same disk
+once per platform, each with the devices a VM of that hypervisor has. The hook
+checks that each device's driver is bound, so the distro's udev loaded it; a
+failed boot or check fails the test. The `kvm` boot always runs first.
+
+| Platform | Root disk | Other devices | Also checked |
+|---|---|---|---|
+| `kvm` | virtio-blk | virtio-net, virtio-scsi, virtio-balloon, virtio-rng | under KVM: `Hypervisor detected: KVM`, `kvm-clock` |
+| `vmware` | PVSCSI (`vmw_pvscsi`) | vmxnet3, LSI Logic SAS (`mptsas`), e1000 | – |
+| `hyperv` | virtio-blk | QEMU's VMBus with a Hyper-V balloon | `Hypervisor detected: Microsoft Hyper-V`, `hyperv_clocksource_tsc_page`, `hv_balloon` |
+
+- `vmware`: QEMU emulates VMware's storage and network adapters, so the root
+  disk on PVSCSI also tests the initrd, but it cannot make the guest detect
+  VMware (no VMware CPUID signature): the balloon, VMCI and the SVGA driver
+  are not covered. LSI Logic SAS and e1000 are VMware's defaults for older
+  guest types.
+- `hyperv`: KVM with Hyper-V enlightenments
+  (`-cpu host,kvm=off,hv-relaxed,...,hv-synic,hv-stimer,...`) and
+  `-device vmbus-bridge -device hv-balloon`. `kvm=off` hides KVM's own
+  signature, which Linux would otherwise prefer to Hyper-V's. QEMU has no
+  Hyper-V storage or network devices. It needs KVM, as QEMU's VMBus needs
+  KVM's Hyper-V SynIC; 32-bit kernels skip it.
+
+The `kvm` boot's console log goes to `TEST_LOG`, the others' to
+`<TEST_LOG without .log>-<platform>.log`. Xen, VirtualBox and the clouds'
+own devices cannot be emulated; for them, as for every guest driver, the
+[config check](#config-check) makes sure the options are on.
 
 64-bit kernels run under KVM when `/dev/kvm` is writable (about a minute per
 distro), otherwise emulated (a few minutes). 32-bit kernels are always
@@ -511,7 +527,7 @@ boot fine emulated. `TEST_ACCEL=kvm` or `TEST_ACCEL=tcg` overrides the choice.
 ```sh
 tests/distro-test.sh debian-buster-10 out/deb
 TEST_LOG=boot.log tests/distro-test.sh centos-7 out/el    # keep the console log
-TEST_HYPERV=1 tests/distro-test.sh centos-stream-9 out/el   # also on QEMU's Hyper-V emulation (KVM)
+TEST_PLATFORMS="kvm vmware hyperv" tests/distro-test.sh centos-stream-9 out/el   # hyperv needs KVM
 ```
 
 In CI the results are listed in the run summary, and the console logs are
@@ -631,6 +647,14 @@ writing anything and compares: the committed and the new config are both
 resolved with `make olddefconfig` in the same tree, and every option that
 differs is listed. It exits with 1 if there is one.
 
+Both `rebase.py` and `rebase.py --check` also fail if an option of
+`reference/fragments/hypervisor.config` (the guest drivers of KVM, Hyper-V,
+VMware, VirtualBox, Xen and the clouds) ends up off, for example because a
+dependency changed in a new series. Options the variant's architecture does not
+have are listed in `HYPERVISOR_SKIP` in `variants/<variant>.conf` (the 64-bit-only
+ones for `deb-686-pae`); a listed option that is on is an error too, so the
+list stays exact.
+
 ```sh
 python3 reference/rebase.py --src /tmp/linux-6.12.121 --check   # all variants, or name some
 ```
@@ -676,6 +700,7 @@ TITLE="Foo Linux 1-3"         # heading in the release notes (which distros)
 # CROSS_COMPILE=i686-linux-gnu-  # optional cross compiler prefix
 # MARCH=i686                  # optional, baseline -march (default x86-64)
 # IGNORE_OPTS=(CONFIG_...)    # distro checks that do not apply to this arch
+# HYPERVISOR_SKIP=(CONFIG_...) # guest options this arch does not have (config check)
 ```
 
 ## Extras
