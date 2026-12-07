@@ -1,6 +1,6 @@
 name: Test report
 description: Report that a kernel from a release booted (or did not boot) on a distribution
-title: "Test: <distro> <release> on <VMware|KVM|bare metal>"
+title: "Tested: <release, e.g. v6.12.121-3> on <distro>"
 labels: ["test report"]
 body:
   - type: markdown
@@ -20,7 +20,7 @@ body:
     attributes:
       label: Release
       description: The release tag the packages came from.
-      placeholder: v6.12.121-1
+      placeholder: v6.12.121-3
     validations:
       required: true
   - type: dropdown
@@ -39,6 +39,7 @@ body:
       options:
         - VMware
         - KVM / QEMU
+        - Hyper-V / Azure
         - Bare metal (physical machine)
         - Other VM (please name it below)
     validations:
@@ -54,10 +55,10 @@ body:
     validations:
       required: true
   - type: textarea
-    id: uname
+    id: sysinfo
     attributes:
-      label: uname -a
-      description: Output of `uname -a` while running the new kernel (if it boots).
+      label: cat /etc/os-release ; uname -a ; cat /proc/cmdline
+      description: Output of these commands while running the new kernel (if it boots).
       render: text
   - type: textarea
     id: details
