@@ -43,6 +43,9 @@ What it does:
      `linux-headers` package are built as i386 binaries.
    - rpm (`lib/rpm.sh`): `make binrpm-pkg`, made readable by rpm 4.11 (CentOS 7)
      and later: rpm v4 package format, gzip payload and sha256 file digests.
+     The kernel's `%post` copies vmlinuz, System.map and config to `/boot`
+     before it runs `kernel-install`, not after: CentOS 7.0's `kernel-install`
+     runs `depmod -F /boot/System.map-<kver>` and dracut straight away.
    - All host programs in the headers packages (modpost, sign-file, ...) are
      linked statically (`HOSTLDFLAGS=-static`,
      `HOSTPKG_CONFIG="pkg-config --static"`), so they run on the target's old

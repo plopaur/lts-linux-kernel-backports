@@ -20,6 +20,12 @@
 # GitHub runners) every 32-bit PAE kernel, also Debian's and Ubuntu's own,
 # crashes right after init starts (#PF reserved bit violation). TEST_ACCEL=kvm
 # or TEST_ACCEL=tcg overrides the choice.
+# TEST_RELEASE=<release> tests an older release of the distro instead, one of
+# TEST_RELEASES in the conf, with TEST_IMAGE_<release> and TEST_SETUP_<release>
+# (dots as underscores), e.g. TEST_RELEASE=7.0 for centos-7.
+# The package's install output must not show that depmod failed or that the
+# initrd tool missed modules ("depmod: FATAL", "Did you run depmod?",
+# "Failed to install module", a failed rpm scriptlet).
 # Passes when the marker appears, i.e. init, udev, the initrd and the root file
 # system all work with the new kernel. Failed systemd units are listed. The
 # hook also checks that the cgroup v1 memory and cpuset controllers work
@@ -52,9 +58,20 @@ set -euo pipefail
 distro=${1:?usage: $0 <distro> <package-dir>}
 pkgdir=$(readlink -f "${2:?usage: $0 <distro> <package-dir>}")
 load_distro "$distro"
-TEST_IMAGE="" TEST_SETUP=""
+TEST_IMAGE="" TEST_SETUP="" TEST_RELEASES=""
 # shellcheck source=/dev/null
 . "$DISTRO_DIR/$distro.conf"
+release=${TEST_RELEASE:-}
+if [ -n "$release" ]; then
+    case " $TEST_RELEASES " in
+        *" $release "*) ;;
+        *) die "$distro: no test of release '$release' (TEST_RELEASES: ${TEST_RELEASES:-none})" ;;
+    esac
+    v=TEST_IMAGE_${release//./_}; TEST_IMAGE=${!v:-}
+    v=TEST_SETUP_${release//./_}; TEST_SETUP=${!v:-}
+    [ -n "$TEST_IMAGE" ] || die "$distro: release $release has no ${v/SETUP/IMAGE}"
+    distro="$distro $release"   # in the messages
+fi
 [ -n "$TEST_IMAGE" ] || die "$distro has no TEST_IMAGE; no userspace boot test for it"
 case ${TEST_ACCEL:-auto} in kvm|tcg|auto) ;; *) die "TEST_ACCEL must be kvm, tcg or auto" ;; esac
 platforms=kvm
@@ -115,12 +132,14 @@ pkg=/pkgs/$PKGFILE
 mkdir -p /boot   # minimal container images may have none
 case $PKGFILE in
     *.deb)
-        dpkg -i "$pkg"
+        dpkg -i "$pkg" > /boot/lts-test-install.log 2>&1 || { cat /boot/lts-test-install.log; exit 1; }
+        cat /boot/lts-test-install.log
         # bindeb-pkg's postinst runs the initramfs-tools hook; make sure.
         [ -e "/boot/initrd.img-$KVER" ] || update-initramfs -c -k "$KVER"
         initrd=/boot/initrd.img-$KVER ;;
     *.rpm)
-        rpm -ivh --nodeps "$pkg"
+        rpm -ivh --nodeps "$pkg" > /boot/lts-test-install.log 2>&1 || { cat /boot/lts-test-install.log; exit 1; }
+        cat /boot/lts-test-install.log
         # The RHEL family's dracut builds host-only initrds, which here would
         # only cover the container, not the VM's disk: build a generic one
         # (-N) at a path of its own, apart from any the package's %post built.
@@ -247,7 +266,13 @@ for f in .dockerenv run/.containerenv; do
     tar --delete -f "$work/rootfs.tar" "$f" 2>/dev/null || true
 done
 tar -x -f "$work/rootfs.tar" -C "$work" boot/lts-test-vmlinuz boot/lts-test-initrd \
-    boot/lts-test-hyperv
+    boot/lts-test-hyperv boot/lts-test-install.log
+# The package's scripts (depmod, initrd) must have worked on their own: an
+# initrd built without modules.dep can miss the root disk's drivers.
+if grep -E 'depmod: (FATAL|ERROR)|Did you run depmod|Failed to install module|scriptlet failed' \
+        "$work/boot/lts-test-install.log" >&2; then
+    die "distro test FAILED: installing $(basename "$pkg") on $distro reported the errors above"
+fi
 # Features that old e2fsck versions (wheezy, trusty, CentOS 7) do not know are off.
 truncate -s 6G "$work/disk.img"
 mke2fs -q -F -t ext4 -O ^metadata_csum,^metadata_csum_seed,^orphan_file -L root \

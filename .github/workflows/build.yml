@@ -298,18 +298,23 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           for d in $DISTROS; do
             grep -q '^TEST_IMAGE=' "distros/$d.conf" || { echo "| $d | no test image |" >> "$GITHUB_STEP_SUMMARY"; continue; }
-            echo "::group::$d"
-            rc=0
-            TEST_LOG=distro-logs/$d.log tests/distro-test.sh "$d" "out/$VARIANT" || rc=$?
-            echo "::endgroup::"
-            case $rc in
-              0) res=passed ;;
-              3) res="setup failed (not a kernel problem)"; skipped+=("$d")
-                 echo "::warning::userspace boot test for $d could not be set up" ;;
-              *) res="**FAILED**"; failed+=("$d")
-                 echo "::error::$d did not boot with the $VARIANT kernel" ;;
-            esac
-            echo "| $d | $res |" >> "$GITHUB_STEP_SUMMARY"
+            # Then each older release the conf names (TEST_RELEASES, e.g. CentOS 7.0).
+            releases=$(TEST_RELEASES=""; . "distros/$d.conf"; echo "$TEST_RELEASES")
+            for r in "" $releases; do
+              t="$d${r:+ $r}"
+              echo "::group::$t"
+              rc=0
+              TEST_RELEASE=$r TEST_LOG=distro-logs/$d${r:+-$r}.log tests/distro-test.sh "$d" "out/$VARIANT" || rc=$?
+              echo "::endgroup::"
+              case $rc in
+                0) res=passed ;;
+                3) res="setup failed (not a kernel problem)"; skipped+=("$t")
+                   echo "::warning::userspace boot test for $t could not be set up" ;;
+                *) res="**FAILED**"; failed+=("$t")
+                   echo "::error::$t did not install or boot with the $VARIANT kernel" ;;
+              esac
+              echo "| $t | $res |" >> "$GITHUB_STEP_SUMMARY"
+            done
           done
           [ ${#failed[@]} -eq 0 ] || exit 1
 

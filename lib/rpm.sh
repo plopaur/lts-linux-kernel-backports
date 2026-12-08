@@ -8,6 +8,7 @@ build_rpm() {
     local src=$1 ver=$2 lv=$3 jobs=$4 out=$5 rev=$6 f
     command -v rpmbuild >/dev/null || die "rpmbuild not found (sudo apt install rpm)"
     log "building .rpm packages for $ver$lv with $jobs jobs"
+    patch_spec_post "$src/scripts/package/kernel.spec"
     # The rpm release is taken from .version + 1 (scripts/build-version).
     echo $((rev - 1)) > "$src/.version"
     # Make old rpm (4.11 on CentOS 7) able to install the result:
@@ -35,4 +36,32 @@ build_rpm() {
     fi
     log "packages in ${out#"$ROOT_DIR"/}:"
     ls -1 "$out"/*.rpm >&2
+}
+
+# patch_spec_post <kernel.spec>
+# The spec's %post runs kernel-install before it copies vmlinuz, System.map
+# and config from /lib/modules/<kver>/ to /boot. On CentOS 7.0 (systemd 208)
+# kernel-install hands over to grubby's new-kernel-pkg straight away, which
+# adds the boot entry without the kernel in /boot, runs
+# "depmod -F /boot/System.map-<kver>" (FATAL: file missing) and builds the
+# initramfs without modules.dep. CentOS 7.9's kernel-install copies the files
+# itself first. Copy them before kernel-install runs; the spec's own copy
+# after it then finds them in place.
+patch_spec_post() {
+    local spec=$1 copy
+    # shellcheck disable=SC2016 # spec text, expanded by rpm and the scriptlet
+    copy='for file in vmlinuz System.map config; do\
+	if ! cmp --silent "/lib/modules/%{KERNELRELEASE}/${file}" "/boot/${file}-%{KERNELRELEASE}"; then\
+		cp "/lib/modules/%{KERNELRELEASE}/${file}" "/boot/${file}-%{KERNELRELEASE}"\
+	fi\
+done'
+    # Only a %post that starts with kernel-install has the problem.
+    if ! sed -n '/^%post$/{n;p;q}' "$spec" | grep -q 'kernel-install'; then
+        log "kernel.spec: %post does not start with kernel-install, left as is"
+        return 0
+    fi
+    sed -i "/^%post\$/a $copy" "$spec"
+    sed -n '/^%post$/{n;p;q}' "$spec" | grep -q '^for file in vmlinuz System.map config; do$' \
+        || die "could not patch %post in $spec"
+    log "kernel.spec: %post copies the kernel to /boot before kernel-install"
 }

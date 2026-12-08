@@ -5,7 +5,8 @@ finish fails the build, and no release is made. If a distro's image or package
 mirror cannot be reached (exit status 3), its test is skipped with a warning
 in the run summary. One image per row of the
 [test table](../README.md#distros-and-tests) is booted (CentOS 8 for CentOS 8 /
-Stream 8).
+Stream 8), and CentOS 7 also as its first release, 7.0 (see
+[Older releases](#older-releases)).
 
 ## Boot test
 
@@ -26,6 +27,13 @@ becomes an ext4 disk (`mke2fs -d`, no root needed) that QEMU boots with that
 kernel and initrd. The test passes when the hook reports `LTS-BOOT-OK <uname -r>`
 on the console, i.e. initrd, root mount, init and udev all worked; failed
 systemd units are listed.
+
+The package's own install scripts must work too: the test fails if their
+output shows that `depmod` failed (`depmod: FATAL`, `Did you run depmod?`),
+that dracut could not add a module (`Failed to install module`) or that an rpm
+scriptlet failed. The initrd the package's scripts build is host-only (RHEL
+family) and only fits the container, so the test boots one of its own, built
+after the install; this check is what covers the package's initrd.
 
 The hook also checks the cgroup v1 memory and cpuset controllers: in the
 hierarchy the init system mounted, or in one it mounts itself, it looks for a
@@ -78,6 +86,24 @@ boot fine emulated. `TEST_ACCEL=kvm` or `TEST_ACCEL=tcg` overrides the choice.
 tests/distro-test.sh debian-buster-10 out/deb
 TEST_LOG=boot.log tests/distro-test.sh centos-7 out/el    # keep the console log
 TEST_PLATFORMS="kvm vmware hyperv" tests/distro-test.sh centos-stream-9 out/el   # hyperv needs KVM
+```
+
+### Older releases
+
+A distro can name older releases to test as well (`TEST_RELEASES` in its
+conf, each with `TEST_IMAGE_<release>` and `TEST_SETUP_<release>`, dots as
+underscores); `TEST_RELEASE=<release>` selects one, and CI runs each after the
+distro's own test. CentOS 7 tests 7.0 (image `centos:7.0.1406`, only its
+release repository, with grubby as in a minimal install): its systemd 208
+`kernel-install` calls grubby's `new-kernel-pkg` before the kernel is in
+`/boot`, where 7.9's copies it there first. That 7.0 image's curl cannot reach
+vault.centos.org (TLS), so it uses the plain http mirror archive.kernel.org,
+yum checks the package signatures. The image's leftover
+`/etc/dracut.conf.d/ami.conf` sets a fixed driver list that would keep
+dracut from adding the usual modules, so the setup removes it.
+
+```sh
+TEST_RELEASE=7.0 tests/distro-test.sh centos-7 out/el
 ```
 
 In CI the results are listed in the run summary, and the console logs are
