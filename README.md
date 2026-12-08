@@ -2,7 +2,17 @@
 
 Build the latest longterm (LTS) Linux kernel and package it so it installs and
 boots on older Debian, Ubuntu and RHEL-family releases, including ones whose
-own kernels are long out of support.
+own kernels are long out of support: Debian 7-12, Ubuntu 14.04-24.04, CentOS 7,
+CentOS 8 / Stream 8 and CentOS Stream 9.
+
+- [Why](#why)
+- [Installing](#installing): [checking the downloads](#checking-the-downloads),
+  [headers and external modules](#headers-and-external-modules),
+  [CPU microcode](#cpu-microcode), [Secure Boot](#secure-boot),
+  [hypervisors](#hypervisors)
+- [Distros and tests](#distros-and-tests)
+- [Variants](#variants)
+- [Development](#development): building, configs, tests and releases
 
 ## Why
 
@@ -21,42 +31,6 @@ The distribution vendor does not support a foreign kernel, external modules
 (DKMS, proprietary drivers) may not build for it, and it is not signed for
 [Secure Boot](#secure-boot). Test each kernel on a non-critical system first
 and keep the distribution's own kernel installed as a fallback.
-
-## Distros and tests
-
-| Distro                  | VMware | KVM | Hyper-V | Bare metal |
-|-------------------------|:------:|:---:|:-------:|:----------:|
-| Debian 7 "wheezy"       | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/7) |     |         |            |
-| Debian 8 "jessie"       |        |     |         |            |
-| Debian 9 "stretch"      |        |     |         |            |
-| Debian 10 "buster"      | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/8) |     |         |            |
-| Debian 11 "bullseye"    |        |     |         |            |
-| Debian 12 "bookworm"    |        |     |         |            |
-| Ubuntu 14.04 "trusty"   | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/9) |     |         |            |
-| Ubuntu 16.04 "xenial"   |        |     |         |            |
-| Ubuntu 18.04 "bionic"   |        |     |         |            |
-| Ubuntu 20.04 "focal"    |        |     |         |            |
-| Ubuntu 22.04 "jammy"    |        |     |         |            |
-| Ubuntu 24.04 "noble"    |        |     |         |            |
-| CentOS 7                |        |     |         |            |
-| CentOS 8 / Stream 8     |        |     |         |            |
-| CentOS Stream 9         |        |     |         |            |
-
-✅ (64-bit) or ☑️ (32-bit): someone installed a release (v6.12.120-2 or
-later) by hand on that distribution, in a VMware, KVM/QEMU or Hyper-V
-VM or on bare metal, and it booted and worked; the mark links to the test
-report where there is one. It stays until a later report says the distro
-broke. Ubuntu 20.04 and later and CentOS have no 32-bit build. In
-production use: Debian 7, Debian 10 and Ubuntu 14.04 (64-bit, VMware).
-Tested a kernel? Please open a [test report](https://github.com/plopaur/lts-linux-kernel-backports/issues/new?template=test-report.yml),
-whether it works or not.
-
-Every release is also checked by CI before it is published, for every distro
-in the table: the packages are built with the distro's compatibility checks,
-the kernel boots in QEMU on the oldest supported CPU, and the distro's own
-userspace boots with it. A release is published only when all of this passes
-(see [How it is tested](#how-it-is-tested)). This shows that a distro boots
-with the kernel, not that it works in real use.
 
 ## Installing
 
@@ -228,7 +202,7 @@ Without Secure Boot, unsigned modules load and only taint the kernel.
 ### Hypervisors
 
 All variants have the guest drivers of these hypervisors, also those the old
-distribution kernels lacked. The [config check](#config-check) makes sure none
+distribution kernels lacked. The [config check](docs/CONFIGS.md#config-check) makes sure none
 of them is lost when a config is regenerated.
 
 | Hypervisor | Guest drivers | Tested |
@@ -240,7 +214,7 @@ of them is lost when a config is regenerated.
 | VirtualBox | guest driver, shared folders, display | config check only |
 
 What the CI boots cover, and what not, is described in
-[Userspace boot test](#userspace-boot-test). Test reports from any hypervisor
+[Testing](docs/TESTING.md#userspace-boot-test). Test reports from any hypervisor
 are welcome.
 
 - **Secure Boot:** a VM that boots with UEFI Secure Boot on, as Hyper-V
@@ -266,6 +240,42 @@ are welcome.
   daemons of these releases: since 6.10 it needs `hv_fcopy_uio_daemon`, which
   none of them ships.
 
+## Distros and tests
+
+| Distro                  | VMware | KVM | Hyper-V | Bare metal |
+|-------------------------|:------:|:---:|:-------:|:----------:|
+| Debian 7 "wheezy"       | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/7) |     |         |            |
+| Debian 8 "jessie"       |        |     |         |            |
+| Debian 9 "stretch"      |        |     |         |            |
+| Debian 10 "buster"      | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/8) |     |         |            |
+| Debian 11 "bullseye"    |        |     |         |            |
+| Debian 12 "bookworm"    |        |     |         |            |
+| Ubuntu 14.04 "trusty"   | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/9) |     |         |            |
+| Ubuntu 16.04 "xenial"   |        |     |         |            |
+| Ubuntu 18.04 "bionic"   |        |     |         |            |
+| Ubuntu 20.04 "focal"    |        |     |         |            |
+| Ubuntu 22.04 "jammy"    |        |     |         |            |
+| Ubuntu 24.04 "noble"    |        |     |         |            |
+| CentOS 7                |        |     |         |            |
+| CentOS 8 / Stream 8     |        |     |         |            |
+| CentOS Stream 9         |        |     |         |            |
+
+✅ (64-bit) or ☑️ (32-bit): someone installed a release (v6.12.120-2 or
+later) by hand on that distribution, in a VMware, KVM/QEMU or Hyper-V
+VM or on bare metal, and it booted and worked; the mark links to the test
+report where there is one. It stays until a later report says the distro
+broke. Ubuntu 20.04 and later and CentOS have no 32-bit build. In
+production use: Debian 7, Debian 10 and Ubuntu 14.04 (64-bit, VMware).
+Tested a kernel? Please open a [test report](https://github.com/plopaur/lts-linux-kernel-backports/issues/new?template=test-report.yml),
+whether it works or not.
+
+Every release is also checked by CI before it is published, for every distro
+in the table: the packages are built with the distro's compatibility checks,
+the kernel boots in QEMU on the oldest supported CPU, and the distro's own
+userspace boots with it. A release is published only when all of this passes
+(see [Testing](docs/TESTING.md)). This shows that a distro boots
+with the kernel, not that it works in real use.
+
 ## Variants
 
 All distros share four kernel builds (variants); every distro of a variant
@@ -287,11 +297,12 @@ of the family, carried over to 6.12 (new options get their defaults), plus:
   those of Ubuntu's 32-bit kernels in `deb-686-pae`;
 - the guest drivers of all common hypervisors, also those the old kernels
   lacked (see [Hypervisors](#hypervisors));
-- the options the old userspace needs (`REQUIRED_OPTS`, see below), no debug
+- the options the old userspace needs (`REQUIRED_OPTS`, see
+  [Compatibility options](docs/CONFIGS.md#compatibility-options)), no debug
   info and no BTF, no module compression, and modules signed at build time.
 
 How the configs are generated, and how to regenerate them, is described in
-[How the configs are generated](#how-the-configs-are-generated).
+[How the configs are generated](docs/CONFIGS.md#how-the-configs-are-generated).
 
 So the defaults follow the distribution: e.g. HZ 250 and ORC unwinder on
 Debian, HZ 1000 and frame pointers on Ubuntu, `PREEMPT_VOLUNTARY` everywhere,
@@ -344,474 +355,19 @@ RHEL family:    Linux host 6.12.121-plopaur-lts-el #1 SMP PREEMPT_DYNAMIC ... x8
 `linux-headers-...` (deb); `kernel-<version>_plopaur_lts_el` and `kernel-devel`
 (rpm, which does not allow `-` in versions).
 
-## Building it yourself
-
-```sh
-git clone https://github.com/plopaur/lts-linux-kernel-backports.git
-cd lts-linux-kernel-backports
-./build.sh                          # newest 6.12.x for all distros (all variants)
-./build.sh -d debian-wheezy-7       # one distro (repeat -d for several)
-./build.sh --print-variants -d debian-wheezy-7 -d centos-7   # which builds that needs
-./build.sh -s 6.6                   # track another LTS series
-./build.sh -v 6.12.119              # exact version
-./build.sh --print-version          # only show what would be built
-./build.sh -d debian-buster-10 --config-only   # config + checks, no compile
-./build.sh --help
-```
-
-What it does:
-
-1. Looks up the newest release of the series (default `6.12`) in
-   `https://www.kernel.org/releases.json`; if the series has dropped out of that
-   list, it falls back to the `cdn.kernel.org` directory index.
-2. Downloads the tarball into `downloads/` (cached) and checks its GPG
-   signature. The kernel.org keys of Linus Torvalds and Greg Kroah-Hartman come
-   with the repository (`keys/kernel.org.asc`) and are imported the first time;
-   if the signing key is missing from it or has expired, they are refreshed via
-   WKD. Only a signature by one of their keys counts:
-   the fingerprints from <https://www.kernel.org/signature.html> are fixed in
-   `lib/fetch.sh`, so another key in the keyring with the same name or email is
-   rejected. Use `--no-verify` to skip the check.
-3. Groups the requested distros by variant (`VARIANT=` in `distros/<distro>.conf`,
-   one or more). Each variant is built once, even when several of its distros
-   are requested. `-V <variant>` builds only that variant.
-4. Unpacks into `build/<variant>/`, copies `configs/<variant>.config` in and runs
-   `make olddefconfig`.
-5. Checks the [compatibility options](#compatibility-options) of every
-   requested distro of the variant (`REQUIRED_OPTS` in `distros/<distro>.conf`)
-   and stops if a new kernel version changed one of them.
-6. Builds packages into `out/<variant>/`:
-   - deb (`lib/deb.sh`): `make bindeb-pkg KDEB_COMPRESS=gzip`. Gzip keeps the
-     packages installable with old dpkg (1.16 on wheezy, 1.17 on trusty), which
-     cannot read the zstd-compressed members that newer build hosts produce by
-     default. `deb-686-pae` is cross-compiled
-     (`ARCH=i386 CROSS_COMPILE=i686-linux-gnu-`), and the host programs in its
-     `linux-headers` package are built as i386 binaries.
-   - rpm (`lib/rpm.sh`): `make binrpm-pkg`, made readable by rpm 4.11 (CentOS 7)
-     and later: rpm v4 package format, gzip payload and sha256 file digests.
-   - All host programs in the headers packages (modpost, sign-file, ...) are
-     linked statically (`HOSTLDFLAGS=-static`,
-     `HOSTPKG_CONFIG="pkg-config --static"`), so they run on the target's old
-     glibc.
-
-Build trees are deleted after a successful build unless you pass `--keep-build`.
-
-### Requirements
-
-```sh
-sudo apt install build-essential bc flex bison libelf-dev libssl-dev \
-    zlib1g-dev libzstd-dev pkgconf \
-    dpkg-dev rsync cpio xz-utils zstd curl gnupg kmod python3 gawk
-# Ubuntu 26.04 and later (OpenSSL links jitterentropy, needed for the static sign-file):
-sudo apt install libjitterentropy3-dev
-# for rpm targets (rpmbuild):
-sudo apt install rpm
-# for tests/boot-test.sh and tests/distro-test.sh (the latter also podman or docker):
-sudo apt install qemu-system-x86 podman
-# for the 32-bit variant (deb-686-pae):
-sudo dpkg --add-architecture i386 && sudo apt update
-sudo apt install gcc-i686-linux-gnu libc6-dev:i386 libssl-dev:i386 \
-    zlib1g-dev:i386 libzstd-dev:i386    # Ubuntu 26.04+: also libjitterentropy3-dev:i386
-```
-
-### Package maintainer name and email
-
-The packages record who built them. Set this before building, otherwise your
-login name and the build host's hostname end up in the packages:
-
-```sh
-export DEBFULLNAME="Your Name"
-export DEBEMAIL="you@example.org"
-./build.sh
-```
-
-- **.deb:** `DEBFULLNAME` and `DEBEMAIL` become the `Maintainer:` field of
-  every package and the `debian/changelog` entry (see `scripts/package/mkdebian`
-  in the kernel source). Without them it is `<login> <<login>@<hostname>>`.
-- **.rpm:** the spec changelog entry uses `git config user.name` and
-  `git config user.email` of the build host (see `scripts/package/mkspec`),
-  with the same `<login>@<hostname>` fallback.
-
-The email is visible to anyone who gets the packages, e.g. via `dpkg-deb -f
-<file>.deb Maintainer` or `rpm -qp --changelog <file>.rpm`. Use an address you
-are happy to publish. The GitHub Actions workflow sets both (see
-`PKG_MAINTAINER_NAME` and `PKG_MAINTAINER_EMAIL` in
-`.github/workflows/build.yml`).
-
-### CPU level
-
-The 64-bit kernels run on any 64-bit x86 CPU (baseline x86-64), the
-`deb-686-pae` kernel on any i686 CPU with PAE. With `CONFIG_GENERIC_CPU` the
-kernel build passes no `-march`, so the compiler's default CPU level decides
-which CPUs can boot the result; some current toolchains default to x86-64-v3
-(AVX2/BMI2, Intel Haswell and newer), and such a kernel resets right at boot on
-older CPUs (this is why 6.12.120-1 was withdrawn). `build.sh` therefore puts a
-`gcc` wrapper first in `PATH` that adds `-march=x86-64` to every compiler call
-(also the boot decompressor and the calls inside
-`dpkg-buildpackage`/`rpmbuild`), checks that the result really targets baseline
-x86-64, and logs the compiler's own default. For `deb-686-pae` the same is done
-with `i686-linux-gnu-gcc` and `-march=i686` (no MMX/SSE).
-
-## How it is tested
-
-CI runs both tests below for every distro of each build. A boot that does not
-finish fails the build, and no release is made. If a distro's image or package
-mirror cannot be reached (exit status 3), its test is skipped with a warning
-in the run summary. One image per table row is booted (CentOS 8 for CentOS 8 /
-Stream 8).
-
-### Boot test
-
-`tests/boot-test.sh <package>` boots the kernel of a built package in QEMU on
-the oldest x86-64 CPU model (`qemu64`), or for i386 packages on a Pentium II
-with PAE (`pentium2,+pae`: i686 and MMX, no SSE). It passes when the kernel
-gets as far as "Unable to mount root fs" (there is no disk).
-
-### Userspace boot test
-
-`tests/distro-test.sh <distro> <package-dir>` boots the kernel with the real
-userspace of a distribution: in a container of the distro's image
-(`TEST_IMAGE` in `distros/<distro>.conf`) it installs the init system, udev and
-the initrd tool (`TEST_SETUP`), then the kernel package with the distro's own
-tools (`dpkg -i` with initramfs-tools, or `rpm -i` plus `dracut`), and adds a
-boot hook (`rc.local`). The container's file system
-becomes an ext4 disk (`mke2fs -d`, no root needed) that QEMU boots with that
-kernel and initrd. The test passes when the hook reports `LTS-BOOT-OK <uname -r>`
-on the console, i.e. initrd, root mount, init and udev all worked; failed
-systemd units are listed.
-
-The hook also checks the cgroup v1 memory and cpuset controllers: in the
-hierarchy the init system mounted, or in one it mounts itself, it looks for a
-file only the v1 interface has (`memory.limit_in_bytes`, `cpuset.cpus`). A
-missing controller fails the test; `v2` in the output means the system uses
-that controller on cgroup v2, so v1 cannot be checked there.
-
-The test also lists the initrd (`lsinitramfs`, `lsinitrd`) and fails if
-`hv_vmbus` or `hv_storvsc` is neither in it nor built into the kernel
-(`modules.builtin`): without them a Hyper-V VM
-finds no root disk (see [Hypervisors](#hypervisors)), and QEMU
-cannot boot that path itself.
-
-`TEST_PLATFORMS` (default `kvm`; CI: `kvm vmware hyperv`) boots the same disk
-once per platform, each with the devices a VM of that hypervisor has. The hook
-checks that each device's driver is bound, so the distro's udev loaded it; a
-failed boot or check fails the test. The `kvm` boot always runs first.
-
-| Platform | Root disk | Other devices | Also checked |
-|---|---|---|---|
-| `kvm` | virtio-blk | virtio-net, virtio-scsi, virtio-balloon, virtio-rng | under KVM: `Hypervisor detected: KVM`, `kvm-clock` |
-| `vmware` | PVSCSI (`vmw_pvscsi`) | vmxnet3, LSI Logic SAS (`mptsas`), e1000 | – |
-| `hyperv` | virtio-blk | QEMU's VMBus with a Hyper-V balloon | `Hypervisor detected: Microsoft Hyper-V`, `hyperv_clocksource_tsc_page`, `hv_balloon` |
-
-- `vmware`: QEMU emulates VMware's storage and network adapters, so the root
-  disk on PVSCSI also tests the initrd, but it cannot make the guest detect
-  VMware (no VMware CPUID signature): the balloon, VMCI and the SVGA driver
-  are not covered. LSI Logic SAS and e1000 are VMware's defaults for older
-  guest types.
-- `hyperv`: KVM with Hyper-V enlightenments
-  (`-cpu host,kvm=off,hv-relaxed,...,hv-synic,hv-stimer,...`) and
-  `-device vmbus-bridge -device hv-balloon`. `kvm=off` hides KVM's own
-  signature, which Linux would otherwise prefer to Hyper-V's. QEMU has no
-  Hyper-V storage or network devices. It needs KVM, as QEMU's VMBus needs
-  KVM's Hyper-V SynIC; 32-bit kernels skip it.
-
-The `kvm` boot's console log goes to `TEST_LOG`, the others' to
-`<TEST_LOG without .log>-<platform>.log`. The devices of Xen and VirtualBox
-cannot be emulated; for them, as for every guest driver, the
-[config check](#config-check) makes sure the options are on.
-
-64-bit kernels run under KVM when `/dev/kvm` is writable (about a minute per
-distro), otherwise emulated (a few minutes). 32-bit kernels are always
-emulated: under nested KVM on AMD hosts, such as the GitHub runners, every
-32-bit PAE kernel crashes right after init starts
-(`#PF: reserved bit violation`), Debian's and Ubuntu's own as well, while they
-boot fine emulated. `TEST_ACCEL=kvm` or `TEST_ACCEL=tcg` overrides the choice.
-
-```sh
-tests/distro-test.sh debian-buster-10 out/deb
-TEST_LOG=boot.log tests/distro-test.sh centos-7 out/el    # keep the console log
-TEST_PLATFORMS="kvm vmware hyperv" tests/distro-test.sh centos-stream-9 out/el   # hyperv needs KVM
-```
-
-In CI the results are listed in the run summary, and the console logs are
-uploaded as `distro-boot-logs-*`.
-
-## Compatibility options
-
-These are checked on every build (see `distros/*.conf`):
-
-- `MODULE_COMPRESS` off, because old kmod/module-init-tools cannot load compressed modules
-- `RD_GZIP`, because initramfs-tools on these releases builds gzip initrds
-- `LEGACY_VSYSCALL_XONLY` and `X86_VSYSCALL_EMULATION`, because old glibc still calls the vsyscall page
-- `DEVTMPFS` and `DEVTMPFS_MOUNT`, `UEVENT_HELPER`, `FW_LOADER_USER_HELPER`, for old udev
-- `IP_NF_IPTABLES_LEGACY=m`, because old iptables uses the legacy interface
-- `MEMCG_V1` and `CPUSETS_V1`, because these releases use cgroup v1 by default
-  (systemd's legacy or hybrid mode, CentOS 7 and EL8, or LXC/Docker on wheezy
-  and trusty); since 6.11/6.12 the kernel leaves the v1 memory and cpuset
-  controllers out unless these are set, so memory limits of services and
-  containers stop working
-- `DEBUG_INFO_NONE`, to keep packages small
-
-Distro-specific checks:
-
-- CentOS 8 and Stream 9 check nftables (`NF_TABLES`, `NFT_COMPAT`) instead of
-  legacy iptables, because firewalld uses nftables there. Stream 9 also checks
-  `CGROUP_BPF`, which cgroup v2 (its default) needs for device control.
-
-## How the configs are generated
-
-`configs/<variant>.config` is not written by hand. `reference/rebase.py`
-generates it from the kernels the distributions ship themselves, so that the
-new kernel can replace them without surprises.
-
-**Input** (all in [`reference/`](reference/README.md), kept in the repository):
-
-- the config and module list of the last kernel of every supported release
-  and of its newest backport/HWE series (`reference/<distro>/<arch>/`),
-  downloaded by `reference/fetch.sh` from the URLs in `reference/sources.tsv`
-  and checked against `reference/SHA256SUMS`;
-- `BASE_CONFIG` in `variants/<variant>.conf`: the newest of these configs in
-  the variant's family (Debian 12's 6.12 for `deb`, Ubuntu 24.04's 6.8 for
-  `ubuntu`, Debian 12's 6.1 686-pae for `deb-686-pae`, CentOS Stream 9's 5.14
-  for `el`);
-- `REQUIRED_OPTS` of the variant's distros (`distros/*.conf`);
-- `reference/fragments/`: `common.config` (no debug info and no BTF, modules
-  signed at build time with a fresh key, no distribution keys),
-  `<variant>.config` for a single variant, and `hypervisor.config` (the
-  guest drivers, see [Hypervisors](#hypervisors)).
-
-**Steps**, per variant, in an unpacked tree of the new kernel:
-
-1. `make olddefconfig` on the base config: it is carried over to the new
-   kernel, and options that are new there get their Kconfig defaults.
-2. `REQUIRED_OPTS` and the fragments `common.config` and `<variant>.config`
-   are set exactly.
-3. Every module that any reference kernel of the variant's distros had and
-   that still exists (also under a new name, see `reference/renamed.tsv`) and
-   every option of `hypervisor.config` is raised to at least a module;
-   nothing is lowered.
-4. Options these depend on (menus, buses) are enabled, following the
-   `depends on` and `select` lines of the Kconfig files, and everything is
-   resolved again with `make olddefconfig`, until nothing changes.
-
-It never changes a choice of the distribution (CPU type, preemption model,
-HZ, ...), never turns off an option the distribution has on (the module that
-would do so is left out), and never enables options that change how every
-machine boots or are meant for test builds (IOMMU, extra x86 platforms, EISA,
-device tree, `COMPILE_TEST`, ...; `NEVER` in `rebase.py`).
-
-**Output:**
-
-- `configs/<variant>.config`: the resolved config, used as is by `build.sh`.
-  A header says it is generated and from which base config. Options the
-  toolchain decides (`CC_VERSION_TEXT`, `GCC_VERSION`, `CC_HAS_*`, `AS_*`, ...,
-  computed by a `$(...)` test in Kconfig) are left out: `make olddefconfig`
-  sets them for the compiler of the build, and the file does not change with
-  the gcc it was generated with;
-- `reference/REBASE.md`: per variant every option that differs from the
-  distribution's config, and every module that could not be carried over, with
-  the reason (mostly drivers built only for 32-bit x86 or other architectures,
-  and broken ones);
-- `reference/<distro>/NOTES.md` (from `reference/compare.py`): per original
-  kernel, its modules that are missing in the new kernel and why (removed
-  upstream: `reference/removed.tsv`), and its options the variant does not have.
-
-**When to regenerate:**
-
-- A new point release of the series (6.12.x): usually nothing to do.
-  `build.sh` runs `make olddefconfig` on every build, and the compatibility
-  checks catch a change that matters. If the release changes what `rebase.py`
-  generates, the [config check](#config-check) fails; then regenerate.
-- After changing `REQUIRED_OPTS`, a fragment or `BASE_CONFIG`, or after adding
-  a reference kernel (a line in `reference/sources.tsv`, then
-  `reference/fetch.sh <distro>`).
-- For a new LTS series: unpack it, regenerate, and add the modules it dropped
-  or renamed to `reference/removed.tsv` or `reference/renamed.tsv`.
-
-```sh
-tar -xf downloads/linux-6.12.121.tar.xz -C /tmp       # any unpacked tree of the series
-python3 reference/rebase.py --src /tmp/linux-6.12.121  # all variants, or name some
-python3 reference/compare.py --src /tmp/linux-6.12.121 # rewrites the NOTES.md files
-./build.sh -V deb --config-only                        # compatibility checks, per variant
-git diff configs/ reference/REBASE.md                  # review, then commit
-```
-
-Both scripts need only Python 3 and the kernel tree; `make olddefconfig` runs
-with the host gcc, also for the 32-bit variant. A `rebase.py` run takes about
-1.5 minutes for all variants.
-
-### Config check
-
-The configs stay in the repository, like a lock file: the build uses them as
-they are, a change of an input shows up as a reviewable diff of the configs,
-and the config of every release is the one at its tag. So that they do not
-drift from their inputs, `rebase.py --check` generates them again without
-writing anything and compares: the committed and the new config are both
-resolved with `make olddefconfig` in the same tree, and every option that
-differs is listed. It exits with 1 if there is one.
-
-Both `rebase.py` and `rebase.py --check` also fail if an option of
-`reference/fragments/hypervisor.config` (the guest drivers of the
-[hypervisors](#hypervisors)) ends up off, for example because a
-dependency changed in a new series. Options the variant's architecture does not
-have are listed in `HYPERVISOR_SKIP` in `variants/<variant>.conf` (the 64-bit-only
-ones for `deb-686-pae`); a listed option that is on is an error too, so the
-list stays exact.
-
-```sh
-python3 reference/rebase.py --src /tmp/linux-6.12.121 --check   # all variants, or name some
-```
-
-`.github/workflows/config-check.yml` runs it against the latest kernel of the
-series on every push and pull request that changes `configs/`, `distros/`,
-`variants/` or `reference/`, and on demand (`gh workflow run config-check.yml`,
-optionally `-f version=6.12.120`). It downloads and verifies the kernel source
-like the build, builds no kernel and takes a few minutes. A failure means: a
-config was edited by hand, an input changed without regenerating, or a new
-point release changes the result; run `rebase.py` and commit.
-
-## Adding a distro
-
-Create `distros/<name>.conf`:
-
-```sh
-VARIANT=deb        # or ubuntu, el; several: VARIANT="deb deb-686-pae"
-REQUIRED_OPTS=( CONFIG_DEVTMPFS=y CONFIG_MODULE_COMPRESS=n ... )
-# optional, for tests/distro-test.sh:
-TEST_IMAGE=docker.io/debian/eol:buster
-TEST_SETUP='apt-get update
-apt-get install -y --no-install-recommends systemd-sysv udev kmod initramfs-tools busybox'
-```
-
-(`=n` means "not set".) Then run `reference/rebase.py` (it applies the
-`REQUIRED_OPTS` of every distro of the variant to `configs/<variant>.config`).
-To carry over the modules of the distro's own kernels, add them to
-`reference/sources.tsv` and run `reference/fetch.sh` first.
-
-## Adding a variant
-
-Create `variants/<name>.conf` and generate `configs/<name>.config` with
-`reference/rebase.py <name>` (or write it yourself):
-
-```sh
-PKG=deb                       # or rpm
-LOCALVERSION=-plopaur-lts-foo # becomes part of uname -r and the package names
-TITLE="Foo Linux 1-3"         # heading in the release notes (which distros)
-# CONFIG=path                 # optional, default configs/<name>.config
-# BASE_CONFIG=reference/...   # distribution config reference/rebase.py builds it from
-# KARCH=i386                  # optional, kernel ARCH (default x86_64)
-# CROSS_COMPILE=i686-linux-gnu-  # optional cross compiler prefix
-# MARCH=i686                  # optional, baseline -march (default x86-64)
-# IGNORE_OPTS=(CONFIG_...)    # distro checks that do not apply to this arch
-# HYPERVISOR_SKIP=(CONFIG_...) # guest options this arch does not have (config check)
-```
-
-## Extras
-
-An extra adds a few options on top of a variant's config for a handful of
-users, without changing `configs/` or the releases: it is built only on request
-and never published as a release. Each one is a fragment
-`extras/<name>.config` with a `# Variants:` line naming the variants it is
-for. The kernel gets a name of its own, `<version><variant suffix>-<name>`
-(e.g. `6.12.121-plopaur-lts-deb-binder`), so its packages install next to the
-release kernels and an update of one never replaces the other.
-
-| Extra | Variants | What it adds |
-|---|---|---|
-| `binder` | `deb` | Android binder IPC and binderfs, built in (Debian/Ubuntu ship it as the module `binder_linux`, which needs their own patch), no device created at boot: for Waydroid |
-
-**binder caveat:** binderfs can be mounted inside a user namespace, so on a
-system that allows unprivileged user namespaces (Debian 11 and later by
-default) every local user can reach the binder code, which has had serious
-security holes. Meant for desktops running Waydroid, not for production
-servers. Users of an extra get no automatic updates: each new kernel is a new
-run.
-
-```sh
-./build.sh -x binder -d debian-bullseye-11              # locally
-gh workflow run build.yml -f extra=binder -f distros=debian-bullseye-11   # in CI
-```
-
-The CI run builds only the variants of the extra (the other variants of the
-given distros are skipped), runs the same tests and keeps the packages as
-workflow artifacts for 30 days (download needs a GitHub login), named
-`linux-<version>-<variant>-<extra>`. `release=true` is ignored with a warning.
-A new extra also needs its name in the `extra` options of
-`.github/workflows/build.yml`.
-
-## CI and releases
-
-`.github/workflows/build.yml` builds the variants needed by all distros (or,
-in a manual run, only by those given in `distros`), one job per variant, in
-parallel on GitHub-hosted runners. It runs the [tests](#how-it-is-tested) and
-uploads the packages as workflow artifacts (kept 30 days). Each job ends with
-a short report in the run summary: build time, peak disk use and package size.
-A build takes about 1.5-2 hours per variant; GitHub-hosted jobs are limited to
-6 hours each, and builds are free for public repositories.
-
-The jobs run on `ubuntu-26.04`, not `ubuntu-latest`: the runner image decides
-the compiler and with it the CPU level and the gcc needed for external modules
-(see [CPU level](#cpu-level)), so a new image is a deliberate change. Actions
-are pinned to commit SHAs; Dependabot proposes updates monthly.
-
-Every job of every workflow starts with `.github/runner-info.sh`, which logs
-where it runs: cloud, region and instance type (from the metadata service or
-the image's apt mirror; GitHub's runners run on AWS and Azure), public and
-local IP addresses, CPU model, cores and GHz, memory, free disk space, KVM,
-runner name and image version, and adds one row to the run summary. It is
-there to analyse failures that may depend on the runner, such as the
-`HTTP 403` when publishing a release.
-
-### Releases
-
-The workflow runs every 3 hours from 05:37 to 20:37 UTC. kernel.org publishes
-stable releases between about 04:00 and 19:00 UTC, so a new one is built
-within about 3 hours. Each scheduled run looks up the latest point release of
-the series in `SERIES` (currently only 6.12) and checks whether a GitHub
-Release of it exists, in any revision (`v6.12.121-1`, `v6.12.121-2`, ...). If
-one does, nothing is built and the run ends after a few seconds. If not, it
-builds revision 1 for every distro and, when all builds and tests pass,
-publishes a release with every package, the kernel source tarball and its
-signature, a `SHA256SUMS` file and a signed build provenance attestation for
-each of these files. The release notes contain the install commands for each
-variant. If a build fails, no release is made and the next scheduled run tries
-again.
-
-Manual runs always build; they only publish a release with `-f release=true`.
-To re-release a version (e.g. after a config change), raise the revision.
-
-```sh
-gh workflow run build.yml                                   # latest 6.12.x, all distros (four variants)
-gh workflow run build.yml -f version=6.12.120
-gh workflow run build.yml -f distros="centos-7 centos-stream-9"  # only these targets (builds el only)
-gh workflow run build.yml -f release=true                   # build and publish a release
-gh workflow run build.yml -f release=true -f revision=2     # re-release the same version
-gh workflow run build.yml -f extra=binder -f distros=debian-bullseye-11  # an extra, no release
-gh workflow disable build.yml                               # turn it off (enable: turn it on)
-```
-
-## Layout
-
-```
-build.sh          entry point
-lib/common.sh     paths, logging, distro and variant loading, prerequisite check
-lib/fetch.sh      version lookup, download, signature check, unpacking
-lib/config.sh     olddefconfig and compatibility checks
-lib/deb.sh        .deb packaging
-lib/rpm.sh        .rpm packaging (CentOS 7 and later)
-configs/          kernel configs per variant (deb, ubuntu, deb-686-pae, el), generated
-variants/         per-variant settings: format, kernel suffix, config
-extras/           option fragments built only on request, never released (binder)
-distros/          per-distro settings: variant, compatibility checks, test image
-keys/             kernel.org release signing keys (Torvalds, Kroah-Hartman)
-tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or i686+PAE)
-tests/distro-test.sh  boots a built kernel with a distro's real userspace in QEMU
-reference/        the distributions' own kernel configs and module lists, compared with 6.12
-.github/workflows/build.yml          build, test and release
-.github/workflows/config-check.yml   checks that configs/ matches reference/rebase.py
-.github/workflows/release-check.yml  manual check of the release permissions
-.github/ISSUE_TEMPLATE/test-report.yml  test report form
-```
+## Development
+
+Building the kernels yourself and maintaining this repository is described in
+[`docs/`](docs/):
+
+- [Building](docs/BUILDING.md): `build.sh`, requirements, package maintainer,
+  CPU level, extras, adding a distro or variant, repository layout
+- [Kernel configs](docs/CONFIGS.md): compatibility options, how `configs/` is
+  generated from the distributions' own kernels, config check
+- [Testing](docs/TESTING.md): boot test and userspace boot test with KVM,
+  VMware and Hyper-V devices
+- [CI and releases](docs/RELEASES.md): the GitHub Actions build, its schedule
+  and how releases are published
 
 ## License
 

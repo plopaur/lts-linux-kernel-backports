@@ -155,5 +155,5 @@ or renames modules, add a line to `removed.tsv` or `renamed.tsv`.
 `rebase.py` rewrites `configs/<variant>.config` and its section of `REBASE.md`;
 check the diff and the "not enabled" list before committing. With `--check` it
 writes nothing and only reports options in which `configs/` differs from a new
-run (exit 1 if any; CI runs this, see "Config check" in the main README). Both
+run (exit 1 if any; CI runs this, see "Config check" in `docs/CONFIGS.md`). Both
 need only Python 3 and the kernel tree (`make olddefconfig` with the host gcc).

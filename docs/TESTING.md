@@ -1,0 +1,84 @@
+# Testing
+
+CI runs both tests below for every distro of each build. A boot that does not
+finish fails the build, and no release is made. If a distro's image or package
+mirror cannot be reached (exit status 3), its test is skipped with a warning
+in the run summary. One image per row of the
+[test table](../README.md#distros-and-tests) is booted (CentOS 8 for CentOS 8 /
+Stream 8).
+
+## Boot test
+
+`tests/boot-test.sh <package>` boots the kernel of a built package in QEMU on
+the oldest x86-64 CPU model (`qemu64`), or for i386 packages on a Pentium II
+with PAE (`pentium2,+pae`: i686 and MMX, no SSE). It passes when the kernel
+gets as far as "Unable to mount root fs" (there is no disk).
+
+## Userspace boot test
+
+`tests/distro-test.sh <distro> <package-dir>` boots the kernel with the real
+userspace of a distribution: in a container of the distro's image
+(`TEST_IMAGE` in `distros/<distro>.conf`) it installs the init system, udev and
+the initrd tool (`TEST_SETUP`), then the kernel package with the distro's own
+tools (`dpkg -i` with initramfs-tools, or `rpm -i` plus `dracut`), and adds a
+boot hook (`rc.local`). The container's file system
+becomes an ext4 disk (`mke2fs -d`, no root needed) that QEMU boots with that
+kernel and initrd. The test passes when the hook reports `LTS-BOOT-OK <uname -r>`
+on the console, i.e. initrd, root mount, init and udev all worked; failed
+systemd units are listed.
+
+The hook also checks the cgroup v1 memory and cpuset controllers: in the
+hierarchy the init system mounted, or in one it mounts itself, it looks for a
+file only the v1 interface has (`memory.limit_in_bytes`, `cpuset.cpus`). A
+missing controller fails the test; `v2` in the output means the system uses
+that controller on cgroup v2, so v1 cannot be checked there.
+
+The test also lists the initrd (`lsinitramfs`, `lsinitrd`) and fails if
+`hv_vmbus` or `hv_storvsc` is neither in it nor built into the kernel
+(`modules.builtin`): without them a Hyper-V VM
+finds no root disk (see [Hypervisors](../README.md#hypervisors)), and QEMU
+cannot boot that path itself.
+
+`TEST_PLATFORMS` (default `kvm`; CI: `kvm vmware hyperv`) boots the same disk
+once per platform, each with the devices a VM of that hypervisor has. The hook
+checks that each device's driver is bound, so the distro's udev loaded it; a
+failed boot or check fails the test. The `kvm` boot always runs first.
+
+| Platform | Root disk | Other devices | Also checked |
+|---|---|---|---|
+| `kvm` | virtio-blk | virtio-net, virtio-scsi, virtio-balloon, virtio-rng | under KVM: `Hypervisor detected: KVM`, `kvm-clock` |
+| `vmware` | PVSCSI (`vmw_pvscsi`) | vmxnet3, LSI Logic SAS (`mptsas`), e1000 | – |
+| `hyperv` | virtio-blk | QEMU's VMBus with a Hyper-V balloon | `Hypervisor detected: Microsoft Hyper-V`, `hyperv_clocksource_tsc_page`, `hv_balloon` |
+
+- `vmware`: QEMU emulates VMware's storage and network adapters, so the root
+  disk on PVSCSI also tests the initrd, but it cannot make the guest detect
+  VMware (no VMware CPUID signature): the balloon, VMCI and the SVGA driver
+  are not covered. LSI Logic SAS and e1000 are VMware's defaults for older
+  guest types.
+- `hyperv`: KVM with Hyper-V enlightenments
+  (`-cpu host,kvm=off,hv-relaxed,...,hv-synic,hv-stimer,...`) and
+  `-device vmbus-bridge -device hv-balloon`. `kvm=off` hides KVM's own
+  signature, which Linux would otherwise prefer to Hyper-V's. QEMU has no
+  Hyper-V storage or network devices. It needs KVM, as QEMU's VMBus needs
+  KVM's Hyper-V SynIC; 32-bit kernels skip it.
+
+The `kvm` boot's console log goes to `TEST_LOG`, the others' to
+`<TEST_LOG without .log>-<platform>.log`. The devices of Xen and VirtualBox
+cannot be emulated; for them, as for every guest driver, the
+[config check](CONFIGS.md#config-check) makes sure the options are on.
+
+64-bit kernels run under KVM when `/dev/kvm` is writable (about a minute per
+distro), otherwise emulated (a few minutes). 32-bit kernels are always
+emulated: under nested KVM on AMD hosts, such as the GitHub runners, every
+32-bit PAE kernel crashes right after init starts
+(`#PF: reserved bit violation`), Debian's and Ubuntu's own as well, while they
+boot fine emulated. `TEST_ACCEL=kvm` or `TEST_ACCEL=tcg` overrides the choice.
+
+```sh
+tests/distro-test.sh debian-buster-10 out/deb
+TEST_LOG=boot.log tests/distro-test.sh centos-7 out/el    # keep the console log
+TEST_PLATFORMS="kvm vmware hyperv" tests/distro-test.sh centos-stream-9 out/el   # hyperv needs KVM
+```
+
+In CI the results are listed in the run summary, and the console logs are
+uploaded as `distro-boot-logs-*`.
