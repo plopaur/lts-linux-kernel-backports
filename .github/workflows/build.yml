@@ -44,13 +44,16 @@ on:
         options: ["none", "binder"]   # one per extras/<name>.config
         default: "none"
   schedule:
-    # Every 3 hours from 05:37 to 20:37 UTC. kernel.org publishes stable releases
+    # Every hour from 05:44 to 20:44 UTC. kernel.org publishes stable releases
     # between about 04:00 and 19:00 UTC (6.12.77-6.12.121, Mar-Dec 2026: mostly
-    # 09-16 UTC), so a new one is built within about 3 hours. A run without a
+    # 09-16 UTC), so a new one is built within about an hour. A run without a
     # new version ends after seconds; one that finds a build still running
     # waits for it (concurrency below) and then finds its release. Not on the
-    # full hour, when GitHub delays or drops many scheduled runs.
-    - cron: "37 5-20/3 * * *"
+    # full hour, when GitHub delays or drops many scheduled runs. GitHub still
+    # starts some runs late (minutes to hours) or not at all: every 3 hours at
+    # minute 37, 3 of about 13 runs started on 2026-12-06..08. Hourly runs
+    # cost seconds each, and a dropped one is made up by the next hour's.
+    - cron: "44 5-20 * * *"
 
 permissions:
   contents: read
@@ -105,10 +108,14 @@ jobs:
           echo "extra=$EXTRA" >> "$GITHUB_OUTPUT"
           [ -z "$EXTRA" ] || echo "Extra: $EXTRA (no release)" >> "$GITHUB_STEP_SUMMARY"
           # Empty (also in scheduled runs) or "all": every distro.
+          # The list is read once; grep reads it from a string, not a pipe:
+          # grep -q stops at the first match, and the rest of the list written
+          # into the pipe ended in "basename: Broken pipe".
+          all=$(./build.sh --list)
           wanted=$WANTED
-          { [ -z "$wanted" ] || [ "$wanted" = all ]; } && wanted=$(./build.sh --list)
+          { [ -z "$wanted" ] || [ "$wanted" = all ]; } && wanted=$all
           for d in $wanted; do
-            ./build.sh --list | grep -qx "$d" || { echo "::error::unknown distro '$d'"; exit 1; }
+            grep -qx "$d" <<<"$all" || { echo "::error::unknown distro '$d'"; exit 1; }
           done
           echo "distros=$(printf '%s\n' $wanted | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
           echo "Distros: $wanted" >> "$GITHUB_STEP_SUMMARY"

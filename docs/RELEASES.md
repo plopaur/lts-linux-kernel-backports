@@ -23,18 +23,19 @@ there to analyse failures that may depend on the runner, such as the
 
 ## Releases
 
-The workflow runs every 3 hours from 05:37 to 20:37 UTC. kernel.org publishes
+The workflow runs every hour from 05:44 to 20:44 UTC. kernel.org publishes
 stable releases between about 04:00 and 19:00 UTC, so a new one is built
-within about 3 hours. Each scheduled run looks up the latest point release of
-the series in `SERIES` (currently only 6.12) and checks whether a GitHub
-Release of it exists, in any revision (`v6.12.121-1`, `v6.12.121-2`, ...). If
-one does, nothing is built and the run ends after a few seconds. If not, it
-builds revision 1 for every distro and, when all builds and tests pass,
-publishes a release with every package, the kernel source tarball and its
-signature, a `SHA256SUMS` file and a signed build provenance attestation for
-each of these files. The release notes contain the install commands for each
-variant. If a build fails, no release is made and the next scheduled run tries
-again.
+within about an hour. GitHub does not guarantee scheduled runs: it starts some
+late or skips them, so it can take longer; a manual run builds at once. Each
+scheduled run looks up the latest point release of the series in `SERIES`
+(currently only 6.12) and checks whether a GitHub Release of it exists, in any
+revision (`v6.12.121-1`, `v6.12.121-2`, ...). If one does, nothing is built
+and the run ends after a few seconds. If not, it builds revision 1 for every
+distro and, when all builds and tests pass, publishes a release with every
+package, the kernel source tarball and its signature, a `SHA256SUMS` file and a
+signed build provenance attestation for each of these files. The release notes
+contain the install commands for each variant. If a build fails, no release is
+made and the next scheduled run tries again.
 
 Manual runs always build; they only publish a release with `-f release=true`.
 To re-release a version (e.g. after a config change), raise the revision.
