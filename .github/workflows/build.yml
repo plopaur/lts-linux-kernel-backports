@@ -423,8 +423,10 @@ jobs:
             echo
             echo "Checked by CI for every distro below before this release: built with the"
             echo "distro's compatibility checks, booted in QEMU on the oldest supported CPU and"
-            echo "with the distro's own userspace. This shows that each distro boots, not that it"
-            echo "works in real use. Results and skipped tests: [build run]($repo/actions/runs/$GITHUB_RUN_ID)."
+            echo "with the distro's own userspace on the devices of KVM, VMware and Hyper-V (64-bit"
+            echo "only), see [Testing]($repo/blob/$TAG/docs/TESTING.md). This shows that each distro"
+            echo "boots, not that it works in real use. Results and skipped tests:"
+            echo "[build run]($repo/actions/runs/$GITHUB_RUN_ID)."
             # Sorted by variant: deb, deb-686-pae, el, ubuntu.
             jq -r '.include | sort_by(.variant)[] | [.variant, .format, .suffix, .distros, .title] | @tsv' <<<"$MATRIX" |
             while IFS=$'\t' read -r variant fmt suffix distros title; do
@@ -463,7 +465,11 @@ jobs:
             echo
             echo "### Notes"
             echo
-            echo "- **Secure Boot:** the kernels are not signed for it, see [Secure Boot]($readme#secure-boot)."
+            echo "- **Secure Boot:** the kernels are not signed for it (on by default in Hyper-V"
+            echo "  generation 2 VMs), see [Secure Boot]($readme#secure-boot)."
+            echo "- **Hypervisors:** guest drivers for KVM/QEMU, VMware, Hyper-V, Xen and VirtualBox"
+            echo "  are included. Ubuntu's Hyper-V integration daemons need a link for the new kernel,"
+            echo "  see [Hypervisors]($readme#hypervisors)."
             echo "- **Download on a recent machine** and copy the files with \`scp\`: old releases"
             echo "  often fail to download from GitHub over HTTPS because their SSL libraries and"
             echo "  CA certificates are outdated. The distribution's own kernel stays installed as fallback."
