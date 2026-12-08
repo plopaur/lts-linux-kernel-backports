@@ -121,7 +121,9 @@ case $PKGFILE in
         initrd=/boot/initrd.img-$KVER ;;
     *.rpm)
         rpm -ivh --nodeps "$pkg"
-        # Generic (not host-only) initrd at a fixed path, as the README says.
+        # The RHEL family's dracut builds host-only initrds, which here would
+        # only cover the container, not the VM's disk: build a generic one
+        # (-N) at a path of its own, apart from any the package's %post built.
         initrd=/boot/lts-test-initrd-$KVER
         dracut -f -N --add-drivers "virtio_blk virtio_pci ext4" "$initrd" "$KVER" ;;
 esac
