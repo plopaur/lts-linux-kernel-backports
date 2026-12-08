@@ -43,7 +43,7 @@ and keep the distribution's own kernel installed as a fallback.
 | CentOS Stream 9         |        |     |         |            |
 
 ✅ (64-bit) or ☑️ (32-bit): someone installed a release (v6.12.120-2 or
-later) by hand on that distribution, in a VMware, KVM/QEMU or Hyper-V/Azure
+later) by hand on that distribution, in a VMware, KVM/QEMU or Hyper-V
 VM or on bare metal, and it booted and worked; the mark links to the test
 report where there is one. It stays until a later report says the distro
 broke. Ubuntu 20.04 and later and CentOS have no 32-bit build. In
@@ -225,26 +225,29 @@ with one is refused. `sudo keyctl show %:.machine` (package `keyutils`) lists
 the MOKs the kernel trusts for modules.
 Without Secure Boot, unsigned modules load and only taint the kernel.
 
-### Hyper-V and Azure
+### Hypervisors
 
-All variants have the Hyper-V and Azure guest drivers as modules: VMBus,
-storage (`hv_storvsc`), network (`hv_netvsc`), keyboard, mouse, display,
-memory balloon, the integration services (`hv_utils`) and vsock. The 64-bit
-variants also have PCI passthrough and Accelerated Networking (`pci-hyperv`,
-`mana` for Azure's MANA network adapter). None of this has been booted on
-real Hyper-V. The [userspace boot test](#userspace-boot-test) boots the 64-bit
-kernels on QEMU's Hyper-V emulation (the `hyperv` platform), which covers Hyper-V detection, its
-clocksource, the VMBus and the balloon driver, but QEMU has no Hyper-V storage
-or network devices: for those the test only checks that `hv_vmbus` and
-`hv_storvsc` are built in or in the initrd; without them the VM finds no root
-disk. Test reports from Hyper-V or Azure are welcome.
+All variants have the guest drivers of these hypervisors, also those the old
+distribution kernels lacked. The [config check](#config-check) makes sure none
+of them is lost when a config is regenerated.
 
-- **Secure Boot:** Hyper-V generation 2 VMs boot with Secure Boot on by
-  default, and so do Azure Trusted Launch VMs, so the new kernel does not start
-  there until Secure Boot is turned off in the VM's security settings or the
-  kernel is signed with a MOK (see [Secure Boot](#secure-boot)). Generation 1
-  VMs have no Secure Boot.
-- **Integration service daemons** (KVP: the host sees the guest's IP addresses
+| Hypervisor | Guest drivers | Tested |
+|------------|---------------|--------|
+| KVM/QEMU   | virtio (block, SCSI, network, balloon, memory, console, RNG, GPU, file system, vsock), KVM clock, QXL and Bochs display | CI boots every distro (`kvm`) |
+| VMware     | PVSCSI, vmxnet3, SVGA display, balloon, VMCI and vsock, PTP clock | CI boots every distro with the root disk on PVSCSI (`vmware`); [by hand](#distros-and-tests) |
+| Hyper-V    | VMBus, storage, network, keyboard, mouse, display, balloon, integration services, vsock; 64-bit also PCI passthrough | CI boots every 64-bit distro on QEMU's Hyper-V emulation (`hyperv`); not yet on real Hyper-V |
+| Xen        | HVM and PVH guests (64-bit also PV): block, network, SCSI and PCI frontends, console, balloon | config check only |
+| VirtualBox | guest driver, shared folders, display | config check only |
+
+What the CI boots cover, and what not, is described in
+[Userspace boot test](#userspace-boot-test). Test reports from any hypervisor
+are welcome.
+
+- **Secure Boot:** a VM that boots with UEFI Secure Boot on, as Hyper-V
+  generation 2 VMs do by default, does not start the new kernel until Secure
+  Boot is turned off in the VM's settings or the kernel is signed (see
+  [Secure Boot](#secure-boot)).
+- **Hyper-V integration daemons** (KVP: the host sees the guest's IP addresses
   and name; VSS: consistent backups) come from the distribution. Debian's and
   the RHEL family's `hyperv-daemons` work with any kernel. Ubuntu's
   `linux-cloud-tools-common` only has wrapper scripts that start
@@ -259,10 +262,9 @@ disk. Test reports from Hyper-V or Azure are welcome.
   sudo mkdir -p /usr/lib/linux-tools/$new
   for f in hv_kvp_daemon hv_vss_daemon lsvmbus; do sudo ln -s "$old/$f" /usr/lib/linux-tools/$new/; done
   ```
-- **File copy from the host** (`Copy-VMFile`, guest service interface) does
-  not work with the daemons of these releases: since 6.10 the kernel has no
-  `hv_fcopy` driver any more; file copy goes through `uio_hv_generic` and the
-  new `hv_fcopy_uio_daemon`, which none of them ships.
+- **Hyper-V file copy from the host** (`Copy-VMFile`) does not work with the
+  daemons of these releases: since 6.10 it needs `hv_fcopy_uio_daemon`, which
+  none of them ships.
 
 ## Variants
 
@@ -283,8 +285,8 @@ of the family, carried over to 6.12 (new options get their defaults), plus:
 - every module that any kernel of the variant's distros had and that still
   exists in 6.12, e.g. the drivers CentOS 7 still had and RHEL 9 dropped, or
   those of Ubuntu's 32-bit kernels in `deb-686-pae`;
-- the guest drivers of all common hypervisors and clouds (KVM/virtio, Hyper-V,
-  VMware, VirtualBox, Xen, AWS, Google), also those the old kernels lacked;
+- the guest drivers of all common hypervisors, also those the old kernels
+  lacked (see [Hypervisors](#hypervisors));
 - the options the old userspace needs (`REQUIRED_OPTS`, see below), no debug
   info and no BTF, no module compression, and modules signed at build time.
 
@@ -486,8 +488,8 @@ that controller on cgroup v2, so v1 cannot be checked there.
 
 The test also lists the initrd (`lsinitramfs`, `lsinitrd`) and fails if
 `hv_vmbus` or `hv_storvsc` is neither in it nor built into the kernel
-(`modules.builtin`): without them a Hyper-V or Azure VM
-finds no root disk (see [Hyper-V and Azure](#hyper-v-and-azure)), and QEMU
+(`modules.builtin`): without them a Hyper-V VM
+finds no root disk (see [Hypervisors](#hypervisors)), and QEMU
 cannot boot that path itself.
 
 `TEST_PLATFORMS` (default `kvm`; CI: `kvm vmware hyperv`) boots the same disk
@@ -514,8 +516,8 @@ failed boot or check fails the test. The `kvm` boot always runs first.
   KVM's Hyper-V SynIC; 32-bit kernels skip it.
 
 The `kvm` boot's console log goes to `TEST_LOG`, the others' to
-`<TEST_LOG without .log>-<platform>.log`. Xen, VirtualBox and the clouds'
-own devices cannot be emulated; for them, as for every guest driver, the
+`<TEST_LOG without .log>-<platform>.log`. The devices of Xen and VirtualBox
+cannot be emulated; for them, as for every guest driver, the
 [config check](#config-check) makes sure the options are on.
 
 64-bit kernels run under KVM when `/dev/kvm` is writable (about a minute per
@@ -575,8 +577,8 @@ new kernel can replace them without surprises.
 - `REQUIRED_OPTS` of the variant's distros (`distros/*.conf`);
 - `reference/fragments/`: `common.config` (no debug info and no BTF, modules
   signed at build time with a fresh key, no distribution keys),
-  `<variant>.config` for a single variant, and `hypervisor.config` (guest
-  drivers for KVM/virtio, Hyper-V, VMware, VirtualBox, Xen and the clouds).
+  `<variant>.config` for a single variant, and `hypervisor.config` (the
+  guest drivers, see [Hypervisors](#hypervisors)).
 
 **Steps**, per variant, in an unpacked tree of the new kernel:
 
@@ -649,8 +651,8 @@ resolved with `make olddefconfig` in the same tree, and every option that
 differs is listed. It exits with 1 if there is one.
 
 Both `rebase.py` and `rebase.py --check` also fail if an option of
-`reference/fragments/hypervisor.config` (the guest drivers of KVM, Hyper-V,
-VMware, VirtualBox, Xen and the clouds) ends up off, for example because a
+`reference/fragments/hypervisor.config` (the guest drivers of the
+[hypervisors](#hypervisors)) ends up off, for example because a
 dependency changed in a new series. Options the variant's architecture does not
 have are listed in `HYPERVISOR_SKIP` in `variants/<variant>.conf` (the 64-bit-only
 ones for `deb-686-pae`); a listed option that is on is an error too, so the
