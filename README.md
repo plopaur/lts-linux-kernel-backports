@@ -256,7 +256,7 @@ are welcome.
 | Ubuntu 20.04 "focal"    |        |     |         |            |
 | Ubuntu 22.04 "jammy"    |        |     |         |            |
 | Ubuntu 24.04 "noble"    |        |     |         |            |
-| CentOS 7                |        |     |         |            |
+| CentOS 7                | [✅](https://github.com/plopaur/lts-linux-kernel-backports/issues/10) |     |         |            |
 | CentOS 8 / Stream 8     |        |     |         |            |
 | CentOS Stream 9         |        |     |         |            |
 
