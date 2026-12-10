@@ -188,7 +188,7 @@ lib/fetch.sh      version lookup, download, signature check, unpacking
 lib/config.sh     olddefconfig and compatibility checks
 lib/deb.sh        .deb packaging
 lib/rpm.sh        .rpm packaging (CentOS 7 and later)
-docs/             building, configs, testing and releases (this file and others)
+docs/             installing, building, configs, testing and releases (this file and others)
 configs/          kernel configs per variant (deb, ubuntu, deb-686-pae, el), generated
 variants/         per-variant settings: format, kernel suffix, config
 extras/           option fragments built only on request, never released (binder)

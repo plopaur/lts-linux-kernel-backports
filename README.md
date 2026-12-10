@@ -38,7 +38,8 @@ Ready-built packages are on the
 [releases page](https://github.com/plopaur/lts-linux-kernel-backports/releases);
 each release's notes contain these commands with the exact file names for
 every [variant](#variants). Install with `-i`: the distribution's own kernel
-stays installed as fallback.
+stays installed as fallback. Background on everything below:
+[Installing: details](docs/INSTALLING.md).
 
 Download and check the packages on a recent machine and copy them to the old
 target with `scp`: old releases often fail to download from GitHub over HTTPS
@@ -83,121 +84,44 @@ sudo grubby --default-kernel     # RHEL family: %post ran kernel-install (dracut
 
 ### Checking the downloads
 
-- `SHA256SUMS` comes from the same release as the packages, so it only shows
-  that a download is complete, not who built it. Every file of a release also
-  has a signed [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
-  that ties it to this repository, the commit and the workflow run that built
-  it. Check it on the recent machine with the GitHub CLI:
-  `gh attestation verify <file> --repo plopaur/lts-linux-kernel-backports`.
-- The `grep ... | sha256sum -c -` check works with any coreutils.
-  `sha256sum -c SHA256SUMS --ignore-missing` would be shorter, but
-  `--ignore-missing` needs coreutils 8.25 or later, which wheezy (8.13),
-  trusty (8.21) and CentOS 7 (8.22) do not have.
-- Each release also contains the kernel source it was built from
-  (`linux-<version>.tar.xz`, unmodified from kernel.org, with its signature
-  `linux-<version>.tar.sign`); the configs and scripts are this repository at
-  the release tag.
+`SHA256SUMS` only shows that a download is complete. That a file was built by
+this repository's workflow is shown by its signed
+[build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations);
+check it on the recent machine with
+`gh attestation verify <file> --repo plopaur/lts-linux-kernel-backports`.
+Why the commands use `grep ... | sha256sum -c -`, and the kernel source in
+each release: [Checking the downloads](docs/INSTALLING.md#checking-the-downloads).
 
 ### Headers and external modules
 
 `linux-headers` / `kernel-devel` are only needed to build external modules
-(e.g. DKMS). The headers for user programs (`linux-libc-dev`, rpm
-`kernel-headers`) are not shipped: they would replace the distribution's own,
-which glibc and every program on the system are built against. To build a
-program against the new kernel's interfaces, run `make headers_install
-INSTALL_HDR_PATH=<dir>` in the kernel source attached to the release.
-
-Building external modules on the target needs **gcc 14 or later**: the kernel
-is built with gcc 15, and module builds use its compiler flags (e.g.
-`-fmin-function-alignment`). The host programs in these packages (modpost,
-sign-file, objtool, ...) are statically linked, so the target's glibc does not
-matter. gcc 14 is available on Ubuntu 24.04 (`gcc-14`) and CentOS Stream 8 and 9
-(`gcc-toolset-14`, then `source /opt/rh/gcc-toolset-14/enable`).
-On Debian 7-12, Ubuntu 14.04-22.04 and CentOS 7 there is none: build external
-modules on a recent machine against the same `linux-headers` package instead,
-or include them in the kernel config.
+(e.g. DKMS). That needs **gcc 14 or later** on the target, which only Ubuntu
+24.04 and CentOS Stream 8 and 9 have; elsewhere build the modules on a recent
+machine. The headers for user programs (`linux-libc-dev`, rpm
+`kernel-headers`) are not shipped. Details:
+[Headers and external modules](docs/INSTALLING.md#headers-and-external-modules).
 
 ### CPU microcode
 
-The new kernel has the software mitigations for the CPU vulnerabilities found
-since the old distribution kernels (Spectre variants, MDS, Retbleed, Downfall,
-Inception, RFDS, ...), but many of them only work together with a microcode
-update of the CPU. The microcode packages of old releases are years out of
-date, so the kernel then reports "no microcode" and the vulnerability stays
-open. Check it after the first boot:
+Many of the kernel's mitigations for CPU vulnerabilities only work with
+current microcode, and the microcode packages of old releases are years out
+of date. Check after the first boot:
 
 ```sh
 grep . /sys/devices/system/cpu/vulnerabilities/*   # look for "Vulnerable", above all "no microcode"
-dmesg | grep microcode                             # "Current revision: 0x..."; "Updated early from: 0x..."
-                                                   # means the initrd brought newer microcode
 ```
 
-The kernel takes microcode only from the BIOS/UEFI or early from the initrd.
-Loading it on the running system (late loading) is off, as in the current
-distribution kernels; the older ones (e.g. CentOS 7 and 8, Debian 7-10)
-allowed it, so a tool that loads microcode at runtime, such as CentOS 7's
-`microcode.service`, finds no interface and may report an error. After any
-of the steps below, rebuild the initrd and reboot.
-
-- **Physical machines:** a BIOS/UEFI update from the vendor brings current
-  microcode and works for every distribution. For many AMD desktop and laptop
-  CPUs it is the only way: AMD publishes Linux microcode files mostly for
-  server CPUs.
-- **Debian, Ubuntu:** install `intel-microcode` or `amd64-microcode` (Debian:
-  section `non-free`, from Debian 12 `non-free-firmware`); their initramfs hook
-  puts the microcode into the initrd. Supported releases (Debian 12, Ubuntu
-  22.04 and 24.04) get updates of these packages as security updates; Ubuntu
-  14.04-20.04 with Ubuntu Pro (ESM). For the older Debian releases, take the
-  package of the oldest supported release if its dependencies can be met.
-  Then `sudo update-initramfs -u -k all`.
-- **RHEL family:** `microcode_ctl` (Intel) and `linux-firmware` (AMD); dracut
-  adds the microcode to the initrd. CentOS 7 and 8 get no updates any more.
-  Intel publishes its microcode at
-  [Intel-Linux-Processor-Microcode-Data-Files](https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files):
-  copy its `intel-ucode/` files to `/lib/firmware/intel-ucode/`, then
-  `sudo dracut -f --early-microcode --kver <new kernel version>`.
-- **Virtual machines:** a guest cannot load microcode; it runs with the
-  host's. Update the host (BIOS/UEFI and microcode, or the hypervisor's own
-  patches such as ESXi updates), and make sure the VM's CPU model passes the
-  mitigation features to the guest (KVM/libvirt: `host-passthrough` or
-  `host-model`; VMware: the VM hardware version and EVC mode). New CPU features
-  often only reach a VM after a full power off and on, not after a reboot
-  from inside.
+How to update it on physical machines, per distribution and in VMs:
+[CPU microcode](docs/INSTALLING.md#cpu-microcode).
 
 ### Secure Boot
 
-The kernels are not signed for UEFI Secure Boot. On a machine or VM that boots
-with Secure Boot on (`mokutil --sb-state` shows `SecureBoot enabled`), shim and
-GRUB refuse to start them, typically with `bad shim signature`; the
-distribution's kernel stays in the menu and still boots. Either turn Secure
-Boot off in the firmware or VM settings, or sign the kernel with a key of your
-own and enroll it as a Machine Owner Key:
-
-```sh
-# once: create a key and enroll it (asks for a one-time password, which the
-# MOK manager wants at the next boot)
-openssl req -new -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=local kernel signing/" \
-    -keyout MOK.key -outform DER -out MOK.der
-sudo mokutil --import MOK.der
-# for each installed kernel
-openssl x509 -inform DER -in MOK.der -out MOK.pem
-sudo sbsign --key MOK.key --cert MOK.pem --output /boot/vmlinuz-<uname -r> /boot/vmlinuz-<uname -r>
-```
-
-`sbsign` is in the `sbsigntool` package (Debian/Ubuntu) or `sbsigntools`
-(EPEL); keep `MOK.key` off the machine if you can.
-
-With Secure Boot on, the kernel also loads only signed modules (the IMA
-architecture policy enforces module signatures then, although
-`CONFIG_MODULE_SIG_FORCE` is off). Its own modules are signed with a key made
-during each build; an external module (e.g. from DKMS) must be signed with an
-enrolled MOK. The kernel trusts MOKs for modules
-(`CONFIG_INTEGRITY_MACHINE_KEYRING`) only if shim says so with the
-`MokListTrustedRT` variable. Older shims do not set it; the MOKs then end up in
-the `.platform` keyring, which is not used for modules, and a module signed
-with one is refused. `sudo keyctl show %:.machine` (package `keyutils`) lists
-the MOKs the kernel trusts for modules.
-Without Secure Boot, unsigned modules load and only taint the kernel.
+The kernels are not signed for UEFI Secure Boot. With Secure Boot on
+(`mokutil --sb-state`), shim and GRUB refuse to start them (`bad shim
+signature`); the distribution's kernel stays in the menu and still boots.
+Hyper-V generation 2 VMs have Secure Boot on by default. Turn it off, or sign
+the kernel and any external modules with a key of your own:
+[Secure Boot](docs/INSTALLING.md#secure-boot).
 
 ### Hypervisors
 
@@ -220,28 +144,9 @@ What the CI boots cover, and what not, is described in
 [Testing](docs/TESTING.md#userspace-boot-test). Test reports from any hypervisor
 are welcome.
 
-- **Secure Boot:** a VM that boots with UEFI Secure Boot on, as Hyper-V
-  generation 2 VMs do by default, does not start the new kernel until Secure
-  Boot is turned off in the VM's settings or the kernel is signed (see
-  [Secure Boot](#secure-boot)).
-- **Hyper-V integration daemons** (KVP: the host sees the guest's IP addresses
-  and name; VSS: consistent backups) come from the distribution. Debian's and
-  the RHEL family's `hyperv-daemons` work with any kernel. Ubuntu's
-  `linux-cloud-tools-common` only has wrapper scripts that start
-  `/usr/lib/linux-tools/$(uname -r)/<daemon>`, so with the new kernel they stop
-  with `hv_kvp_daemon not found for kernel ...`. The stock kernel's daemons
-  use interfaces 6.12 still has; linking them for the new kernel should work
-  (not tested):
-
-  ```sh
-  new=6.12.121-plopaur-lts-ubuntu
-  old=$(dirname "$(ls /usr/lib/linux-tools/*/hv_kvp_daemon | sort -V | tail -n 1)")
-  sudo mkdir -p /usr/lib/linux-tools/$new
-  for f in hv_kvp_daemon hv_vss_daemon lsvmbus; do sudo ln -s "$old/$f" /usr/lib/linux-tools/$new/; done
-  ```
-- **Hyper-V file copy from the host** (`Copy-VMFile`) does not work with the
-  daemons of these releases: since 6.10 it needs `hv_fcopy_uio_daemon`, which
-  none of them ships.
+Hyper-V: Ubuntu's integration daemons (KVP, VSS) need a link for the new
+kernel, and file copy from the host (`Copy-VMFile`) does not work, see
+[Hyper-V](docs/INSTALLING.md#hyper-v).
 
 ## Distros and tests
 
@@ -314,33 +219,11 @@ to regenerate them, is described in
 [How the configs are generated](docs/CONFIGS.md#how-the-configs-are-generated).
 
 `deb-686-pae` is for the Debian and Ubuntu releases that still had 32-bit
-kernels. It matches Debian's own `686-pae` flavor: i686 CPU with PAE (Pentium
-Pro and later, except some early Pentium M and VIA C3 models; check with
-`grep -w pae /proc/cpuinfo`), up to 64 GB RAM and the NX bit.
-
-On 32-bit Ubuntu it has the modules of Ubuntu's own i386 kernels and the same
-HZ, preemption model and CPU type, but Debian's defaults in a few settings that
-can be changed at runtime or on the kernel command line. To get Ubuntu's back:
-
-| Setting                       | Ubuntu i386 | `deb-686-pae` | Ubuntu's value back                                       |
-|-------------------------------|-------------|---------------|-----------------------------------------------------------|
-| Transparent huge pages        | madvise     | always        | boot with `transparent_hugepage=madvise`                  |
-| `dmesg` for normal users      | allowed     | root only     | `sysctl kernel.dmesg_restrict=0` (in `/etc/sysctl.d/`)    |
-| `/dev/mem` on device memory   | allowed     | restricted    | boot with `iomem=relaxed`                                 |
-| Serial ports set up at boot   | 32          | 4             | boot with `8250.nr_uarts=32`                              |
-
-Ubuntu 14.04 used `always` for transparent huge pages, like Debian.
-
-**Outlook for 32-bit:** Linux 6.12 is supported until December 2028. The next
-LTS series no longer has two things `deb-686-pae` uses today: 64 GB high memory
-(`HIGHMEM64G`; a 32-bit kernel then uses at most 4 GB of RAM, PAE stays for
-the NX bit) and support for more than 8 CPUs (`X86_BIGSMP`; today 32). So it
-is worth finding out now which 32-bit systems will still run in 2028, and
-whether they have more than 4 GB RAM (`free -g`) or more than 8 CPUs
-(`nproc`). If the CPU is 64-bit capable (`grep -qw lm /proc/cpuinfo`), the
-alternatives are a 64-bit userspace, or a 64-bit kernel under the 32-bit
-userspace, which Debian supports (`linux-image-amd64` in its i386 archive);
-the latter is not tested by this project.
+kernels, like Debian's own `686-pae` flavor: i686 CPU with PAE (check with
+`grep -w pae /proc/cpuinfo`), up to 64 GB RAM and the NX bit. Where it differs
+from Ubuntu's i386 kernels, and why to plan now for the next LTS series, which
+drops 64 GB high memory and more than 8 CPUs:
+[32-bit kernels](docs/INSTALLING.md#32-bit-kernels-deb-686-pae).
 
 The suffix contains the project owner's GitHub name, so `uname -r` shows where a
 kernel comes from and it can never be mistaken for a distribution kernel:
