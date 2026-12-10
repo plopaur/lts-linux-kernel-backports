@@ -413,6 +413,7 @@ jobs:
           major=${VERSION%%.*}
           repo=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY
           readme=$repo/blob/main/README.md
+          details=$repo/blob/main/docs/INSTALLING.md
           url=$repo/releases/download/$TAG
           # Previous release, for the link to this repository's changes since then.
           prev=$(gh release list --limit 100 --json tagName,createdAt \
@@ -438,12 +439,13 @@ jobs:
             echo
             para "Checked by CI for every distro below before this release: built with the" \
                  "distro's compatibility checks, booted in QEMU on the oldest supported CPU and" \
-                 "with the distro's own userspace on the devices of KVM, VMware and Hyper-V (64-bit" \
-                 "only), see [Testing]($repo/blob/$TAG/docs/TESTING.md). This shows that each distro" \
+                 "with the distro's own userspace on the devices of KVM, VMware and Hyper-V" \
+                 "(Hyper-V: 64-bit only), see [Testing]($repo/blob/$TAG/docs/TESTING.md). This shows that each distro" \
                  "boots, not that it works in real use. Results and skipped tests:" \
                  "[build run]($repo/actions/runs/$GITHUB_RUN_ID)."
-            # Sorted by variant: deb, deb-686-pae, el, ubuntu.
-            jq -r '.include | sort_by(.variant)[] | [.variant, .format, .suffix, .distros, .title] | @tsv' <<<"$MATRIX" |
+            # In the order of the README's variant table; other variants last.
+            jq -r '.include | sort_by(.variant as $v | ["deb", "ubuntu", "deb-686-pae", "el"] | (index($v) // 99), $v)[]
+                   | [.variant, .format, .suffix, .distros, .title] | @tsv' <<<"$MATRIX" |
             while IFS=$'\t' read -r variant fmt suffix distros title; do
               case $fmt in
                 deb) files=(dist/linux-image-$VERSION${suffix}_*.deb dist/linux-headers-$VERSION${suffix}_*.deb)
@@ -481,13 +483,15 @@ jobs:
             echo "### Notes"
             echo
             para "- **Secure Boot:** the kernels are not signed for it (on by default in Hyper-V" \
-                 "generation 2 VMs), see [Secure Boot]($readme#secure-boot)."
+                 "generation 2 VMs), see [Secure Boot]($details#secure-boot)."
             para "- **Hypervisors:** guest drivers for KVM/QEMU, VMware, Hyper-V, Xen and VirtualBox" \
                  "are included. Ubuntu's Hyper-V integration daemons need a link for the new kernel," \
-                 "see [Hypervisors]($readme#hypervisors)."
+                 "see [Hyper-V]($details#hyper-v)."
             para "- **Download on a recent machine** and copy the files with \`scp\`: old releases" \
                  "often fail to download from GitHub over HTTPS because their SSL libraries and" \
-                 "CA certificates are outdated. The distribution's own kernel stays installed as fallback."
+                 "CA certificates are outdated."
+            para "- **Fallback:** the distribution's own kernel stays installed; choose it in the" \
+                 "boot menu if the new one does not boot."
             para "- **Checking:** SHA256SUMS only shows that a download is complete; the" \
                  "\`grep | sha256sum -c -\` check also works with the old coreutils of wheezy," \
                  "trusty and CentOS 7. That a file was built by this repository's workflow is" \
@@ -495,7 +499,7 @@ jobs:
                  "\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
             para "- **Headers** (\`linux-headers\`, \`kernel-devel\`) are only needed to build" \
                  "external modules (DKMS), which needs gcc 14 or later, see" \
-                 "[Headers and external modules]($readme#headers-and-external-modules)."
+                 "[Headers and external modules]($details#headers-and-external-modules)."
             para "- **Source:** \`linux-$VERSION.tar.xz\` (the unmodified kernel.org release; its" \
                  "signature \`linux-$VERSION.tar.sign\` covers the uncompressed tar) is attached" \
                  "below. Kernel configs and build scripts are this repository at tag \`$TAG\`."
