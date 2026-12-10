@@ -7,7 +7,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `el` (`configs/el.config`)
 
-- modules: 2508; in 6.12 and a module in the variant: 2292; built in: 60; in 6.12 but off in the variant: 26; **not in 6.12: 130**
+- modules: 2508; in 6.12 and a module in the variant: 2295; built in: 60; in 6.12 but off in the variant: 23; **not in 6.12: 130**
 - options set (y/m): 4057; unknown in 6.12: 410; in 6.12 but not available on x86_64: 114; available but off in the variant: 36
 
 #### Modules not in 6.12
@@ -253,10 +253,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
-| `kernel/sound/soc/codecs/snd-soc-rt298.ko` | `SND_SOC_RT298` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/codecs/snd-soc-rt5514.ko` | `SND_SOC_RT5514` |
-| `kernel/sound/soc/codecs/snd-soc-rt5663.ko` | `SND_SOC_RT5663` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 

@@ -7,7 +7,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `el` (`configs/el.config`)
 
-- modules: 2405; in 6.12 and a module in the variant: 2291; built in: 6; in 6.12 but off in the variant: 13; **not in 6.12: 95**
+- modules: 2405; in 6.12 and a module in the variant: 2294; built in: 6; in 6.12 but off in the variant: 10; **not in 6.12: 95**
 - options set (y/m): 4880; unknown in 6.12: 209; in 6.12 but not available on x86_64: 32; available but off in the variant: 2
 
 #### Modules not in 6.12
@@ -144,10 +144,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/rtc/rtc-bq4802.ko` | `RTC_DRV_BQ4802` |
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
-| `kernel/sound/soc/codecs/snd-soc-rt298.ko` | `SND_SOC_RT298` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/codecs/snd-soc-rt5514.ko` | `SND_SOC_RT5514` |
-| `kernel/sound/soc/codecs/snd-soc-rt5663.ko` | `SND_SOC_RT5663` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 

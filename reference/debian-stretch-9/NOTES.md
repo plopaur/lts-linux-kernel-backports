@@ -7,7 +7,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 3560; in 6.12 and a module in the variant: 3256; built in: 33; in 6.12 but off in the variant: 22; **not in 6.12: 249**
+- modules: 3560; in 6.12 and a module in the variant: 3258; built in: 33; in 6.12 but off in the variant: 20; **not in 6.12: 249**
 - options set (y/m): 5064; unknown in 6.12: 439; in 6.12 but not available on i386: 110; available but off in the variant: 8
 
 #### Modules not in 6.12
@@ -382,8 +382,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/xen/xen-acpi-processor.ko` | `XEN_ACPI_PROCESSOR` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
-| `kernel/sound/soc/codecs/snd-soc-nau8825.ko` | `SND_SOC_NAU8825` |
-| `kernel/sound/soc/codecs/snd-soc-rt5663.ko` | `SND_SOC_RT5663` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
@@ -980,7 +978,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 3707; in 6.12 and a module in the variant: 3461; built in: 30; in 6.12 but off in the variant: 24; **not in 6.12: 192**
+- modules: 3707; in 6.12 and a module in the variant: 3464; built in: 30; in 6.12 but off in the variant: 21; **not in 6.12: 192**
 - options set (y/m): 5444; unknown in 6.12: 361; in 6.12 but not available on i386: 93; available but off in the variant: 5
 
 #### Modules not in 6.12
@@ -1267,10 +1265,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/xen/xen-acpi-processor.ko` | `XEN_ACPI_PROCESSOR` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
-| `kernel/sound/soc/codecs/snd-soc-nau8825.ko` | `SND_SOC_NAU8825` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/codecs/snd-soc-rt5514.ko` | `SND_SOC_RT5514` |
-| `kernel/sound/soc/codecs/snd-soc-rt5663.ko` | `SND_SOC_RT5663` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
@@ -1790,7 +1785,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `deb` (`configs/deb.config`)
 
-- modules: 3394; in 6.12 and a module in the variant: 3093; built in: 41; in 6.12 but off in the variant: 14; **not in 6.12: 246**
+- modules: 3394; in 6.12 and a module in the variant: 3094; built in: 41; in 6.12 but off in the variant: 13; **not in 6.12: 246**
 - options set (y/m): 4969; unknown in 6.12: 454; in 6.12 but not available on x86_64: 103; available but off in the variant: 10
 
 #### Modules not in 6.12
@@ -2156,7 +2151,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/leds/leds-clevo-mail.ko` | `LEDS_CLEVO_MAIL` |
 | `kernel/drivers/net/sb1000.ko` | `NET_SB1000` |
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
-| `kernel/drivers/vhost/vringh.ko` | `VHOST_RING` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
@@ -2776,7 +2770,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `deb` (`configs/deb.config`)
 
-- modules: 3559; in 6.12 and a module in the variant: 3304; built in: 37; in 6.12 but off in the variant: 17; **not in 6.12: 201**
+- modules: 3559; in 6.12 and a module in the variant: 3305; built in: 37; in 6.12 but off in the variant: 16; **not in 6.12: 201**
 - options set (y/m): 5391; unknown in 6.12: 388; in 6.12 but not available on x86_64: 88; available but off in the variant: 8
 
 #### Modules not in 6.12
@@ -3068,7 +3062,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/leds/leds-clevo-mail.ko` | `LEDS_CLEVO_MAIL` |
 | `kernel/drivers/net/sb1000.ko` | `NET_SB1000` |
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
-| `kernel/drivers/vhost/vringh.ko` | `VHOST_RING` |
 | `kernel/mm/z3fold.ko` | `Z3FOLD` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |

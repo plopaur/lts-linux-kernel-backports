@@ -7,7 +7,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 4033; in 6.12 and a module in the variant: 3869; built in: 26; in 6.12 but off in the variant: 21; **not in 6.12: 117**
+- modules: 4033; in 6.12 and a module in the variant: 3872; built in: 26; in 6.12 but off in the variant: 18; **not in 6.12: 117**
 - options set (y/m): 5974; unknown in 6.12: 239; in 6.12 but not available on i386: 56; available but off in the variant: 5
 
 #### Modules not in 6.12
@@ -187,10 +187,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
-| `kernel/sound/soc/codecs/snd-soc-nau8825.ko` | `SND_SOC_NAU8825` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/codecs/snd-soc-rt5514.ko` | `SND_SOC_RT5514` |
-| `kernel/sound/soc/codecs/snd-soc-rt5663.ko` | `SND_SOC_RT5663` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
@@ -587,7 +584,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 4136; in 6.12 and a module in the variant: 4041; built in: 18; in 6.12 but off in the variant: 11; **not in 6.12: 66**
+- modules: 4136; in 6.12 and a module in the variant: 4044; built in: 18; in 6.12 but off in the variant: 8; **not in 6.12: 66**
 - options set (y/m): 6222; unknown in 6.12: 134; in 6.12 but not available on i386: 20; available but off in the variant: 3
 
 #### Modules not in 6.12
@@ -685,10 +682,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
-| `kernel/sound/soc/codecs/snd-soc-nau8825.ko` | `SND_SOC_NAU8825` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/codecs/snd-soc-rt5514.ko` | `SND_SOC_RT5514` |
-| `kernel/sound/soc/codecs/snd-soc-rt5663.ko` | `SND_SOC_RT5663` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 

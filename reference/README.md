@@ -51,34 +51,14 @@ for x86_64 (`el`).
 ## How the configs are built
 
 `rebase.py` builds each `configs/<variant>.config` from the config of the
-newest kernel of the family (`BASE_CONFIG` in `variants/<variant>.conf`):
-Debian 12's 6.12 for `deb`, Ubuntu 24.04's 6.8 for `ubuntu`, Debian 12's 6.1
-686-pae for `deb-686-pae`, CentOS Stream 9's 5.14 for `el`.
-
-1. `make olddefconfig` carries the config over to 6.12; options that are new
-   in 6.12 get their Kconfig defaults.
-2. Set exactly: the `REQUIRED_OPTS` of every distro of the variant,
-   `fragments/common.config` (no debug info and no BTF, modules signed at build
-   time with a fresh key, no distribution keys) and `fragments/<variant>.config`
-   if there is one (`deb`: x32 off, as Debian's patched kernel has it by default).
-3. Raised to at least a module: every module that a reference kernel of the
-   variant's distros had and that still exists (also under a new name, see
-   `renamed.tsv`), and the hypervisor and cloud guest drivers of
-   `fragments/hypervisor.config`.
-4. The menus and buses these modules depend on are enabled, following the
-   `depends on` and `select` lines of the Kconfig files, and everything is
-   resolved again with `make olddefconfig` until nothing changes.
-
-It never switches the distribution's choices (CPU type, preemption model, HZ,
-...), never turns off an option the distribution has on (such a module is
-left out instead, e.g. `ext2` on Debian, whose ext2 file systems ext4 mounts),
-and never enables options that change how every machine boots or that are
-meant for test builds (IOMMU, extra x86 platforms, EISA, device tree,
-`COMPILE_TEST`, ...; `NEVER` in `rebase.py`). `REBASE.md` lists, per variant,
-every option that differs from the distribution's config and every module that
-could not be carried over, with the reason: mostly drivers 6.12 only builds for
-32-bit x86 or other architectures, broken ones, and embedded parts whose bus or
-platform is off.
+newest kernel of the family (`BASE_CONFIG` in `variants/<variant>.conf`), the
+`REQUIRED_OPTS` of the variant's distros, the `fragments/` and the modules of
+all reference kernels of the variant. The steps, what it never changes, and
+when to run it are in
+[How the configs are generated](../docs/CONFIGS.md#how-the-configs-are-generated).
+`REBASE.md` lists, per variant, every option that differs from the
+distribution's config and every module that could not be carried over, with
+the reason.
 
 ## Findings
 
@@ -109,17 +89,15 @@ are aliases or the function is built in, so `modprobe` and initramfs hooks
 keep working.
 
 **Modules that are in 6.12 but off in the variant configs.** Over all
-reference kernels of a variant: `deb` 44, `ubuntu` 160, `deb-686-pae` 188,
-`el` 29 (before the configs were built from the distributions' configs: 341
-for Debian and Ubuntu together, 500 and 76). Why each one is left out is in
-`REBASE.md`.
+reference kernels of a variant: `deb` 43, `ubuntu` 156, `deb-686-pae` 137,
+`el` 26. Why each one is left out is in `REBASE.md`.
 
 **Options that the originals have and the variants lack** (the "built-in
 options" lists in the notes). With the distributions' configs as base this is
-down to 2 to 54 per kernel, mostly options of older kernels that newer ones of
+down to 2 to 50 per kernel, mostly options of older kernels that newer ones of
 the same family dropped. The exception are Ubuntu's i386 kernels: `deb-686-pae`
 is built from Debian's 686-pae config, so it has Debian's choices where Ubuntu
-made others (200 to 340 built-in options, e.g. HZ, framebuffer and platform
+made others (160 to 290 built-in options, e.g. HZ, framebuffer and platform
 drivers). Deliberately off:
 
 - `DEBUG_INFO_BTF` (and all debug info): every x86_64 distro kernel from 5.4
@@ -127,11 +105,6 @@ drivers). Deliberately off:
   It is off to keep the packages small and the build free of pahole.
 - Module compression: old kmod and module-init-tools cannot load compressed
   modules.
-
-Before the rebase, the configs came from Ubuntu's 7.0 kernel converted down to
-6.12, which had lost NFS 4.1/4.2 (always built in 7.0, so the option is gone
-there), the x86 crypto glue modules, `PREEMPT_VOLUNTARY` and the GDS
-mitigation; `deb-686-pae` also lacked Xen and had `NR_CPUS=8`.
 
 Some distro options cannot be reproduced with a vanilla kernel because they
 come from distro patches: `LOCK_DOWN_IN_EFI_SECURE_BOOT`,
@@ -153,7 +126,7 @@ given source tree (under `--tmp`), maps module paths to Kconfig symbols through
 the Kbuild Makefiles and rewrites `<distro>/NOTES.md`. When a new series drops
 or renames modules, add a line to `removed.tsv` or `renamed.tsv`.
 `rebase.py` rewrites `configs/<variant>.config` and its section of `REBASE.md`;
-check the diff and the "not enabled" list before committing. With `--check` it
-writes nothing and only reports options in which `configs/` differs from a new
-run (exit 1 if any; CI runs this, see "Config check" in `docs/CONFIGS.md`). Both
-need only Python 3 and the kernel tree (`make olddefconfig` with the host gcc).
+check the diff and the "not enabled" list before committing. `--check` and the
+CI job that runs it: [Config check](../docs/CONFIGS.md#config-check). Both
+scripts need only Python 3 and the kernel tree (`make olddefconfig` with the
+host gcc).

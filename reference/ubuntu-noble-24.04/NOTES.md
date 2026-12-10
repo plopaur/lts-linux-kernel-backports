@@ -346,8 +346,8 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
-- modules: 6935; in 6.12 and a module in the variant: 6480; built in: 7; in 6.12 but off in the variant: 19; **not in 6.12: 429**
-- options set (y/m): 10050; unknown in 6.12: 627; in 6.12 but not available on x86_64: 53; available but off in the variant: 54
+- modules: 6935; in 6.12 and a module in the variant: 6484; built in: 7; in 6.12 but off in the variant: 15; **not in 6.12: 429**
+- options set (y/m): 10050; unknown in 6.12: 627; in 6.12 but not available on x86_64: 53; available but off in the variant: 50
 
 #### Modules not in 6.12
 
@@ -814,10 +814,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/misc/ntsync.ko` | `NTSYNC` |
 | `kernel/drivers/soc/qcom/mdt_loader.ko` | `QCOM_MDT_LOADER` |
 | `kernel/sound/soc/codecs/snd-soc-adau1373.ko` | `SND_SOC_ADAU1373` |
-| `kernel/sound/soc/codecs/snd-soc-wcd937x-sdw.ko` | `SND_SOC_WCD937X` |
-| `kernel/sound/soc/codecs/snd-soc-wcd937x.ko` | `SND_SOC_WCD937X` |
-| `kernel/sound/soc/codecs/snd-soc-wcd939x-sdw.ko` | `SND_SOC_WCD939X` |
-| `kernel/sound/soc/codecs/snd-soc-wcd939x.ko` | `SND_SOC_WCD939X` |
 | `kernel/sound/soc/codecs/snd-soc-wm8998.ko` | `SND_SOC_WM8998` |
 
 #### Built-in options (y) of this kernel that are off in `ubuntu`

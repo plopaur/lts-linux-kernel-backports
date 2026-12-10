@@ -62,7 +62,8 @@ new kernel can replace them without surprises.
 1. `make olddefconfig` on the base config: it is carried over to the new
    kernel, and options that are new there get their Kconfig defaults.
 2. `REQUIRED_OPTS` and the fragments `common.config` and `<variant>.config`
-   are set exactly.
+   are set exactly (`deb.config`: x32 off, as Debian's patched kernel has it
+   by default).
 3. Every module that any reference kernel of the variant's distros had and
    that still exists (also under a new name, see `reference/renamed.tsv`) and
    every option of `hypervisor.config` is raised to at least a module;
@@ -71,11 +72,12 @@ new kernel can replace them without surprises.
    `depends on` and `select` lines of the Kconfig files, and everything is
    resolved again with `make olddefconfig`, until nothing changes.
 
-It never changes a choice of the distribution (CPU type, preemption model,
-HZ, ...), never turns off an option the distribution has on (the module that
-would do so is left out), and never enables options that change how every
-machine boots or are meant for test builds (IOMMU, extra x86 platforms, EISA,
-device tree, `COMPILE_TEST`, ...; `NEVER` in `rebase.py`).
+It never changes a choice of the distribution (CPU type, preemption model, HZ,
+...), never turns off an option the distribution has on (the module that would
+do so is left out, e.g. `ext2` on Debian, whose ext2 file systems ext4 mounts),
+and never enables options that change how every machine boots or are meant for
+test builds (IOMMU, extra x86 platforms, EISA, device tree, `COMPILE_TEST`,
+...; `NEVER` in `rebase.py`).
 
 **Output:**
 
@@ -88,7 +90,7 @@ device tree, `COMPILE_TEST`, ...; `NEVER` in `rebase.py`).
 - `reference/REBASE.md`: per variant every option that differs from the
   distribution's config, and every module that could not be carried over, with
   the reason (mostly drivers built only for 32-bit x86 or other architectures,
-  and broken ones);
+  broken ones, and embedded parts whose bus or platform is off);
 - `reference/<distro>/NOTES.md` (from `reference/compare.py`): per original
   kernel, its modules that are missing in the new kernel and why (removed
   upstream: `reference/removed.tsv`), and its options the variant does not have.

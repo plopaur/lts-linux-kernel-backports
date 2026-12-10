@@ -7,7 +7,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 3698; in 6.12 and a module in the variant: 3461; built in: 30; in 6.12 but off in the variant: 24; **not in 6.12: 183**
+- modules: 3698; in 6.12 and a module in the variant: 3464; built in: 30; in 6.12 but off in the variant: 21; **not in 6.12: 183**
 - options set (y/m): 5447; unknown in 6.12: 356; in 6.12 but not available on i386: 94; available but off in the variant: 4
 
 #### Modules not in 6.12
@@ -284,10 +284,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/xen/xen-acpi-processor.ko` | `XEN_ACPI_PROCESSOR` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
-| `kernel/sound/soc/codecs/snd-soc-nau8825.ko` | `SND_SOC_NAU8825` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/codecs/snd-soc-rt5514.ko` | `SND_SOC_RT5514` |
-| `kernel/sound/soc/codecs/snd-soc-rt5663.ko` | `SND_SOC_RT5663` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
@@ -802,7 +799,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 4034; in 6.12 and a module in the variant: 3869; built in: 27; in 6.12 but off in the variant: 21; **not in 6.12: 117**
+- modules: 4034; in 6.12 and a module in the variant: 3872; built in: 27; in 6.12 but off in the variant: 18; **not in 6.12: 117**
 - options set (y/m): 5969; unknown in 6.12: 241; in 6.12 but not available on i386: 58; available but off in the variant: 3
 
 #### Modules not in 6.12
@@ -982,10 +979,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |
-| `kernel/sound/soc/codecs/snd-soc-nau8825.ko` | `SND_SOC_NAU8825` |
 | `kernel/sound/soc/codecs/snd-soc-rt5514-spi.ko` | `SND_SOC_RT5514_SPI`, `SND_SOC_RT5514_SPI_BUILTIN` |
-| `kernel/sound/soc/codecs/snd-soc-rt5514.ko` | `SND_SOC_RT5514` |
-| `kernel/sound/soc/codecs/snd-soc-rt5663.ko` | `SND_SOC_RT5663` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
@@ -1385,7 +1379,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `deb` (`configs/deb.config`)
 
-- modules: 3550; in 6.12 and a module in the variant: 3304; built in: 37; in 6.12 but off in the variant: 17; **not in 6.12: 192**
+- modules: 3550; in 6.12 and a module in the variant: 3305; built in: 37; in 6.12 but off in the variant: 16; **not in 6.12: 192**
 - options set (y/m): 5393; unknown in 6.12: 383; in 6.12 but not available on x86_64: 89; available but off in the variant: 7
 
 #### Modules not in 6.12
@@ -1667,7 +1661,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/leds/leds-clevo-mail.ko` | `LEDS_CLEVO_MAIL` |
 | `kernel/drivers/net/sb1000.ko` | `NET_SB1000` |
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
-| `kernel/drivers/vhost/vringh.ko` | `VHOST_RING` |
 | `kernel/mm/z3fold.ko` | `Z3FOLD` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
 | `kernel/sound/soc/codecs/snd-soc-hdac-hdmi.ko` | `SND_SOC_HDAC_HDMI` |

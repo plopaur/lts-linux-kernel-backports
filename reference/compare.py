@@ -160,6 +160,20 @@ def resolve(src, karch, config, tmp):
     return parse_config(os.path.join(out, '.config'))
 
 
+VARIANT_CONFIGS = {}
+
+
+def variant_config(args, variant, karch):
+    """configs/<variant>.config as the build sees it: resolved with `make
+    olddefconfig`, which also fills in the options the toolchain decides
+    (CC_HAS_*, AS_*, ...) that the file leaves out."""
+    if variant not in VARIANT_CONFIGS:
+        with tempfile.TemporaryDirectory(dir=args.tmp) as tmp:
+            VARIANT_CONFIGS[variant] = resolve(
+                args.src, karch, os.path.join(ROOT, 'configs', variant + '.config'), tmp)
+    return VARIANT_CONFIGS[variant]
+
+
 def load_removed():
     """reference/removed.tsv: regex on module path or CONFIG name -> note."""
     rules = []
@@ -189,6 +203,13 @@ def load_renamed():
 def kver(krel):
     m = re.match(r'(\d+)\.(\d+)(?:\.(\d+))?', krel)
     return tuple(int(x or 0) for x in m.groups()) if m else (0,)
+
+
+def reference_distros():
+    """The distros that have reference kernels: the first column of sources.tsv
+    (not fragments/ or other folders of reference/)."""
+    with open(os.path.join(REF, 'sources.tsv')) as f:
+        return sorted({l.split('\t', 1)[0] for l in f if l.strip() and not l.startswith('#')})
 
 
 def scan_lastseen(distros):
@@ -305,7 +326,7 @@ def analyse(args, distro, arch, krel, kmap, byname, ksyms, removed, series):
     karch = 'i386' if arch == 'i386' else 'x86_64'
     variants = [v for v in distro_variants(distro) if variant_arch(v) == karch]
     variant = variants[0] if variants else None
-    var = parse_config(os.path.join(ROOT, 'configs', variant + '.config')) if variant else {}
+    var = variant_config(args, variant, karch) if variant else {}
     with tempfile.TemporaryDirectory(dir=args.tmp) as tmp:
         res = resolve(args.src, karch, os.path.join(refdir, f'config-{krel}'), tmp)
 
@@ -424,9 +445,12 @@ def main():
     kmap, byname = load_tree(args.src)
     ksyms = kconfig_symbols(args.src)
     removed = load_removed()
-    distros = args.distros or sorted(d for d in os.listdir(REF)
-                                     if os.path.isdir(os.path.join(REF, d)))
-    scan_lastseen(sorted(d for d in os.listdir(REF) if os.path.isdir(os.path.join(REF, d))))
+    known = reference_distros()
+    unknown = [d for d in args.distros if d not in known]
+    if unknown:
+        ap.error(f'no reference kernels for {", ".join(unknown)} (see reference/sources.tsv)')
+    distros = args.distros or known
+    scan_lastseen(known)
     summaries = []
     for distro in distros:
         parts = []

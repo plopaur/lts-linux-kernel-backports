@@ -7,8 +7,8 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 4093; in 6.12 and a module in the variant: 3485; built in: 38; in 6.12 but off in the variant: 103; **not in 6.12: 467**
-- options set (y/m): 5769; unknown in 6.12: 834; in 6.12 but not available on i386: 189; available but off in the variant: 203
+- modules: 4093; in 6.12 and a module in the variant: 3519; built in: 38; in 6.12 but off in the variant: 69; **not in 6.12: 467**
+- options set (y/m): 5769; unknown in 6.12: 834; in 6.12 but not available on i386: 189; available but off in the variant: 163
 
 #### Modules not in 6.12
 
@@ -607,20 +607,12 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/ata/sata_rcar.ko` | `SATA_RCAR` |
 | `kernel/drivers/clk/clk-max77686.ko` | `COMMON_CLK_MAX77686` |
 | `kernel/drivers/clk/clk-s2mps11.ko` | `COMMON_CLK_S2MPS11` |
-| `kernel/drivers/clk/clk-wm831x.ko` | `COMMON_CLK_WM831X` |
 | `kernel/drivers/dca/dca.ko` | `DCA` |
 | `kernel/drivers/dma/ioat/ioatdma.ko` | `INTEL_IOATDMA` |
 | `kernel/drivers/edac/i5000_edac.ko` | `EDAC_I5000` |
 | `kernel/drivers/gpio/gpio-74x164.ko` | `GPIO_74X164` |
-| `kernel/drivers/gpio/gpio-da9052.ko` | `GPIO_DA9052` |
-| `kernel/drivers/gpio/gpio-tps65912.ko` | `GPIO_TPS65912` |
 | `kernel/drivers/gpio/gpio-ts5500.ko` | `GPIO_TS5500` |
-| `kernel/drivers/gpio/gpio-wm831x.ko` | `GPIO_WM831X` |
-| `kernel/drivers/gpio/gpio-wm8350.ko` | `GPIO_WM8350` |
-| `kernel/drivers/hwmon/da9052-hwmon.ko` | `SENSORS_DA9052_ADC` |
 | `kernel/drivers/hwmon/gpio-fan.ko` | `SENSORS_GPIO_FAN` |
-| `kernel/drivers/hwmon/wm831x-hwmon.ko` | `SENSORS_WM831X` |
-| `kernel/drivers/hwmon/wm8350-hwmon.ko` | `SENSORS_WM8350` |
 | `kernel/drivers/i2c/muxes/i2c-mux-pinctrl.ko` | `I2C_MUX_PINCTRL` |
 | `kernel/drivers/infiniband/hw/usnic/usnic_verbs.ko` | `INFINIBAND_USNIC` |
 | `kernel/drivers/input/keyboard/stmpe-keypad.ko` | `KEYBOARD_STMPE` |
@@ -629,22 +621,15 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/input/misc/adxl34x-spi.ko` | `INPUT_ADXL34X_SPI` |
 | `kernel/drivers/input/misc/adxl34x.ko` | `INPUT_ADXL34X` |
 | `kernel/drivers/input/misc/bma150.ko` | `INPUT_BMA150` |
-| `kernel/drivers/input/misc/da9052_onkey.ko` | `INPUT_DA9052_ONKEY` |
-| `kernel/drivers/input/misc/wm831x-on.ko` | `INPUT_WM831X_ON` |
-| `kernel/drivers/input/touchscreen/da9052_tsi.ko` | `TOUCHSCREEN_DA9052` |
 | `kernel/drivers/input/touchscreen/stmpe-ts.ko` | `TOUCHSCREEN_STMPE` |
-| `kernel/drivers/input/touchscreen/wm831x-ts.ko` | `TOUCHSCREEN_WM831X` |
 | `kernel/drivers/isdn/capi/capi.ko` (now `drivers/isdn/capi/kernelcapi.ko`) | `BT_CMTP` |
 | `kernel/drivers/isdn/capi/kernelcapi.ko` | `BT_CMTP` |
 | `kernel/drivers/leds/leds-clevo-mail.ko` | `LEDS_CLEVO_MAIL` |
-| `kernel/drivers/leds/leds-da9052.ko` | `LEDS_DA9052` |
 | `kernel/drivers/leds/leds-lp5521.ko` | `LEDS_LP5521` |
 | `kernel/drivers/leds/leds-lp5523.ko` | `LEDS_LP5523` |
 | `kernel/drivers/leds/leds-lp5562.ko` | `LEDS_LP5562` |
 | `kernel/drivers/leds/leds-lp55xx-common.ko` | `LEDS_LP55XX_COMMON` |
 | `kernel/drivers/leds/leds-lp8501.ko` | `LEDS_LP8501` |
-| `kernel/drivers/leds/leds-wm831x-status.ko` | `LEDS_WM831X_STATUS` |
-| `kernel/drivers/leds/leds-wm8350.ko` | `LEDS_WM8350` |
 | `kernel/drivers/media/platform/soc_camera/rcar_vin.ko` (now `drivers/media/platform/renesas/rcar-vin/rcar-vin.ko`) | `VIDEO_RCAR_VIN` |
 | `kernel/drivers/media/rc/gpio-ir-recv.ko` | `IR_GPIO_CIR` |
 | `kernel/drivers/mfd/tps65217.ko` | `MFD_TPS65217` |
@@ -661,32 +646,18 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/net/ethernet/renesas/sh_eth.ko` | `SH_ETH` |
 | `kernel/drivers/net/wireless/ti/wlcore/wlcore_spi.ko` | `WLCORE_SPI` |
 | `kernel/drivers/pci/xen-pcifront.ko` | `XEN_PCIDEV_FRONTEND` |
-| `kernel/drivers/platform/x86/intel_scu_ipcutil.ko` | `INTEL_SCU_IPC_UTIL` |
 | `kernel/drivers/platform/x86/xo15-ebook.ko` | `XO15_EBOOK` |
-| `kernel/drivers/power/da9052-battery.ko` (now `drivers/power/supply/da9052-battery.ko`) | `BATTERY_DA9052` |
-| `kernel/drivers/power/wm831x_backup.ko` (now `drivers/power/supply/wm831x_backup.ko`) | `WM831X_BACKUP` |
-| `kernel/drivers/power/wm831x_power.ko` (now `drivers/power/supply/wm831x_power.ko`) | `WM831X_POWER` |
-| `kernel/drivers/power/wm8350_power.ko` (now `drivers/power/supply/wm8350_power.ko`) | `WM8350_POWER` |
 | `kernel/drivers/regulator/anatop-regulator.ko` | `REGULATOR_ANATOP` |
-| `kernel/drivers/regulator/da9052-regulator.ko` | `REGULATOR_DA9052` |
 | `kernel/drivers/regulator/da9063-regulator.ko` | `REGULATOR_DA9063` |
 | `kernel/drivers/regulator/max77686.ko` (now `drivers/mfd/max77686.ko`) | `MFD_MAX77686` |
 | `kernel/drivers/regulator/max8973-regulator.ko` | `REGULATOR_MAX8973` |
 | `kernel/drivers/regulator/pfuze100-regulator.ko` | `REGULATOR_PFUZE100` |
 | `kernel/drivers/regulator/s5m8767.ko` | `REGULATOR_S5M8767` |
 | `kernel/drivers/regulator/tps65217-regulator.ko` | `REGULATOR_TPS65217` |
-| `kernel/drivers/regulator/tps65912-regulator.ko` | `REGULATOR_TPS65912` |
-| `kernel/drivers/regulator/wm831x-dcdc.ko` | `REGULATOR_WM831X` |
-| `kernel/drivers/regulator/wm831x-isink.ko` | `REGULATOR_WM831X` |
-| `kernel/drivers/regulator/wm831x-ldo.ko` | `REGULATOR_WM831X` |
-| `kernel/drivers/regulator/wm8350-regulator.ko` | `REGULATOR_WM8350` |
 | `kernel/drivers/rtc/rtc-bq4802.ko` | `RTC_DRV_BQ4802` |
-| `kernel/drivers/rtc/rtc-da9052.ko` | `RTC_DRV_DA9052` |
 | `kernel/drivers/rtc/rtc-max77686.ko` | `RTC_DRV_MAX77686` |
 | `kernel/drivers/rtc/rtc-moxart.ko` | `RTC_DRV_MOXART` |
 | `kernel/drivers/rtc/rtc-s5m.ko` | `RTC_DRV_S5M` |
-| `kernel/drivers/rtc/rtc-wm831x.ko` | `RTC_DRV_WM831X` |
-| `kernel/drivers/rtc/rtc-wm8350.ko` | `RTC_DRV_WM8350` |
 | `kernel/drivers/scsi/53c700.ko` | `BVME6000_SCSI`, `MVME16x_SCSI`, `SCSI_A4000T`, `SCSI_LASI700`, `SCSI_SIM710`, `SCSI_SNI_53C710`, `SCSI_ZORRO7XX` |
 | `kernel/drivers/scsi/aha1740.ko` | `SCSI_AHA1740` |
 | `kernel/drivers/scsi/sim710.ko` | `SCSI_SIM710` |
@@ -695,20 +666,15 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/usb/musb/tusb6010.ko` | `USB_MUSB_TUSB6010` |
 | `kernel/drivers/usb/musb/ux500.ko` | `USB_MUSB_UX500` |
 | `kernel/drivers/usb/renesas_usbhs/renesas_usbhs.ko` | `USB_RENESAS_USBHS` |
-| `kernel/drivers/video/backlight/da9052_bl.ko` | `BACKLIGHT_DA9052` |
 | `kernel/drivers/video/backlight/tps65217_bl.ko` | `BACKLIGHT_TPS65217` |
-| `kernel/drivers/video/backlight/wm831x_bl.ko` | `BACKLIGHT_WM831X` |
 | `kernel/drivers/video/broadsheetfb.ko` (now `drivers/video/fbdev/broadsheetfb.ko`) | `FB_BROADSHEET` |
-| `kernel/drivers/watchdog/da9052_wdt.ko` | `DA9052_WATCHDOG` |
 | `kernel/drivers/watchdog/sc520_wdt.ko` | `SC520_WDT` |
-| `kernel/drivers/watchdog/wm831x_wdt.ko` | `WM831X_WATCHDOG` |
-| `kernel/drivers/watchdog/wm8350_wdt.ko` | `WM8350_WATCHDOG` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
 | `kernel/sound/spi/snd-at73c213.ko` | `SND_AT73C213` |
 
 #### Built-in options (y) of this kernel that are off in `deb-686-pae`
 
-`8139TOO_PIO`, `ACPI_BGRT`, `AIX_PARTITION`, `ALIX`, `ATH10K_DEBUGFS`, `ATH10K_TRACING`, `ATH9K_AHB`, `ATH9K_DEBUGFS`, `ATH9K_HTC_DEBUGFS`, `BCH_CONST_PARAMS`, `BCMA_DRIVER_GMAC_CMN`, `BCMA_DRIVER_GPIO`, `BCMA_HOST_SOC`, `BRCM_TRACING`, `CARL9170_HWRNG`, `CEPH_LIB_USE_DNS_RESOLVER`, `CFG80211_DEBUGFS`, `CHARGER_MANAGER`, `CMA`, `CMDLINE_PARTITION`, `CONSOLE_POLL`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `CRYPTO_MANAGER_DISABLE_TESTS`, `DEVFREQ_GOV_PERFORMANCE`, `DEVFREQ_GOV_POWERSAVE`, `DEVFREQ_GOV_USERSPACE`, `DMAR_TABLE`, `DW_APB_TIMER`, `EARLY_PRINTK_DBGP`, `EDD_OFF`, `EISA`, `EISA_NAMES`, `EISA_PCI_EISA`, `EISA_VIRTUAL_ROOT`, `EISA_VLB_PRIMING`, `FB_3DFX_ACCEL`, `FB_ASILIANT`, `FB_IMSTT`, `FB_NVIDIA_I2C`, `FB_RIVA_I2C`, `FUNCTION_PROFILER`, `FUSION_LOGGING`, `GADGET_UAC1`, `GEOS`, `GPIO_PALMAS`, `GPIO_RC5T583`, `GPIO_TIMBERDALE`, `GPIO_TPS6586X`, `GPIO_TPS65910`, `HAVE_INTEL_TXT`, `HID_PICOLCD_LCD`, `HOTPLUG_PCI_COMPAQ_NVRAM`, `IMA_DEFAULT_HASH_SHA1`, `IMA_NG_TEMPLATE`, `INTEL_IOMMU`, `INTEL_IOMMU_FLOPPY_WA`, `INTEL_TXT`, `IO_DELAY_0XED`, `IP_PNP`, `IP_PNP_DHCP`, `IWLEGACY_DEBUGFS`, `IWLWIFI_DEBUGFS`, `IWLWIFI_DEVICE_TRACING`, `JFFS2_CMODE_FAVOURLZO`, `JFS_STATISTICS`, `KALLSYMS_ALL`, `KDB_KEYBOARD`, `KERNEL_GZIP`, `KEXEC_JUMP`, `KGDB`, `KGDB_KDB`, `KGDB_LOW_LEVEL_TRAP`, `KGDB_SERIAL_CONSOLE`, `LATENCYTOP`, `LEDS_PCA9532_GPIO`, `LEGACY_PTYS`, `MAC80211_DEBUGFS`, `MAC80211_MESSAGE_TRACING`, `MD_AUTODETECT`, `MFD_DA9052_I2C`, `MFD_DA9052_SPI`, `MFD_TPS65912`, `MFD_TPS65912_I2C`, `MFD_TPS65912_SPI`, `MFD_WM5102`, `MFD_WM5110`, `MFD_WM831X`, `MFD_WM831X_I2C`, `MFD_WM831X_SPI`, `MFD_WM8350`, `MFD_WM8350_I2C`, `MFD_WM8997`, `MODULE_SIG_SHA512`, `MODULE_SRCVERSION_ALL`, `MOUSE_PS2_TOUCHKIT`, `MTD_DATAFLASH_OTP`, `MTD_UBI_FASTMAP`, `MUSB_PIO_ONLY`, `NET5501`, `NET_VENDOR_ARC`, `NET_VENDOR_SEEQ`, `NFS_V4_1_MIGRATION`, `NO_HZ`, `NO_HZ_COMMON`, `NO_HZ_IDLE`, `PARPORT_PC_FIFO`, `PMIC_DA9052`, `PM_TRACE`, `PM_TRACE_RTC`, `PM_WAKELOCKS`, `PM_WAKELOCKS_GC`, `PNPBIOS_PROC_FS`, `POWER_RESET`, `PROCESSOR_SELECT`, `RAPIDIO_DMA_ENGINE`, `ROMFS_BACKED_BY_BLOCK`, `RT2800USB_UNKNOWN`, `RTC_DRV_M41T80_WDT`, `SCHED_TRACER`, `SCSI_FLASHPOINT`, `SCSI_IPR_DUMP`, `SCSI_IPR_TRACE`, `SCSI_PROC_FS`, `SECURITY_SELINUX_BOOTPARAM`, `SECURITY_SMACK`, `SERIAL_KGDB_NMI`, `SERIAL_MAX310X`, `SERIAL_SCCNXP`, `SERIAL_SCCNXP_CONSOLE`, `SND_DEBUG`, `SND_PCM_XRUN_DEBUG`, `SRAM`, `SSB_DRIVER_GPIO`, `SYSV68_PARTITION`, `THERMAL_EMULATION`, `THINKPAD_ACPI_DEBUGFACILITIES`, `TRUSTED_KEYS`, `USB_CHIPIDEA_HOST`, `USB_CHIPIDEA_UDC`, `USB_ETH_EEM`, `USB_NET2272_DMA`, `USB_SL811_HCD_ISO`, `VIA_RHINE_MMIO`, `VIRTIO_MMIO_CMDLINE_DEVICES`, `WQ_POWER_EFFICIENT_DEFAULT`, `X86_BOOTPARAM_MEMORY_CORRUPTION_CHECK`, `X86_CHECK_BIOS_CORRUPTION`, `X86_EXTENDED_PLATFORM`, `X86_INTEL_MID`, `XZ_DEC_ARM`, `XZ_DEC_ARMTHUMB`, `XZ_DEC_POWERPC`, `XZ_DEC_SPARC`
+`8139TOO_PIO`, `ACPI_BGRT`, `AIX_PARTITION`, `ALIX`, `ATH10K_DEBUGFS`, `ATH10K_TRACING`, `ATH9K_AHB`, `ATH9K_DEBUGFS`, `ATH9K_HTC_DEBUGFS`, `BCH_CONST_PARAMS`, `BCMA_DRIVER_GMAC_CMN`, `BCMA_DRIVER_GPIO`, `BCMA_HOST_SOC`, `BRCM_TRACING`, `CARL9170_HWRNG`, `CEPH_LIB_USE_DNS_RESOLVER`, `CFG80211_DEBUGFS`, `CHARGER_MANAGER`, `CMA`, `CMDLINE_PARTITION`, `CONSOLE_POLL`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `CRYPTO_MANAGER_DISABLE_TESTS`, `DEVFREQ_GOV_PERFORMANCE`, `DEVFREQ_GOV_POWERSAVE`, `DEVFREQ_GOV_USERSPACE`, `DMAR_TABLE`, `DW_APB_TIMER`, `EARLY_PRINTK_DBGP`, `EDD_OFF`, `EISA`, `EISA_NAMES`, `EISA_PCI_EISA`, `EISA_VIRTUAL_ROOT`, `EISA_VLB_PRIMING`, `FB_3DFX_ACCEL`, `FB_ASILIANT`, `FB_IMSTT`, `FB_NVIDIA_I2C`, `FB_RIVA_I2C`, `FUNCTION_PROFILER`, `FUSION_LOGGING`, `GADGET_UAC1`, `GEOS`, `GPIO_PALMAS`, `GPIO_RC5T583`, `GPIO_TIMBERDALE`, `GPIO_TPS6586X`, `GPIO_TPS65910`, `HAVE_INTEL_TXT`, `HID_PICOLCD_LCD`, `HOTPLUG_PCI_COMPAQ_NVRAM`, `IMA_DEFAULT_HASH_SHA1`, `IMA_NG_TEMPLATE`, `INTEL_IOMMU`, `INTEL_IOMMU_FLOPPY_WA`, `INTEL_TXT`, `IO_DELAY_0XED`, `IP_PNP`, `IP_PNP_DHCP`, `IWLEGACY_DEBUGFS`, `IWLWIFI_DEBUGFS`, `IWLWIFI_DEVICE_TRACING`, `JFFS2_CMODE_FAVOURLZO`, `JFS_STATISTICS`, `KALLSYMS_ALL`, `KDB_KEYBOARD`, `KERNEL_GZIP`, `KEXEC_JUMP`, `KGDB`, `KGDB_KDB`, `KGDB_LOW_LEVEL_TRAP`, `KGDB_SERIAL_CONSOLE`, `LATENCYTOP`, `LEDS_PCA9532_GPIO`, `LEGACY_PTYS`, `MAC80211_DEBUGFS`, `MAC80211_MESSAGE_TRACING`, `MD_AUTODETECT`, `MFD_DA9052_SPI`, `MFD_TPS65912_SPI`, `MFD_WM5102`, `MFD_WM5110`, `MFD_WM831X_SPI`, `MFD_WM8997`, `MODULE_SIG_SHA512`, `MODULE_SRCVERSION_ALL`, `MOUSE_PS2_TOUCHKIT`, `MTD_DATAFLASH_OTP`, `MTD_UBI_FASTMAP`, `MUSB_PIO_ONLY`, `NET5501`, `NET_VENDOR_ARC`, `NET_VENDOR_SEEQ`, `NFS_V4_1_MIGRATION`, `NO_HZ`, `NO_HZ_COMMON`, `NO_HZ_IDLE`, `PARPORT_PC_FIFO`, `PM_TRACE`, `PM_TRACE_RTC`, `PM_WAKELOCKS`, `PM_WAKELOCKS_GC`, `PNPBIOS_PROC_FS`, `POWER_RESET`, `PROCESSOR_SELECT`, `RAPIDIO_DMA_ENGINE`, `ROMFS_BACKED_BY_BLOCK`, `RT2800USB_UNKNOWN`, `RTC_DRV_M41T80_WDT`, `SCHED_TRACER`, `SCSI_FLASHPOINT`, `SCSI_IPR_DUMP`, `SCSI_IPR_TRACE`, `SCSI_PROC_FS`, `SECURITY_SELINUX_BOOTPARAM`, `SECURITY_SMACK`, `SERIAL_KGDB_NMI`, `SERIAL_MAX310X`, `SERIAL_SCCNXP`, `SERIAL_SCCNXP_CONSOLE`, `SND_DEBUG`, `SND_PCM_XRUN_DEBUG`, `SRAM`, `SSB_DRIVER_GPIO`, `SYSV68_PARTITION`, `THERMAL_EMULATION`, `THINKPAD_ACPI_DEBUGFACILITIES`, `TRUSTED_KEYS`, `USB_CHIPIDEA_HOST`, `USB_CHIPIDEA_UDC`, `USB_ETH_EEM`, `USB_NET2272_DMA`, `USB_SL811_HCD_ISO`, `VIA_RHINE_MMIO`, `VIRTIO_MMIO_CMDLINE_DEVICES`, `WQ_POWER_EFFICIENT_DEFAULT`, `X86_BOOTPARAM_MEMORY_CORRUPTION_CHECK`, `X86_CHECK_BIOS_CORRUPTION`, `X86_EXTENDED_PLATFORM`, `X86_INTEL_MID`, `XZ_DEC_ARM`, `XZ_DEC_ARMTHUMB`, `XZ_DEC_POWERPC`, `XZ_DEC_SPARC`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (834)</summary>
 
@@ -1696,8 +1662,8 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 4757; in 6.12 and a module in the variant: 4189; built in: 45; in 6.12 but off in the variant: 107; **not in 6.12: 416**
-- options set (y/m): 6635; unknown in 6.12: 789; in 6.12 but not available on i386: 201; available but off in the variant: 232
+- modules: 4757; in 6.12 and a module in the variant: 4226; built in: 45; in 6.12 but off in the variant: 70; **not in 6.12: 416**
+- options set (y/m): 6635; unknown in 6.12: 789; in 6.12 but not available on i386: 201; available but off in the variant: 192
 
 #### Modules not in 6.12
 
@@ -2241,18 +2207,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/acpi/nfit.ko` (now `drivers/acpi/nfit/nfit.ko`) | `ACPI_NFIT` |
 | `kernel/drivers/ata/pata_platform.ko` | `PATA_PLATFORM` |
 | `kernel/drivers/clk/clk-s2mps11.ko` | `COMMON_CLK_S2MPS11` |
-| `kernel/drivers/clk/clk-wm831x.ko` | `COMMON_CLK_WM831X` |
 | `kernel/drivers/dma/hsu/hsu_dma_pci.ko` | `HSU_DMA_PCI` |
 | `kernel/drivers/edac/i5000_edac.ko` | `EDAC_I5000` |
 | `kernel/drivers/fpga/zynq-fpga.ko` | `FPGA_MGR_ZYNQ_FPGA` |
-| `kernel/drivers/gpio/gpio-da9052.ko` | `GPIO_DA9052` |
-| `kernel/drivers/gpio/gpio-tps65912.ko` | `GPIO_TPS65912` |
-| `kernel/drivers/gpio/gpio-wm831x.ko` | `GPIO_WM831X` |
-| `kernel/drivers/gpio/gpio-wm8350.ko` | `GPIO_WM8350` |
-| `kernel/drivers/hwmon/da9052-hwmon.ko` | `SENSORS_DA9052_ADC` |
 | `kernel/drivers/hwmon/gpio-fan.ko` | `SENSORS_GPIO_FAN` |
-| `kernel/drivers/hwmon/wm831x-hwmon.ko` | `SENSORS_WM831X` |
-| `kernel/drivers/hwmon/wm8350-hwmon.ko` | `SENSORS_WM8350` |
 | `kernel/drivers/i2c/muxes/i2c-mux-pinctrl.ko` | `I2C_MUX_PINCTRL` |
 | `kernel/drivers/iio/adc/ti_am335x_adc.ko` | `TI_AM335X_ADC` |
 | `kernel/drivers/infiniband/hw/usnic/usnic_verbs.ko` | `INFINIBAND_USNIC` |
@@ -2260,24 +2218,17 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/input/misc/adxl34x-spi.ko` | `INPUT_ADXL34X_SPI` |
 | `kernel/drivers/input/misc/adxl34x.ko` | `INPUT_ADXL34X` |
 | `kernel/drivers/input/misc/bma150.ko` | `INPUT_BMA150` |
-| `kernel/drivers/input/misc/da9052_onkey.ko` | `INPUT_DA9052_ONKEY` |
 | `kernel/drivers/input/misc/tps65218-pwrbutton.ko` | `INPUT_TPS65218_PWRBUTTON` |
-| `kernel/drivers/input/misc/wm831x-on.ko` | `INPUT_WM831X_ON` |
-| `kernel/drivers/input/touchscreen/da9052_tsi.ko` | `TOUCHSCREEN_DA9052` |
 | `kernel/drivers/input/touchscreen/ti_am335x_tsc.ko` | `TOUCHSCREEN_TI_AM335X_TSC` |
-| `kernel/drivers/input/touchscreen/wm831x-ts.ko` | `TOUCHSCREEN_WM831X` |
 | `kernel/drivers/isdn/capi/capi.ko` (now `drivers/isdn/capi/kernelcapi.ko`) | `BT_CMTP` |
 | `kernel/drivers/isdn/capi/kernelcapi.ko` | `BT_CMTP` |
 | `kernel/drivers/leds/leds-clevo-mail.ko` | `LEDS_CLEVO_MAIL` |
-| `kernel/drivers/leds/leds-da9052.ko` | `LEDS_DA9052` |
 | `kernel/drivers/leds/leds-lp5521.ko` | `LEDS_LP5521` |
 | `kernel/drivers/leds/leds-lp5523.ko` | `LEDS_LP5523` |
 | `kernel/drivers/leds/leds-lp5562.ko` | `LEDS_LP5562` |
 | `kernel/drivers/leds/leds-lp55xx-common.ko` | `LEDS_LP55XX_COMMON` |
 | `kernel/drivers/leds/leds-lp8501.ko` | `LEDS_LP8501` |
 | `kernel/drivers/leds/leds-lp8860.ko` | `LEDS_LP8860` |
-| `kernel/drivers/leds/leds-wm831x-status.ko` | `LEDS_WM831X_STATUS` |
-| `kernel/drivers/leds/leds-wm8350.ko` | `LEDS_WM8350` |
 | `kernel/drivers/media/i2c/adv7511.ko` (now `drivers/gpu/drm/bridge/adv7511/adv7511.ko`) | `DRM_I2C_ADV7511` |
 | `kernel/drivers/media/rc/gpio-ir-recv.ko` | `IR_GPIO_CIR` |
 | `kernel/drivers/media/rc/ir-hix5hd2.ko` | `IR_HIX5HD2` |
@@ -2290,14 +2241,8 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/net/phy/mdio-xgene.ko` (now `drivers/net/mdio/mdio-xgene.ko`) | `MDIO_XGENE` |
 | `kernel/drivers/net/wireless/ti/wlcore/wlcore_spi.ko` | `WLCORE_SPI` |
 | `kernel/drivers/pci/xen-pcifront.ko` | `XEN_PCIDEV_FRONTEND` |
-| `kernel/drivers/platform/x86/intel_scu_ipcutil.ko` | `INTEL_SCU_IPC_UTIL` |
-| `kernel/drivers/power/da9052-battery.ko` (now `drivers/power/supply/da9052-battery.ko`) | `BATTERY_DA9052` |
 | `kernel/drivers/power/tps65217_charger.ko` (now `drivers/power/supply/tps65217_charger.ko`) | `CHARGER_TPS65217` |
-| `kernel/drivers/power/wm831x_backup.ko` (now `drivers/power/supply/wm831x_backup.ko`) | `WM831X_BACKUP` |
-| `kernel/drivers/power/wm831x_power.ko` (now `drivers/power/supply/wm831x_power.ko`) | `WM831X_POWER` |
-| `kernel/drivers/power/wm8350_power.ko` (now `drivers/power/supply/wm8350_power.ko`) | `WM8350_POWER` |
 | `kernel/drivers/regulator/anatop-regulator.ko` | `REGULATOR_ANATOP` |
-| `kernel/drivers/regulator/da9052-regulator.ko` | `REGULATOR_DA9052` |
 | `kernel/drivers/regulator/da9063-regulator.ko` | `REGULATOR_DA9063` |
 | `kernel/drivers/regulator/max8973-regulator.ko` | `REGULATOR_MAX8973` |
 | `kernel/drivers/regulator/pfuze100-regulator.ko` | `REGULATOR_PFUZE100` |
@@ -2305,17 +2250,9 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/regulator/s2mpa01.ko` | `REGULATOR_S2MPA01` |
 | `kernel/drivers/regulator/s2mps11.ko` | `REGULATOR_S2MPS11` |
 | `kernel/drivers/regulator/s5m8767.ko` | `REGULATOR_S5M8767` |
-| `kernel/drivers/regulator/tps65912-regulator.ko` | `REGULATOR_TPS65912` |
-| `kernel/drivers/regulator/wm831x-dcdc.ko` | `REGULATOR_WM831X` |
-| `kernel/drivers/regulator/wm831x-isink.ko` | `REGULATOR_WM831X` |
-| `kernel/drivers/regulator/wm831x-ldo.ko` | `REGULATOR_WM831X` |
-| `kernel/drivers/regulator/wm8350-regulator.ko` | `REGULATOR_WM8350` |
 | `kernel/drivers/rtc/rtc-bq4802.ko` | `RTC_DRV_BQ4802` |
-| `kernel/drivers/rtc/rtc-da9052.ko` | `RTC_DRV_DA9052` |
 | `kernel/drivers/rtc/rtc-s5m.ko` | `RTC_DRV_S5M` |
 | `kernel/drivers/rtc/rtc-twl.ko` | `RTC_DRV_TWL4030` |
-| `kernel/drivers/rtc/rtc-wm831x.ko` | `RTC_DRV_WM831X` |
-| `kernel/drivers/rtc/rtc-wm8350.ko` | `RTC_DRV_WM8350` |
 | `kernel/drivers/scsi/53c700.ko` | `BVME6000_SCSI`, `MVME16x_SCSI`, `SCSI_A4000T`, `SCSI_LASI700`, `SCSI_SIM710`, `SCSI_SNI_53C710`, `SCSI_ZORRO7XX` |
 | `kernel/drivers/scsi/aha1740.ko` | `SCSI_AHA1740` |
 | `kernel/drivers/scsi/sim710.ko` | `SCSI_SIM710` |
@@ -2327,28 +2264,20 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/thermal/int340x_thermal/processor_thermal_device.ko` (now `drivers/thermal/intel/int340x_thermal/processor_thermal_device.ko`) | `INT340X_THERMAL` |
 | `kernel/drivers/tty/synclink_gt.ko` | `SYNCLINK_GT` |
 | `kernel/drivers/usb/host/isp1362-hcd.ko` | `USB_ISP1362_HCD` |
-| `kernel/drivers/video/backlight/da9052_bl.ko` | `BACKLIGHT_DA9052` |
 | `kernel/drivers/video/backlight/tps65217_bl.ko` | `BACKLIGHT_TPS65217` |
-| `kernel/drivers/video/backlight/wm831x_bl.ko` | `BACKLIGHT_WM831X` |
 | `kernel/drivers/video/fbdev/broadsheetfb.ko` | `FB_BROADSHEET` |
 | `kernel/drivers/watchdog/bcm7038_wdt.ko` | `BCM7038_WDT` |
-| `kernel/drivers/watchdog/da9052_wdt.ko` | `DA9052_WATCHDOG` |
 | `kernel/drivers/watchdog/intel-mid_wdt.ko` | `INTEL_MID_WATCHDOG` |
 | `kernel/drivers/watchdog/rn5t618_wdt.ko` | `RN5T618_WATCHDOG` |
-| `kernel/drivers/watchdog/wm831x_wdt.ko` | `WM831X_WATCHDOG` |
-| `kernel/drivers/watchdog/wm8350_wdt.ko` | `WM8350_WATCHDOG` |
 | `kernel/lib/memory-notifier-error-inject.ko` | `MEMORY_NOTIFIER_ERROR_INJECT` |
 | `kernel/net/bluetooth/cmtp/cmtp.ko` | `BT_CMTP` |
-| `kernel/sound/soc/codecs/snd-soc-rt5660.ko` | `SND_SOC_RT5660` |
-| `kernel/sound/soc/codecs/snd-soc-tlv320aic3x.ko` | `SND_SOC_TLV320AIC3X` |
-| `kernel/sound/soc/codecs/snd-soc-wm8731.ko` | `SND_SOC_WM8731` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/sunxi/sun4i-codec.ko` | `SND_SUN4I_CODEC` |
 
 #### Built-in options (y) of this kernel that are off in `deb-686-pae`
 
-`8139TOO_PIO`, `ACPI_BGRT`, `AIX_PARTITION`, `ALIX`, `ATH10K_DEBUGFS`, `ATH10K_TRACING`, `ATH9K_AHB`, `ATH9K_DEBUGFS`, `ATH9K_HTC_DEBUGFS`, `ATH9K_STATION_STATISTICS`, `ATH9K_WOW`, `BCH_CONST_PARAMS`, `BCMA_DRIVER_GMAC_CMN`, `BCMA_DRIVER_GPIO`, `BCMA_HOST_SOC`, `BRCM_TRACING`, `CARL9170_HWRNG`, `CEPH_LIB_USE_DNS_RESOLVER`, `CFG80211_DEBUGFS`, `CHARGER_MANAGER`, `CMA`, `CMDLINE_PARTITION`, `CONSOLE_POLL`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `CRYPTO_MANAGER_DISABLE_TESTS`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `DEVFREQ_GOV_PERFORMANCE`, `DEVFREQ_GOV_POWERSAVE`, `DEVFREQ_GOV_USERSPACE`, `DMAR_TABLE`, `DVB_PLATFORM_DRIVERS`, `DW_APB_TIMER`, `EARLY_PRINTK_DBGP`, `EDD_OFF`, `EISA`, `EISA_NAMES`, `EISA_PCI_EISA`, `EISA_VIRTUAL_ROOT`, `EISA_VLB_PRIMING`, `EVM_EXTRA_SMACK_XATTRS`, `FB_ASILIANT`, `FB_IMSTT`, `FB_NVIDIA_I2C`, `FB_RIVA_I2C`, `FONT_6x10`, `FONT_ACORN_8x8`, `FUNCTION_PROFILER`, `FUSION_LOGGING`, `GADGET_UAC1`, `GDB_SCRIPTS`, `GEOS`, `GPIO_PALMAS`, `GPIO_RC5T583`, `GPIO_TIMBERDALE`, `GPIO_TPS6586X`, `GPIO_TPS65910`, `HAVE_INTEL_TXT`, `HID_PICOLCD_LCD`, `HOTPLUG_PCI_COMPAQ_NVRAM`, `IDLE_PAGE_TRACKING`, `IEEE802154_NL802154_EXPERIMENTAL`, `IMA_DEFAULT_HASH_SHA1`, `IMA_NG_TEMPLATE`, `INTEL_IOMMU`, `INTEL_IOMMU_FLOPPY_WA`, `INTEL_TXT`, `IOSF_MBI_DEBUG`, `IO_DELAY_0XED`, `IWLEGACY_DEBUGFS`, `IWLWIFI_DEBUGFS`, `IWLWIFI_DEVICE_TRACING`, `JFFS2_CMODE_FAVOURLZO`, `JFS_STATISTICS`, `KALLSYMS_ALL`, `KDB_KEYBOARD`, `KERNEL_GZIP`, `KEXEC_JUMP`, `KGDB`, `KGDB_KDB`, `KGDB_LOW_LEVEL_TRAP`, `KGDB_SERIAL_CONSOLE`, `LEDS_PCA9532_GPIO`, `LEGACY_PTYS`, `MAC80211_DEBUGFS`, `MAC80211_MESSAGE_TRACING`, `MD_AUTODETECT`, `MFD_DA9052_I2C`, `MFD_DA9052_SPI`, `MFD_SM501_GPIO`, `MFD_TPS65912`, `MFD_TPS65912_I2C`, `MFD_TPS65912_SPI`, `MFD_WM5102`, `MFD_WM5110`, `MFD_WM831X`, `MFD_WM831X_I2C`, `MFD_WM831X_SPI`, `MFD_WM8350`, `MFD_WM8350_I2C`, `MFD_WM8997`, `MFD_WM8998`, `MODULE_SIG_SHA512`, `MODULE_SRCVERSION_ALL`, `MOUSE_PS2_TOUCHKIT`, `MTD_DATAFLASH_OTP`, `MTD_UBI_FASTMAP`, `MUSB_PIO_ONLY`, `NET5501`, `NET_VENDOR_ARC`, `NET_VENDOR_SEEQ`, `NFS_V4_1_MIGRATION`, `NO_HZ`, `NO_HZ_COMMON`, `NO_HZ_IDLE`, `PARPORT_PC_FIFO`, `PMIC_DA9052`, `PM_DEVFREQ_EVENT`, `PM_TRACE`, `PM_TRACE_RTC`, `PM_WAKELOCKS`, `PM_WAKELOCKS_GC`, `PNPBIOS_PROC_FS`, `POWER_RESET`, `POWER_RESET_RESTART`, `PROCESSOR_SELECT`, `RAPIDIO_DMA_ENGINE`, `ROMFS_BACKED_BY_BLOCK`, `RT2800USB_UNKNOWN`, `RTC_DRV_DS1374_WDT`, `RTC_DRV_M41T80_WDT`, `RTL8XXXU_UNTESTED`, `SCHED_TRACER`, `SCSI_FLASHPOINT`, `SCSI_IPR_DUMP`, `SCSI_IPR_TRACE`, `SCSI_PROC_FS`, `SECURITY_SELINUX_BOOTPARAM`, `SECURITY_SMACK`, `SECURITY_SMACK_NETFILTER`, `SENSORS_LTC2978_REGULATOR`, `SERIAL_8250_RT288X`, `SERIAL_KGDB_NMI`, `SERIAL_MAX310X`, `SERIAL_SCCNXP`, `SERIAL_SCCNXP_CONSOLE`, `SIGNED_PE_FILE_VERIFICATION`, `SMS_SIANO_DEBUGFS`, `SOC_TI`, `SPARSEMEM`, `SPARSEMEM_MANUAL`, `SRAM`, `SSB_DRIVER_GPIO`, `SYSTEM_EXTRA_CERTIFICATE`, `SYSV68_PARTITION`, `TAHVO_USB_HOST_BY_DEFAULT`, `THERMAL_EMULATION`, `THINKPAD_ACPI_DEBUGFACILITIES`, `TRANSPARENT_HUGEPAGE_MADVISE`, `TRUSTED_KEYS`, `UBIFS_ATIME_SUPPORT`, `USB_CHIPIDEA_HOST`, `USB_CHIPIDEA_UDC`, `USB_DWC2_HOST`, `USB_DWC3_ULPI`, `USB_ETH_EEM`, `USB_NET2272_DMA`, `USB_SL811_HCD_ISO`, `VIA_RHINE_MMIO`, `VIRTIO_MMIO_CMDLINE_DEVICES`, `VM86`, `WQ_POWER_EFFICIENT_DEFAULT`, `X86_BOOTPARAM_MEMORY_CORRUPTION_CHECK`, `X86_CHECK_BIOS_CORRUPTION`, `X86_EXTENDED_PLATFORM`, `X86_INTEL_MID`, `X86_LEGACY_VM86`, `XZ_DEC_ARM`, `XZ_DEC_ARMTHUMB`, `XZ_DEC_POWERPC`, `XZ_DEC_SPARC`
+`8139TOO_PIO`, `ACPI_BGRT`, `AIX_PARTITION`, `ALIX`, `ATH10K_DEBUGFS`, `ATH10K_TRACING`, `ATH9K_AHB`, `ATH9K_DEBUGFS`, `ATH9K_HTC_DEBUGFS`, `ATH9K_STATION_STATISTICS`, `ATH9K_WOW`, `BCH_CONST_PARAMS`, `BCMA_DRIVER_GMAC_CMN`, `BCMA_DRIVER_GPIO`, `BCMA_HOST_SOC`, `BRCM_TRACING`, `CARL9170_HWRNG`, `CEPH_LIB_USE_DNS_RESOLVER`, `CFG80211_DEBUGFS`, `CHARGER_MANAGER`, `CMA`, `CMDLINE_PARTITION`, `CONSOLE_POLL`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `CRYPTO_MANAGER_DISABLE_TESTS`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `DEVFREQ_GOV_PERFORMANCE`, `DEVFREQ_GOV_POWERSAVE`, `DEVFREQ_GOV_USERSPACE`, `DMAR_TABLE`, `DVB_PLATFORM_DRIVERS`, `DW_APB_TIMER`, `EARLY_PRINTK_DBGP`, `EDD_OFF`, `EISA`, `EISA_NAMES`, `EISA_PCI_EISA`, `EISA_VIRTUAL_ROOT`, `EISA_VLB_PRIMING`, `EVM_EXTRA_SMACK_XATTRS`, `FB_ASILIANT`, `FB_IMSTT`, `FB_NVIDIA_I2C`, `FB_RIVA_I2C`, `FONT_6x10`, `FONT_ACORN_8x8`, `FUNCTION_PROFILER`, `FUSION_LOGGING`, `GADGET_UAC1`, `GDB_SCRIPTS`, `GEOS`, `GPIO_PALMAS`, `GPIO_RC5T583`, `GPIO_TIMBERDALE`, `GPIO_TPS6586X`, `GPIO_TPS65910`, `HAVE_INTEL_TXT`, `HID_PICOLCD_LCD`, `HOTPLUG_PCI_COMPAQ_NVRAM`, `IDLE_PAGE_TRACKING`, `IEEE802154_NL802154_EXPERIMENTAL`, `IMA_DEFAULT_HASH_SHA1`, `IMA_NG_TEMPLATE`, `INTEL_IOMMU`, `INTEL_IOMMU_FLOPPY_WA`, `INTEL_TXT`, `IOSF_MBI_DEBUG`, `IO_DELAY_0XED`, `IWLEGACY_DEBUGFS`, `IWLWIFI_DEBUGFS`, `IWLWIFI_DEVICE_TRACING`, `JFFS2_CMODE_FAVOURLZO`, `JFS_STATISTICS`, `KALLSYMS_ALL`, `KDB_KEYBOARD`, `KERNEL_GZIP`, `KEXEC_JUMP`, `KGDB`, `KGDB_KDB`, `KGDB_LOW_LEVEL_TRAP`, `KGDB_SERIAL_CONSOLE`, `LEDS_PCA9532_GPIO`, `LEGACY_PTYS`, `MAC80211_DEBUGFS`, `MAC80211_MESSAGE_TRACING`, `MD_AUTODETECT`, `MFD_DA9052_SPI`, `MFD_SM501_GPIO`, `MFD_TPS65912_SPI`, `MFD_WM5102`, `MFD_WM5110`, `MFD_WM831X_SPI`, `MFD_WM8997`, `MFD_WM8998`, `MODULE_SIG_SHA512`, `MODULE_SRCVERSION_ALL`, `MOUSE_PS2_TOUCHKIT`, `MTD_DATAFLASH_OTP`, `MTD_UBI_FASTMAP`, `MUSB_PIO_ONLY`, `NET5501`, `NET_VENDOR_ARC`, `NET_VENDOR_SEEQ`, `NFS_V4_1_MIGRATION`, `NO_HZ`, `NO_HZ_COMMON`, `NO_HZ_IDLE`, `PARPORT_PC_FIFO`, `PM_DEVFREQ_EVENT`, `PM_TRACE`, `PM_TRACE_RTC`, `PM_WAKELOCKS`, `PM_WAKELOCKS_GC`, `PNPBIOS_PROC_FS`, `POWER_RESET`, `POWER_RESET_RESTART`, `PROCESSOR_SELECT`, `RAPIDIO_DMA_ENGINE`, `ROMFS_BACKED_BY_BLOCK`, `RT2800USB_UNKNOWN`, `RTC_DRV_DS1374_WDT`, `RTC_DRV_M41T80_WDT`, `RTL8XXXU_UNTESTED`, `SCHED_TRACER`, `SCSI_FLASHPOINT`, `SCSI_IPR_DUMP`, `SCSI_IPR_TRACE`, `SCSI_PROC_FS`, `SECURITY_SELINUX_BOOTPARAM`, `SECURITY_SMACK`, `SECURITY_SMACK_NETFILTER`, `SENSORS_LTC2978_REGULATOR`, `SERIAL_8250_RT288X`, `SERIAL_KGDB_NMI`, `SERIAL_MAX310X`, `SERIAL_SCCNXP`, `SERIAL_SCCNXP_CONSOLE`, `SIGNED_PE_FILE_VERIFICATION`, `SMS_SIANO_DEBUGFS`, `SOC_TI`, `SPARSEMEM`, `SPARSEMEM_MANUAL`, `SRAM`, `SSB_DRIVER_GPIO`, `SYSTEM_EXTRA_CERTIFICATE`, `SYSV68_PARTITION`, `TAHVO_USB_HOST_BY_DEFAULT`, `THERMAL_EMULATION`, `THINKPAD_ACPI_DEBUGFACILITIES`, `TRANSPARENT_HUGEPAGE_MADVISE`, `TRUSTED_KEYS`, `UBIFS_ATIME_SUPPORT`, `USB_CHIPIDEA_HOST`, `USB_CHIPIDEA_UDC`, `USB_DWC2_HOST`, `USB_DWC3_ULPI`, `USB_ETH_EEM`, `USB_NET2272_DMA`, `USB_SL811_HCD_ISO`, `VIA_RHINE_MMIO`, `VIRTIO_MMIO_CMDLINE_DEVICES`, `VM86`, `WQ_POWER_EFFICIENT_DEFAULT`, `X86_BOOTPARAM_MEMORY_CORRUPTION_CHECK`, `X86_CHECK_BIOS_CORRUPTION`, `X86_EXTENDED_PLATFORM`, `X86_INTEL_MID`, `X86_LEGACY_VM86`, `XZ_DEC_ARM`, `XZ_DEC_ARMTHUMB`, `XZ_DEC_POWERPC`, `XZ_DEC_SPARC`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (789)</summary>
 
