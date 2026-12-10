@@ -97,8 +97,8 @@ distro's own test. CentOS 7 tests 7.0 (image `centos:7.0.1406`, only its
 release repository, with grubby as in a minimal install): its systemd 208
 `kernel-install` calls grubby's `new-kernel-pkg` before the kernel is in
 `/boot`, where 7.9's copies it there first. That 7.0 image's curl cannot reach
-vault.centos.org (TLS), so it uses the plain http mirror archive.kernel.org,
-yum checks the package signatures. The image's leftover
+vault.centos.org (TLS), so it uses the plain http mirror archive.kernel.org;
+yum still checks the package signatures. The image's leftover
 `/etc/dracut.conf.d/ami.conf` sets a fixed driver list that would keep
 dracut from adding the usual modules, so the setup removes it.
 

@@ -48,7 +48,7 @@ Debian and Ubuntu (64-bit; the 32-bit packages end in `-deb-686-pae_..._i386.deb
 
 ```sh
 # on a recent machine: download and check (version and revision of the release)
-v=6.12.121 r=1 s=deb      # Ubuntu: s=ubuntu
+v=6.12.121 r=4 s=deb      # Ubuntu: s=ubuntu
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all \
      "$base/linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb" \
@@ -58,7 +58,7 @@ grep -E " linux-(image|headers)-$v-plopaur-lts-${s}_" SHA256SUMS | sha256sum -c 
 scp linux-*-$v-plopaur-lts-${s}_$v-${r}_amd64.deb old-host:
 
 # on the old target
-v=6.12.121 r=1 s=deb      # Ubuntu: s=ubuntu
+v=6.12.121 r=4 s=deb      # Ubuntu: s=ubuntu
 sudo dpkg -i linux-*-$v-plopaur-lts-${s}_$v-${r}_amd64.deb
 ```
 
@@ -66,7 +66,7 @@ CentOS (`el`):
 
 ```sh
 # on a recent machine: download and check
-v=6.12.121 r=1 k=el
+v=6.12.121 r=4 k=el
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all \
      "$base/kernel-${v}_plopaur_lts_$k-$r.x86_64.rpm" \
@@ -76,7 +76,7 @@ grep -E " kernel(-devel)?-${v}_plopaur_lts_$k-" SHA256SUMS | sha256sum -c -
 scp kernel-*${v}_plopaur_lts_$k-$r.x86_64.rpm old-host:
 
 # on the old target (kernel-devel only for external modules, e.g. DKMS)
-v=6.12.121 r=1 k=el
+v=6.12.121 r=4 k=el
 sudo rpm -ivh kernel-*${v}_plopaur_lts_$k-$r.x86_64.rpm
 sudo grubby --default-kernel     # RHEL family: %post ran kernel-install (dracut + boot entry)
 ```
@@ -213,6 +213,9 @@ of them is lost when a config is regenerated.
 | Xen        | HVM and PVH guests (64-bit also PV): block, network, SCSI and PCI frontends, console, balloon | config check only |
 | VirtualBox | guest driver, shared folders, display | config check only |
 
+The cloud drivers are included too (not tested): AWS ENA and Nitro Enclaves,
+Google gVNIC, Azure's Mellanox virtual functions and, 64-bit only, Azure MANA.
+
 What the CI boots cover, and what not, is described in
 [Testing](docs/TESTING.md#userspace-boot-test). Test reports from any hypervisor
 are welcome.
@@ -301,15 +304,14 @@ of the family, carried over to 6.12 (new options get their defaults), plus:
   [Compatibility options](docs/CONFIGS.md#compatibility-options)), no debug
   info and no BTF, no module compression, and modules signed at build time.
 
-How the configs are generated, and how to regenerate them, is described in
-[How the configs are generated](docs/CONFIGS.md#how-the-configs-are-generated).
-
 So the defaults follow the distribution: e.g. HZ 250 and ORC unwinder on
 Debian, HZ 1000 and frame pointers on Ubuntu, `PREEMPT_VOLUNTARY` everywhere,
 SELinux on the RHEL family so file labels keep being maintained as with the
 stock kernel. Options that only distribution patches provide (Secure Boot
 lockdown, RHEL's `RHEL_DIFFERENCES`, Debian's runtime switch for x32, which is
-therefore off) cannot be carried over.
+therefore off) cannot be carried over. How the configs are generated, and how
+to regenerate them, is described in
+[How the configs are generated](docs/CONFIGS.md#how-the-configs-are-generated).
 
 `deb-686-pae` is for the Debian and Ubuntu releases that still had 32-bit
 kernels. It matches Debian's own `686-pae` flavor: i686 CPU with PAE (Pentium

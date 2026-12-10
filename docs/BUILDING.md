@@ -45,7 +45,8 @@ What it does:
      and later: rpm v4 package format, gzip payload and sha256 file digests.
      The kernel's `%post` copies vmlinuz, System.map and config to `/boot`
      before it runs `kernel-install`, not after: CentOS 7.0's `kernel-install`
-     runs `depmod -F /boot/System.map-<kver>` and dracut straight away.
+     hands over to grubby's `new-kernel-pkg` at once, which runs
+     `depmod -F /boot/System.map-<kver>` and dracut.
    - All host programs in the headers packages (modpost, sign-file, ...) are
      linked statically (`HOSTLDFLAGS=-static`,
      `HOSTPKG_CONFIG="pkg-config --static"`), so they run on the target's old
@@ -193,11 +194,15 @@ variants/         per-variant settings: format, kernel suffix, config
 extras/           option fragments built only on request, never released (binder)
 distros/          per-distro settings: variant, compatibility checks, test image
 keys/             kernel.org release signing keys (Torvalds, Kroah-Hartman)
+downloads/        kernel tarballs and signatures (cache, not in git)
+build/, out/      build trees and finished packages per variant (not in git)
 tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or i686+PAE)
 tests/distro-test.sh  boots a built kernel with a distro's real userspace in QEMU
 reference/        the distributions' own kernel configs and module lists, compared with 6.12
 .github/workflows/build.yml          build, test and release
 .github/workflows/config-check.yml   checks that configs/ matches reference/rebase.py
 .github/workflows/release-check.yml  manual check of the release permissions
+.github/runner-info.sh  logs where a CI job runs (cloud, CPU, disk, KVM)
+.github/dependabot.yml  monthly updates of the pinned actions
 .github/ISSUE_TEMPLATE/test-report.yml  test report form
 ```

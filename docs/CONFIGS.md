@@ -2,25 +2,38 @@
 
 ## Compatibility options
 
-These are checked on every build (see `distros/*.conf`):
+Every build checks the `REQUIRED_OPTS` of each requested distro
+(`distros/<distro>.conf`). All distros check:
 
 - `MODULE_COMPRESS` off, because old kmod/module-init-tools cannot load compressed modules
-- `RD_GZIP`, because initramfs-tools on these releases builds gzip initrds
-- `LEGACY_VSYSCALL_XONLY` and `X86_VSYSCALL_EMULATION`, because old glibc still calls the vsyscall page
-- `DEVTMPFS` and `DEVTMPFS_MOUNT`, `UEVENT_HELPER`, `FW_LOADER_USER_HELPER`, for old udev
-- `IP_NF_IPTABLES_LEGACY=m`, because old iptables uses the legacy interface
-- `MEMCG_V1` and `CPUSETS_V1`, because these releases use cgroup v1 by default
-  (systemd's legacy or hybrid mode, CentOS 7 and EL8, or LXC/Docker on wheezy
-  and trusty); since 6.11/6.12 the kernel leaves the v1 memory and cpuset
-  controllers out unless these are set, so memory limits of services and
-  containers stop working
+- `RD_GZIP` and the other compressors the distro's initrd tool uses (`RD_XZ`,
+  `RD_LZ4`, `RD_ZSTD`, per distro)
+- `LEGACY_VSYSCALL_XONLY` and `X86_VSYSCALL_EMULATION`, because old glibc still
+  calls the vsyscall page, and `IA32_EMULATION` for 32-bit programs
+- `DEVTMPFS` and `DEVTMPFS_MOUNT`, for old udev
 - `DEBUG_INFO_NONE`, to keep packages small
 
-Distro-specific checks:
+Most distros also check:
 
+- `UEVENT_HELPER` (Debian and Ubuntu) and `FW_LOADER_USER_HELPER` (Debian,
+  Ubuntu and CentOS 7), for old udev
+- `IP_NF_IPTABLES_LEGACY=m` (all but CentOS 8 and Stream 9), because old
+  iptables uses the legacy interface
+- `MEMCG_V1` and `CPUSETS_V1` (all whose default is cgroup v1: Debian 7-10,
+  Ubuntu 14.04-20.04, CentOS 7 and 8), because systemd's legacy or hybrid mode
+  and LXC/Docker on these releases use the v1 controllers; since 6.11/6.12
+  the kernel leaves the v1 memory and cpuset controllers out unless these are
+  set, so memory limits of services and containers stop working
+
+RHEL family:
+
+- `XFS_FS` and `XFS_SUPPORT_V4` (XFS is the default root file system; file
+  systems made by older releases may still have the v4 format), `BLK_DEV_DM`
+  (LVM), `SECURITY_SELINUX` as default LSM, and `AUDIT`
 - CentOS 8 and Stream 9 check nftables (`NF_TABLES`, `NFT_COMPAT`) instead of
   legacy iptables, because firewalld uses nftables there. Stream 9 also checks
-  `CGROUP_BPF`, which cgroup v2 (its default) needs for device control.
+  `CGROUP_BPF` and `BPF_SYSCALL`, which cgroup v2 (its default) needs for
+  device control.
 
 ## How the configs are generated
 
