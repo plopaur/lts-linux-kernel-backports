@@ -53,7 +53,10 @@ new kernel can replace them without surprises.
   for `el`);
 - `REQUIRED_OPTS` of the variant's distros (`distros/*.conf`);
 - `reference/fragments/`: `common.config` (no debug info and no BTF, modules
-  signed at build time with a fresh key, no distribution keys),
+  signed at build time with a fresh key, no distribution keys, every zram
+  compressor: since 6.12 zram has its own backends, which configs from older
+  kernels leave off except lzo, although their zram took any compressor of
+  the crypto API; the default compressor stays the distribution's),
   `<variant>.config` for a single variant, and `hypervisor.config` (the
   guest drivers, see [Hypervisors](../README.md#hypervisors)).
 

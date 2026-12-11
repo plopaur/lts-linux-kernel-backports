@@ -12,11 +12,11 @@ Modules taken from 11 reference kernels: debian-bookworm-12 6.1.0-57-amd64, debi
 - modules of older kernels enabled: 144
 - hypervisor and cloud guest options enabled: 0
 - options enabled because these depend on them: 8
-- options set exactly (REQUIRED_OPTS, fragments/common.config, fragments/deb.config): 9
+- options set exactly (REQUIRED_OPTS, fragments/common.config, fragments/deb.config): 11
 - other options that follow from these: 9
 - modules that could not be enabled: 39
 
-<details><summary>Set exactly (compatibility) (9)</summary>
+<details><summary>Set exactly (compatibility) (11)</summary>
 
 | option | base | now |  |
 |---|---|---|---|
@@ -29,6 +29,8 @@ Modules taken from 11 reference kernels: debian-bookworm-12 6.1.0-57-amd64, debi
 | `MODULE_COMPRESS` | y | n |  |
 | `UEVENT_HELPER` | n | y |  |
 | `X86_X32_ABI` | y | n |  |
+| `ZRAM_BACKEND_842` | n | y |  |
+| `ZRAM_BACKEND_LZO` | n | y |  |
 
 </details>
 
@@ -265,14 +267,14 @@ Modules taken from 11 reference kernels: debian-bookworm-12 6.1.0-57-amd64, debi
 Base: `reference/debian-bookworm-12/i386/config-6.1.0-57-686-pae` (9156 options after `olddefconfig`).
 Modules taken from 16 reference kernels: debian-bookworm-12 6.1.0-57-686-pae, debian-bullseye-11 5.10.0-46-686-pae, debian-bullseye-11 6.1.0-0.deb11.52-686-pae, debian-buster-10 4.19.0-27-686-pae, debian-buster-10 5.10.0-0.deb10.30-686-pae, debian-jessie-8 3.16.0-11-686-pae, debian-jessie-8 4.9.0-0.bpo.12-686-pae, debian-stretch-9 4.19.0-0.bpo.19-686-pae, debian-stretch-9 4.9.0-19-686-pae, debian-wheezy-7 3.2.0-6-686-pae, ubuntu-bionic-18.04 4.15.0-213-generic, ubuntu-bionic-18.04 5.4.0-150-generic, ubuntu-trusty-14.04 3.13.0-170-generic, ubuntu-trusty-14.04 4.4.0-148-generic, ubuntu-xenial-16.04 4.15.0-142-generic, ubuntu-xenial-16.04 4.4.0-210-generic.
 
-- modules of older kernels enabled: 1575
+- modules of older kernels enabled: 1573
 - hypervisor and cloud guest options enabled: 4
 - options enabled because these depend on them: 59
-- options set exactly (REQUIRED_OPTS, fragments/common.config, fragments/deb-686-pae.config): 6
+- options set exactly (REQUIRED_OPTS, fragments/common.config, fragments/deb-686-pae.config): 11
 - other options that follow from these: 104
 - modules that could not be enabled: 120
 
-<details><summary>Set exactly (compatibility) (6)</summary>
+<details><summary>Set exactly (compatibility) (11)</summary>
 
 | option | base | now |  |
 |---|---|---|---|
@@ -282,6 +284,11 @@ Modules taken from 16 reference kernels: debian-bookworm-12 6.1.0-57-686-pae, de
 | `DEVTMPFS_MOUNT` | n | y |  |
 | `MEMCG_V1` | n | y |  |
 | `UEVENT_HELPER` | n | y |  |
+| `ZRAM_BACKEND_842` | n | y |  |
+| `ZRAM_BACKEND_DEFLATE` | n | y |  |
+| `ZRAM_BACKEND_LZ4` | n | y |  |
+| `ZRAM_BACKEND_LZ4HC` | n | y |  |
+| `ZRAM_BACKEND_ZSTD` | n | y |  |
 
 </details>
 
@@ -296,13 +303,11 @@ Modules taken from 16 reference kernels: debian-bookworm-12 6.1.0-57-686-pae, de
 
 </details>
 
-<details><summary>Modules of older kernels (1575)</summary>
+<details><summary>Modules of older kernels (1573)</summary>
 
 | option | base | now | module |
 |---|---|---|---|
 | `104_QUAD_8` | – | m | drivers/iio/counter/104-quad-8.ko |
-| `842_COMPRESS` | – | m | lib/842/842_compress.ko |
-| `842_DECOMPRESS` | – | m | lib/842/842_decompress.ko |
 | `ACPI_CONFIGFS` | n | m | drivers/acpi/acpi_configfs.ko |
 | `ACPI_EC_DEBUGFS` | n | m | drivers/acpi/ec_sys.ko |
 | `ACPI_QUICKSTART` | n | m | drivers/staging/quickstart/quickstart.ko |
@@ -2190,11 +2195,11 @@ Modules taken from 4 reference kernels: centos-7 3.10.0-1160.119.1.el7.x86_64, c
 - modules of older kernels enabled: 538
 - hypervisor and cloud guest options enabled: 15
 - options enabled because these depend on them: 32
-- options set exactly (REQUIRED_OPTS, fragments/common.config, fragments/el.config): 6
+- options set exactly (REQUIRED_OPTS, fragments/common.config, fragments/el.config): 11
 - other options that follow from these: 117
 - modules that could not be enabled: 24
 
-<details><summary>Set exactly (compatibility) (6)</summary>
+<details><summary>Set exactly (compatibility) (11)</summary>
 
 | option | base | now |  |
 |---|---|---|---|
@@ -2204,6 +2209,11 @@ Modules taken from 4 reference kernels: centos-7 3.10.0-1160.119.1.el7.x86_64, c
 | `DEBUG_INFO_NONE` | n | y |  |
 | `MEMCG_V1` | n | y |  |
 | `SYSTEM_TRUSTED_KEYS` | "certs/rhel.pem" | "" |  |
+| `ZRAM_BACKEND_842` | n | y |  |
+| `ZRAM_BACKEND_DEFLATE` | n | y |  |
+| `ZRAM_BACKEND_LZ4` | n | y |  |
+| `ZRAM_BACKEND_LZ4HC` | n | y |  |
+| `ZRAM_BACKEND_ZSTD` | n | y |  |
 
 </details>
 
@@ -2976,11 +2986,11 @@ Modules taken from 12 reference kernels: ubuntu-bionic-18.04 4.15.0-213-generic,
 - modules of older kernels enabled: 173
 - hypervisor and cloud guest options enabled: 0
 - options enabled because these depend on them: 5
-- options set exactly (REQUIRED_OPTS, fragments/common.config, fragments/ubuntu.config): 5
+- options set exactly (REQUIRED_OPTS, fragments/common.config, fragments/ubuntu.config): 10
 - other options that follow from these: 8
 - modules that could not be enabled: 151
 
-<details><summary>Set exactly (compatibility) (5)</summary>
+<details><summary>Set exactly (compatibility) (10)</summary>
 
 | option | base | now |  |
 |---|---|---|---|
@@ -2989,6 +2999,11 @@ Modules taken from 12 reference kernels: ubuntu-bionic-18.04 4.15.0-213-generic,
 | `MEMCG_V1` | n | y |  |
 | `SYSTEM_REVOCATION_KEYS` | "debian/canonical-revoked-certs.pem" | "" |  |
 | `SYSTEM_TRUSTED_KEYS` | "debian/canonical-certs.pem" | "" |  |
+| `ZRAM_BACKEND_842` | n | y |  |
+| `ZRAM_BACKEND_DEFLATE` | n | y |  |
+| `ZRAM_BACKEND_LZ4` | n | y |  |
+| `ZRAM_BACKEND_LZ4HC` | n | y |  |
+| `ZRAM_BACKEND_ZSTD` | n | y |  |
 
 </details>
 
