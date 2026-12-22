@@ -210,6 +210,7 @@ reference/        the distributions' own kernel configs and module lists, compar
 .github/workflows/build.yml          build, test and release
 .github/workflows/config-check.yml   checks that configs/ matches reference/rebase.py
 .github/workflows/release-check.yml  manual check of the release permissions
+.github/release-notes.sh  writes the release notes
 .github/runner-info.sh  logs where a CI job runs (cloud, CPU, disk, KVM)
 .github/dependabot.yml  monthly updates of the pinned actions
 .github/ISSUE_TEMPLATE/test-report.yml  test report form
