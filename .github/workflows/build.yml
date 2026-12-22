@@ -434,6 +434,7 @@ jobs:
           # GitHub shows every newline of release notes as a line break: write
           # each paragraph and list item as one line.
           para() { echo "$*"; }
+          : > install.md
           {
             echo "Linux $VERSION (LTS) for older Debian, Ubuntu and RHEL-family releases."
             echo
@@ -451,6 +452,12 @@ jobs:
                  "(Hyper-V: 64-bit only), see [Testing]($repo/blob/$TAG/docs/TESTING.md). This shows that each distro" \
                  "boots, not that it works in real use. Results and skipped tests:" \
                  "[build run]($repo/actions/runs/$GITHUB_RUN_ID)."
+            echo
+            echo "### Packages"
+            echo
+            echo "| Distribution | Kernel | Headers (optional) |"
+            echo "|---|---|---|"
+            # The table row of each variant; its install commands go to install.md.
             # In the order of the README's variant table; other variants last.
             jq -r '.include | sort_by(.variant as $v | ["deb", "ubuntu", "deb-686-pae", "el"] | (index($v) // 99), $v)[]
                    | [.variant, .format, .suffix, .distros, .title] | @tsv' <<<"$MATRIX" |
@@ -473,10 +480,16 @@ jobs:
               if [ "$(tr ' ' '\n' <<<"$distros" | sort | xargs)" != "${all[$variant]}" ]; then
                 title="$(echo $distros | sed 's/ /, /g') ($variant)"
               fi
+              arch=x86_64
+              if [ "$fmt" = deb ]; then arch=${kernel##*_}; arch=${arch%.deb}; fi
+              echo "| $title | [${kernel%%-[0-9]*} ($arch .$fmt)]($url/$kernel) | [${headers%%-[0-9]*} ($arch .$fmt)]($url/$headers) |"
+              {
               echo
-              echo "### $title"
+              echo "<details>"
+              echo "<summary><b>$title</b></summary>"
               echo
               echo "Kernel \`$VERSION$suffix\`:"
+              echo
               echo '```sh'
               echo "# on a recent machine: download and check"
               echo "base=$url"
@@ -500,7 +513,15 @@ jobs:
               echo '```'
               echo
               echo "Optional, only to build external modules (DKMS): [\`$headers\`]($url/$headers)"
+              echo
+              echo "</details>"
+              } >> install.md
             done
+            echo
+            echo "### Install commands"
+            echo
+            echo "Open the entry of your distribution:"
+            cat install.md
             echo
             echo "### Before and after installing: space in /boot"
             echo
