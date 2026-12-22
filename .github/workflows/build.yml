@@ -9,8 +9,10 @@ name: Build kernel packages
 # Releases: the scheduled run looks up the latest point release of SERIES on
 # kernel.org and checks whether a release v<version>-<any revision> exists.
 # If one does, nothing is built (the run takes seconds). If not, it builds
-# revision 1 and publishes a GitHub Release with all packages. Manual runs
-# always build and publish a release only when "release" is ticked.
+# revision 1 and publishes a GitHub Release with all packages. A run with
+# "only_new" does the same; tools/trigger-build.sh starts it from outside, as
+# GitHub drops most scheduled runs. Other manual runs always build and publish a
+# release only when "release" is ticked.
 #
 # Extras: a manual run with "extra" (e.g. binder) also applies
 # extras/<extra>.config, builds only the variants the extra is meant for, adds
@@ -38,22 +40,25 @@ on:
         description: "Publish a GitHub Release with the packages (never with an extra)"
         type: boolean
         default: false
+      only_new:
+        description: "Like a scheduled run: build and release every distro, only if the version has no release yet"
+        type: boolean
+        default: false
       extra:
         description: "Extra on top of the variant config (extras/*.config), built on request, never released"
         type: choice
         options: ["none", "binder"]   # one per extras/<name>.config
         default: "none"
   schedule:
-    # Every hour from 05:44 to 20:44 UTC. kernel.org publishes stable releases
-    # between about 04:00 and 19:00 UTC (6.12.77-6.12.121, Mar-Dec 2026: mostly
-    # 09-16 UTC), so a new one is built within about an hour. A run without a
-    # new version ends after seconds; one that finds a build still running
-    # waits for it (concurrency below) and then finds its release. Not on the
-    # full hour, when GitHub delays or drops many scheduled runs. GitHub still
-    # starts some runs late (minutes to hours) or not at all: every 3 hours at
-    # minute 37, 3 of about 13 runs started on 2026-12-06..08. Hourly runs
-    # cost seconds each, and a dropped one is made up by the next hour's.
-    - cron: "44 5-20 * * *"
+    # Only the fallback for tools/trigger-build.sh: GitHub starts few of the
+    # scheduled runs, and those late. Hourly from 05:44 to 20:44 UTC, about 30
+    # of some 230 started on 2026-12-08..22 (2 a day), and 6.12.122 was built
+    # 20 hours after its release. More slots get a few more runs, so twice an
+    # hour, also at night to make up for a dropped day; not on the full hour,
+    # when GitHub is busiest. A run without a new version ends after seconds;
+    # one that finds a build still running waits for it (concurrency below) and
+    # then finds its release.
+    - cron: "13,43 * * * *"
 
 permissions:
   contents: read
@@ -135,13 +140,21 @@ jobs:
           GH_REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
           WANT_RELEASE: ${{ inputs.release }}
+          ONLY_NEW: ${{ inputs.only_new }}
+          WANTED: ${{ inputs.distros }}
+          REVISION: ${{ steps.v.outputs.revision }}
           EXTRA: ${{ steps.d.outputs.extra }}
           VERSION: ${{ steps.v.outputs.version }}
           TAG: v${{ steps.v.outputs.version }}-${{ steps.v.outputs.revision }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then exists=true; else exists=false; fi
-          if [ "$EVENT" = schedule ]; then
-            # Scheduled run: only build versions without any release yet; a later
+          if [ "$ONLY_NEW" = true ] && { [ -n "$EXTRA" ] || [ "$REVISION" != 1 ] ||
+               { [ -n "$WANTED" ] && [ "$WANTED" != all ]; }; }; then
+            echo "::error::only_new releases revision 1 for every distro; not with distros, revision or extra"
+            exit 1
+          fi
+          if [ "$EVENT" = schedule ] || [ "$ONLY_NEW" = true ]; then
+            # Scheduled run or only_new: only build versions without any release yet; a later
             # revision (v<version>-2, -3, ...) counts too.
             # (No pipe into grep: if listing the releases fails, the step fails
             # instead of building a duplicate release.)

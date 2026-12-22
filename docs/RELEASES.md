@@ -23,10 +23,11 @@ there to analyse failures that may depend on the runner, such as the
 
 ## Releases
 
-The workflow runs every hour from 05:44 to 20:44 UTC. kernel.org publishes
-stable releases between about 04:00 and 19:00 UTC, so a new one is built
-within about an hour. GitHub does not guarantee scheduled runs: it starts some
-late or skips them, so it can take longer; a manual run builds at once. Each
+The workflow is scheduled twice an hour, but GitHub does not guarantee
+scheduled runs and starts only a few of them, late: about 2 a day in December
+2026, when 16 a day were scheduled. A new kernel could wait most of a day. So
+[`tools/trigger-build.sh`](#starting-builds-from-outside-github), run every 15 minutes
+on another machine, starts the build, and the schedule is the fallback. Each
 scheduled run looks up the latest point release of the series in `SERIES`
 (currently only 6.12) and checks whether a GitHub Release of it exists, in any
 revision (`v6.12.121-1`, `v6.12.121-2`, ...). If one does, nothing is built
@@ -39,7 +40,8 @@ variant and, if there are any, the subjects of this repository's commits since
 the previous release. If a build fails, no release is made and the next
 scheduled run tries again.
 
-Manual runs always build; they only publish a release with `-f release=true`.
+Manual runs always build (except with `-f only_new=true`, which acts like a
+scheduled run); they only publish a release with `-f release=true`.
 To re-release a version (e.g. after a config change), raise the revision.
 
 ```sh
@@ -48,6 +50,34 @@ gh workflow run build.yml -f version=6.12.120
 gh workflow run build.yml -f distros="centos-7 centos-stream-9"  # only these targets (builds el only)
 gh workflow run build.yml -f release=true                   # build and publish a release
 gh workflow run build.yml -f release=true -f revision=2     # re-release the same version
+gh workflow run build.yml -f only_new=true                  # like a scheduled run
 gh workflow run build.yml -f extra=binder -f distros=debian-bullseye-11  # an extra, no release
 gh workflow disable build.yml                               # turn it off (enable: turn it on)
 ```
+
+### Starting builds from outside GitHub
+
+`tools/trigger-build.sh` compares kernel.org's latest 6.12.x with the releases
+here and starts the workflow with `only_new=true` if one is missing. It does
+nothing while a run is active, or for 6 hours after a failed one. It is a single
+file that needs only curl, jq and gh, on any machine that is always on.
+
+1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new)
+   for only this repository with the permission "Actions: read and write". It
+   can start workflow runs, but not change code. Note its expiry date.
+2. Save it in a file only the user can read, and test:
+
+   ```sh
+   install -m 600 /dev/null ~/.config/lts-trigger.env
+   echo 'GH_TOKEN=github_pat_...' > ~/.config/lts-trigger.env      # with an editor
+   (set -a; . ~/.config/lts-trigger.env; ./trigger-build.sh -n)
+   ```
+
+3. Run it every 15 minutes, with `crontab -e`:
+
+   ```
+   */15 * * * * set -a; . $HOME/.config/lts-trigger.env; $HOME/bin/trigger-build.sh
+   ```
+
+It prints only when it starts a build or fails, so cron's mail (`MAILTO`) reports
+both, for example an expired token.

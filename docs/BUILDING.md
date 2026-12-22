@@ -208,6 +208,7 @@ tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or 
 tests/distro-test.sh  boots a built kernel with a distro's real userspace in QEMU
 tests/release-notes-test.sh  tests .github/release-notes.sh with sample file names
 reference/        the distributions' own kernel configs and module lists, compared with 6.12
+tools/trigger-build.sh  starts the release build when kernel.org has a new kernel
 .github/workflows/build.yml          build, test and release
 .github/workflows/config-check.yml   checks that configs/ matches reference/rebase.py
 .github/workflows/release-notes-check.yml  runs tests/release-notes-test.sh
