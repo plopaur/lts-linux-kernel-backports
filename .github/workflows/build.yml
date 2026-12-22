@@ -413,7 +413,7 @@ jobs:
           major=${VERSION%%.*}
           repo=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY
           readme=$repo/blob/main/README.md
-          details=$repo/blob/main/docs/INSTALLING.md
+          details=$repo/blob/$TAG/docs/INSTALLING.md   # as of this release
           url=$repo/releases/download/$TAG
           # Commits in this repository since the previous release; usually none, only
           # the kernel version is new. By publishedAt: createdAt is the date of the
@@ -459,9 +459,11 @@ jobs:
               case $fmt in
                 deb) files=(dist/linux-image-$VERSION${suffix}_*.deb dist/linux-headers-$VERSION${suffix}_*.deb)
                      check="grep ' linux-image-$VERSION${suffix}_' SHA256SUMS | sha256sum -c -"
+                     initrd=/boot/initrd.img-$VERSION$suffix
                      install="sudo dpkg -i" ;;
                 rpm) files=(dist/kernel-$VERSION${suffix//-/_}-*.x86_64.rpm dist/kernel-devel-$VERSION${suffix//-/_}-*.x86_64.rpm)
                      check="grep ' kernel-$VERSION${suffix//-/_}-' SHA256SUMS | sha256sum -c -"
+                     initrd=/boot/initramfs-$VERSION$suffix.img
                      install="sudo rpm -ivh" ;;
               esac
               for f in "${files[@]}"; do
@@ -485,18 +487,34 @@ jobs:
               echo "scp $kernel old-host:"
               echo
               echo "# on the old target"
+              echo "df -h /boot   # less than 100 MB free: first remove an old kernel, see below"
               echo "$install $kernel"
               if [ "$fmt" = rpm ]; then
                 echo "sudo grubby --default-kernel   # /boot/vmlinuz-$VERSION$suffix"
               fi
-              echo "sudo reboot"
+              echo "# reboot only if the initrd exists; if not, /boot was full, see below"
+              echo "ls -lh $initrd && sudo reboot"
               echo
               echo "# after the reboot"
               echo "uname -r   # $VERSION$suffix"
               echo '```'
               echo
-              echo "Only to build external modules (DKMS): [\`$headers\`]($url/$headers)"
+              echo "Optional, only to build external modules (DKMS): [\`$headers\`]($url/$headers)"
             done
+            echo
+            echo "### Before and after installing: space in /boot"
+            echo
+            para "Every version is installed next to the older ones and takes about 50-60 MB in" \
+                 "\`/boot\`, more with firmware in the initrd. On old systems \`/boot\` is often a" \
+                 "partition of 256 MB or less, which is full after a few updates; the new kernel" \
+                 "then has no initrd and does not boot."
+            echo
+            para "- **Before:** have 100 MB free. If not, remove older kernels, but keep the running" \
+                 "one (\`uname -r\`) and one of the distribution's own as fallback."
+            para "- **After** the new kernel has booted and works: remove the previous version."
+            echo
+            para "Commands to remove a kernel, and what to do if \`/boot\` was full:" \
+                 "[Space in /boot]($details#space-in-boot)."
             echo
             echo "### Notes"
             echo
@@ -515,12 +533,11 @@ jobs:
                  "date. Check after the first boot with" \
                  "\`grep . /sys/devices/system/cpu/vulnerabilities/*\`, see" \
                  "[CPU microcode]($details#cpu-microcode)."
-            para "- **Checking:** SHA256SUMS only shows that a download is complete; the" \
-                 "\`grep | sha256sum -c -\` check also works with the old coreutils of wheezy," \
-                 "trusty and CentOS 7. That a file was built by this repository's workflow is" \
-                 "shown by its signed build provenance:" \
-                 "\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
-            para "- **Headers** (\`linux-headers\`, \`kernel-devel\`) are only needed to build" \
+            para "- **Checking:** SHA256SUMS only shows that a download is complete. To check that" \
+                 "this repository's workflow built it:" \
+                 "\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`, see" \
+                 "[Checking the downloads]($details#checking-the-downloads)."
+            para "- **Headers** (\`linux-headers\`, \`kernel-devel\`) are optional, only needed to build" \
                  "external modules (DKMS), which needs gcc 14 or later. Check them with" \
                  "\`grep <file> SHA256SUMS | sha256sum -c -\`, copy and install them like the kernel, see" \
                  "[Headers and external modules]($details#headers-and-external-modules)."
@@ -543,5 +560,5 @@ jobs:
         run: |
           gh release create "$TAG" dist/* \
             --target "$GITHUB_SHA" \
-            --title "Linux $VERSION" \
+            --title "Linux ${TAG#v}" \
             --notes-file notes.md

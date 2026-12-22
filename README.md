@@ -6,7 +6,8 @@ own kernels are long out of support: Debian 7-12, Ubuntu 14.04-24.04, CentOS 7,
 CentOS 8 / Stream 8 and CentOS Stream 9.
 
 - [Why](#why)
-- [Installing](#installing): [checking the downloads](#checking-the-downloads),
+- [Installing](#installing): [space in /boot](#space-in-boot),
+  [checking the downloads](#checking-the-downloads),
   [headers and external modules](#headers-and-external-modules),
   [CPU microcode](#cpu-microcode), [Secure Boot](#secure-boot),
   [hypervisors](#hypervisors)
@@ -45,42 +46,76 @@ Download and check the packages on a recent machine and copy them to the old
 target with `scp`: old releases often fail to download from GitHub over HTTPS
 because their SSL libraries and CA certificates are outdated.
 
+The commands install only the kernel. The headers (`linux-headers`,
+`kernel-devel`) are optional: they are only needed to
+[build external modules](#headers-and-external-modules), e.g. with DKMS.
+
 Debian and Ubuntu (64-bit; the 32-bit packages end in `-deb-686-pae_..._i386.deb`):
 
 ```sh
 # on a recent machine: download and check (version and revision of the release)
-v=6.12.121 r=4 s=deb      # Ubuntu: s=ubuntu
+v=6.12.123 r=1 s=deb      # Ubuntu: s=ubuntu
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all \
      "$base/linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb" \
-     "$base/linux-headers-$v-plopaur-lts-${s}_$v-${r}_amd64.deb" \
      "$base/SHA256SUMS"
-grep -E " linux-(image|headers)-$v-plopaur-lts-${s}_" SHA256SUMS | sha256sum -c -
-scp linux-*-$v-plopaur-lts-${s}_$v-${r}_amd64.deb old-host:
+grep " linux-image-$v-plopaur-lts-${s}_" SHA256SUMS | sha256sum -c -
+scp linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb old-host:
 
 # on the old target
-v=6.12.121 r=4 s=deb      # Ubuntu: s=ubuntu
-sudo dpkg -i linux-*-$v-plopaur-lts-${s}_$v-${r}_amd64.deb
+df -h /boot                      # less than 100 MB free: first remove an old kernel, see below
+v=6.12.123 r=1 s=deb      # Ubuntu: s=ubuntu
+sudo dpkg -i linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb
+# reboot only if the initrd exists; if not, /boot was full, see below
+ls -lh /boot/initrd.img-$v-plopaur-lts-$s && sudo reboot
+
+# after the reboot
+uname -r                         # 6.12.123-plopaur-lts-deb (or -ubuntu)
 ```
 
 CentOS (`el`):
 
 ```sh
 # on a recent machine: download and check
-v=6.12.121 r=4 k=el
+v=6.12.123 r=1
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all \
-     "$base/kernel-${v}_plopaur_lts_$k-$r.x86_64.rpm" \
-     "$base/kernel-devel-${v}_plopaur_lts_$k-$r.x86_64.rpm" \
+     "$base/kernel-${v}_plopaur_lts_el-$r.x86_64.rpm" \
      "$base/SHA256SUMS"
-grep -E " kernel(-devel)?-${v}_plopaur_lts_$k-" SHA256SUMS | sha256sum -c -
-scp kernel-*${v}_plopaur_lts_$k-$r.x86_64.rpm old-host:
+grep " kernel-${v}_plopaur_lts_el-" SHA256SUMS | sha256sum -c -
+scp kernel-${v}_plopaur_lts_el-$r.x86_64.rpm old-host:
 
-# on the old target (kernel-devel only for external modules, e.g. DKMS)
-v=6.12.121 r=4 k=el
-sudo rpm -ivh kernel-*${v}_plopaur_lts_$k-$r.x86_64.rpm
-sudo grubby --default-kernel     # RHEL family: %post ran kernel-install (dracut + boot entry)
+# on the old target
+df -h /boot                      # less than 100 MB free: first remove an old kernel, see below
+v=6.12.123 r=1
+sudo rpm -ivh kernel-${v}_plopaur_lts_el-$r.x86_64.rpm
+sudo grubby --default-kernel     # /boot/vmlinuz-6.12.123-plopaur-lts-el
+# reboot only if the initrd exists; if not, /boot was full, see below
+ls -lh /boot/initramfs-$v-plopaur-lts-el.img && sudo reboot
+
+# after the reboot
+uname -r                         # 6.12.123-plopaur-lts-el
 ```
+
+### Space in /boot
+
+Every version is installed next to the older ones and takes about 50-60 MB in
+`/boot`, more with firmware in the initrd. On old systems `/boot` is often a
+partition of 256 MB or less, which is full after a few updates; the new
+kernel then has no initrd and does not boot.
+
+- **Before installing:** have 100 MB free (`df -h /boot`). If not, remove
+  older kernels, but keep the running one (`uname -r`) and one of the
+  distribution's own as fallback.
+- **After the new kernel has booted and works:** remove the previous version.
+
+```sh
+sudo dpkg -P linux-image-<old version>-plopaur-lts-deb       # Debian; Ubuntu: -ubuntu
+sudo rpm -e kernel-<old version>_plopaur_lts_el-<revision>   # CentOS
+```
+
+How to list the installed kernels, and what to do if `/boot` was full:
+[Space in /boot](docs/INSTALLING.md#space-in-boot).
 
 ### Checking the downloads
 
@@ -94,8 +129,9 @@ each release: [Checking the downloads](docs/INSTALLING.md#checking-the-downloads
 
 ### Headers and external modules
 
-`linux-headers` / `kernel-devel` are only needed to build external modules
-(e.g. DKMS). That needs **gcc 14 or later** on the target, which only Ubuntu
+`linux-headers` / `kernel-devel` are optional, the kernel runs without them:
+they are only needed to build external modules (e.g. DKMS). Download, check
+and install them like the kernel. Building needs **gcc 14 or later** on the target, which only Ubuntu
 24.04 and CentOS Stream 8 and 9 have; elsewhere build the modules on a recent
 machine. The headers for user programs (`linux-libc-dev`, rpm
 `kernel-headers`) are not shipped. Details:

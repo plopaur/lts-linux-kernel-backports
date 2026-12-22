@@ -3,12 +3,77 @@
 Background for [installing](../README.md#installing) the packages, beyond the
 summary in the README:
 
+- [Space in /boot](#space-in-boot): removing old kernels, `/boot` was full
 - [Checking the downloads](#checking-the-downloads)
 - [Headers and external modules](#headers-and-external-modules)
 - [CPU microcode](#cpu-microcode)
 - [Secure Boot](#secure-boot)
 - [Hyper-V](#hyper-v): integration daemons, file copy, Secure Boot
 - [32-bit kernels (`deb-686-pae`)](#32-bit-kernels-deb-686-pae)
+
+## Space in /boot
+
+Each version is a package of its own, so installing a new one never removes an
+older one. Measured with a minimal system of each distro, one kernel takes in
+`/boot` (kernel, `System.map`, config and initrd):
+
+| Distro              | One kernel | of it initrd |
+|---------------------|-----------:|-------------:|
+| Debian 7            | 46 MB      | 28 MB        |
+| Debian 10           | 52 MB      | 35 MB        |
+| Ubuntu 14.04        | 53 MB      | 31 MB        |
+| Ubuntu 18.04        | 59 MB      | 37 MB        |
+| CentOS 7            | 33-48 MB   | 11-26 MB     |
+
+Installed firmware packages and extra initrd modules make the initrd larger,
+so have 100 MB free. A `/boot` of 256 MB holds the distribution's own kernel, the
+running one and a new one, but not many more: remove the previous version
+after each successful update.
+
+List the installed kernels; keep the running one and one of the
+distribution's own:
+
+```sh
+uname -r                                  # running: do not remove
+df -h /boot
+dpkg -l 'linux-image*' | grep '^i'        # Debian, Ubuntu
+rpm -q kernel                             # CentOS
+```
+
+Remove an old version, on Debian and Ubuntu (suffix `-deb`, `-ubuntu` or
+`-deb-686-pae`; the headers only if they are installed):
+
+```sh
+old=6.12.122-plopaur-lts-deb
+sudo dpkg -P linux-headers-$old           # only if installed
+sudo dpkg -P linux-image-$old             # also removes its initrd
+```
+
+On CentOS always give the full name with version and revision: the
+distribution's kernels are also called `kernel`. For the same reason install with
+`rpm -ivh`, never `rpm -U`, which removes all other kernels:
+
+```sh
+sudo rpm -e kernel-devel-6.12.122_plopaur_lts_el-1   # only if installed
+sudo rpm -e kernel-6.12.122_plopaur_lts_el-1
+sudo rm -f /boot/initramfs-6.12.122-plopaur-lts-el.img   # CentOS 7 can leave it behind
+```
+
+### /boot was full
+
+The new kernel then has no initrd and does not boot. `dpkg` stops with an error
+(`No space left on device`), but `rpm` only prints it and still reports
+success, so check that the initrd exists before every reboot. Do not reboot
+yet; remove an old kernel as above, then:
+
+```sh
+# Debian, Ubuntu: finish the installation
+sudo dpkg --configure -a
+
+# CentOS: remove the new kernel and install it again
+sudo rpm -e kernel-6.12.123_plopaur_lts_el-1
+sudo rpm -ivh kernel-6.12.123_plopaur_lts_el-1.x86_64.rpm
+```
 
 ## Checking the downloads
 
@@ -29,8 +94,8 @@ summary in the README:
 
 ## Headers and external modules
 
-`linux-headers` / `kernel-devel` are only needed to build external modules
-(e.g. DKMS). The headers for user programs (`linux-libc-dev`, rpm
+`linux-headers` / `kernel-devel` are optional: the kernel runs without them,
+they are only needed to build external modules (e.g. DKMS). The headers for user programs (`linux-libc-dev`, rpm
 `kernel-headers`) are not shipped: they would replace the distribution's own,
 which glibc and every program on the system are built against. To build a
 program against the new kernel's interfaces, run `make headers_install
