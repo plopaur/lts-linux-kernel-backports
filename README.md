@@ -246,6 +246,8 @@ of the family, carried over to 6.12 (new options get their defaults), plus:
   those of Ubuntu's 32-bit kernels in `deb-686-pae`;
 - the guest drivers of all common hypervisors, also those the old kernels
   lacked (see [Hypervisors](#hypervisors));
+- every zram compressor (lzo, lzo-rle, lz4, lz4hc, zstd, deflate, 842); the
+  default stays the distribution's: lz4 on 64-bit Debian, lzo-rle on the others;
 - the options the old userspace needs (`REQUIRED_OPTS`, see
   [Compatibility options](docs/CONFIGS.md#compatibility-options)), no debug
   info and no BTF, no module compression, and modules signed at build time.
