@@ -51,7 +51,9 @@ What it does:
      (`lib/scriptlets/boot-space.sh`, in the deb's `preinst` and the rpm's
      `%pre`), and the rpm's `%post` checks the initramfs afterwards
      (`lib/scriptlets/initramfs-check.sh`), because `rpm` reports success even
-     when dracut failed. The scripts are patched into the kernel's
+     when dracut failed. The rpm also owns its initramfs (`%ghost`, like Red
+     Hat's kernels): CentOS 7's own tools leave it in `/boot` when a kernel is
+     removed. The scripts are patched into the kernel's
      `scripts/package/builddeb` and `kernel.spec`; the build stops if they are
      missing from the packages.
    - All host programs in the headers packages (modpost, sign-file, ...) are

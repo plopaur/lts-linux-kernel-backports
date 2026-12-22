@@ -67,7 +67,7 @@ distribution's kernels are also called `kernel`. For the same reason install wit
 ```sh
 sudo rpm -e kernel-devel-6.12.122_plopaur_lts_el-1   # only if installed
 sudo rpm -e kernel-6.12.122_plopaur_lts_el-1
-sudo rm -f /boot/initramfs-6.12.122-plopaur-lts-el.img   # CentOS 7 can leave it behind
+sudo rm -f /boot/initramfs-6.12.122-plopaur-lts-el.img   # CentOS 7 leaves it behind up to v6.12.123-1
 ```
 
 ### /boot was full

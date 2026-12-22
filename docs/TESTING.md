@@ -36,7 +36,17 @@ Before that, the package is installed twice in the same setup with a small
   with its message and leave nothing behind. Then once more with
   `LTS_SKIP_BOOT_CHECK=1`: `dpkg` must fail, and the rpm's `%post` must warn that
   there is no complete initramfs (`rpm` itself reports success).
-- 90 MB, enough for one kernel: it must install, with an initrd.
+- 90 MB, enough for one kernel: it must install, with an initrd. Then it is
+  removed, which must leave none of its files in `/boot` and `/lib/modules`.
+
+With `TEST_OLD_PKG=<package>`, an older version's kernel package of the same
+variant, the kernel is installed as an upgrade: first the old package, then the
+new one next to it, then the old one is removed. Both must have an initrd,
+neither step may change a file of the other kernel, and nothing of the old one
+may be left. The boot below then runs on that upgraded system. CI uses the newest
+release with an older kernel version; without one (or if the download fails) the
+kernel is installed alone, with a warning. Not covered: the boot menu (the
+images have no boot loader) and a new revision of the same version.
 
 A package that does not install or fails these checks fails the test; only a
 problem before that (image, mirror) counts as setup problem.
@@ -98,6 +108,7 @@ boot fine emulated. `TEST_ACCEL=kvm` or `TEST_ACCEL=tcg` overrides the choice.
 ```sh
 tests/distro-test.sh debian-buster-10 out/deb
 TEST_LOG=boot.log tests/distro-test.sh centos-7 out/el    # keep the console log
+TEST_OLD_PKG=kernel-6.12.122_plopaur_lts_el-1.x86_64.rpm tests/distro-test.sh centos-7 out/el   # upgrade
 TEST_PLATFORMS="kvm vmware hyperv" tests/distro-test.sh centos-stream-9 out/el   # hyperv needs KVM
 ```
 

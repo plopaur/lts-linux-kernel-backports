@@ -28,7 +28,13 @@
 # "Failed to install module", a failed rpm scriptlet).
 # Before that it is installed in the same setup with a small /boot (tmpfs): with
 # 28 MB the package must refuse and change nothing, and with that check skipped
-# the missing initrd must be reported; with 90 MB it must install.
+# the missing initrd must be reported; with 90 MB it must install, and removing
+# it again must leave none of its files behind.
+# TEST_OLD_PKG=<package> is the same variant's kernel package of an older
+# version (CI: of the previous release). It is installed before the new one and
+# removed after it: both must work side by side, the removal must leave nothing
+# of the old kernel and not touch the new one. The boot then runs on that
+# upgraded system. Without it the new kernel is installed alone.
 # Passes when the marker appears, i.e. init, udev, the initrd and the root file
 # system all work with the new kernel. Failed systemd units are listed. The
 # hook also checks that the cgroup v1 memory and cpuset controllers work
@@ -94,11 +100,27 @@ for f in "$pkgdir"/linux-image-*.deb "$pkgdir"/kernel-[0-9]*.rpm; do
     pkg=$f
 done
 [ -n "$pkg" ] || die "no linux-image-*.deb or kernel-*.rpm in $pkgdir"
+# pkg_kver <package>: the kernel release (uname -r) in it.
+pkg_kver() {
+    case $1 in
+        *.deb) dpkg-deb -f "$1" Package | sed 's/^linux-image-//' ;;
+        *.rpm) rpm -qp --qf '%{VERSION}' "$1" 2>/dev/null | tr _ - ;;
+    esac
+}
+kver=$(pkg_kver "$pkg")
 case $pkg in
-    *.deb) arch=$(dpkg-deb -f "$pkg" Architecture) kver=$(dpkg-deb -f "$pkg" Package); kver=${kver#linux-image-} ;;
-    *.rpm) arch=$(rpm -qp --qf '%{ARCH}' "$pkg" 2>/dev/null)
-           kver=$(rpm -qp --qf '%{VERSION}' "$pkg" 2>/dev/null | tr _ -) ;;
+    *.deb) arch=$(dpkg-deb -f "$pkg" Architecture) ;;
+    *.rpm) arch=$(rpm -qp --qf '%{ARCH}' "$pkg" 2>/dev/null) ;;
 esac
+oldpkg=${TEST_OLD_PKG:-} oldkver=""
+if [ -n "$oldpkg" ]; then
+    [ -f "$oldpkg" ] || die "TEST_OLD_PKG: no such file: $oldpkg"
+    oldpkg=$(readlink -f "$oldpkg")
+    oldkver=$(pkg_kver "$oldpkg")
+    [ "${oldpkg##*.}" = "${pkg##*.}" ] && [ -n "$oldkver" ] && [ "$oldkver" != "$kver" ] &&
+        [ "$(printf '%s\n' "$oldkver" "$kver" | sort -V | head -n1)" = "$oldkver" ] ||   # rpm -i refuses an older one
+        die "TEST_OLD_PKG must be a .${pkg##*.} of an older kernel version than $kver: $oldpkg"
+fi
 case $arch in
     amd64|x86_64) platform=linux/amd64 qemu=qemu-system-x86_64 ;;
     i386|i686)    platform=linux/386   qemu=qemu-system-i386 ;;
@@ -140,14 +162,21 @@ initrd() { ls /boot/initrd.img-"$KVER" /boot/initramfs-"$KVER".img /boot/*/"$KVE
 pkg=/pkgs/$PKGFILE
 case $PKGFILE in
     *.deb) install() { dpkg -i "$pkg"; }
+           remove() { dpkg -P "linux-image-$KVER"; }
            installed() { dpkg -s "linux-image-$KVER" 2>/dev/null | grep -q '^Status: .* installed$'; } ;;
     *.rpm) install() { rpm -ivh --nodeps "$pkg"; }
+           remove() { rpm -e "${PKGFILE%.*.rpm}"; }
            installed() { rpm -q kernel 2>/dev/null | grep -q "^$(echo "$PKGFILE" | sed 's/\.rpm$//')\$"; } ;;
 esac
 if [ "$1" = fits ]; then
     install > /tmp/out 2>&1 || fail "refused or failed, but there is enough space"
     installed && [ -n "$(initrd)" ] || fail "installed, but no initrd"
     echo "enough space: installed, $(df -Pk /boot | { read -r _; read -r _ _ u _; echo $((u / 1024)); }) MB used"
+    remove > /tmp/out 2>&1 || fail "cannot be removed"
+    if installed; then fail "removed, but still installed"; fi
+    left=$(find /boot "/lib/modules/$KVER" -path "*$KVER*" ! -type d 2>/dev/null)
+    [ -z "$left" ] || fail "removed, but left behind: $left"
+    echo "removed without leftovers"
     exit 0
 fi
 if install > /tmp/out 2>&1; then fail "installed, but /boot is too small"; fi
@@ -173,6 +202,20 @@ cat > "$work/inside.sh" <<'INSIDE'
 set -e
 pkg=/pkgs/$PKGFILE
 mkdir -p /boot   # minimal container images may have none
+fail() { echo "upgrade test: $*"; ls -l /boot; exit 1; }
+initrd_of() { ls "/boot/initrd.img-$1" "/boot/initramfs-$1.img" /boot/*/"$1"/initrd 2>/dev/null || true; }
+files_of()  { find /boot "/lib/modules/$1" -path "*$1*" ! -type d 2>/dev/null | sort; }
+if [ -n "$OLDFILE" ]; then
+    known=""   # a leftover that is the old package's fault
+    case $OLDFILE in
+        *.deb) dpkg -i "/old/$OLDFILE" || fail "$OLDFILE does not install" ;;
+        *.rpm) rpm -ivh --nodeps "/old/$OLDFILE" || fail "$OLDFILE does not install"
+               # Up to 6.12.123-1 the rpm did not own its initramfs (CentOS 7).
+               rpm -qpl "/old/$OLDFILE" | grep -q '^/boot/initramfs-' || known=/boot/initramfs-$OLDKVER.img ;;
+    esac
+    [ -n "$(initrd_of "$OLDKVER")" ] || fail "no initrd for $OLDKVER"
+    files_of "$OLDKVER" | xargs md5sum > /tmp/old.before
+fi
 case $PKGFILE in
     *.deb)
         dpkg -i "$pkg" > /boot/lts-test-install.log 2>&1 || { cat /boot/lts-test-install.log; exit 1; }
@@ -189,6 +232,23 @@ case $PKGFILE in
         initrd=/boot/lts-test-initrd-$KVER
         dracut -f -N --add-drivers "virtio_blk virtio_pci ext4" "$initrd" "$KVER" ;;
 esac
+if [ -n "$OLDFILE" ]; then
+    [ -n "$(initrd_of "$KVER")" ] || fail "no initrd for $KVER, installed next to $OLDKVER"
+    files_of "$OLDKVER" | xargs md5sum | diff /tmp/old.before - || fail "installing $KVER changed files of $OLDKVER"
+    files_of "$KVER" | xargs md5sum > /tmp/new.before
+    case $OLDFILE in
+        *.deb) dpkg -P "linux-image-$OLDKVER" ;;
+        *.rpm) rpm -e "${OLDFILE%.*.rpm}" ;;
+    esac || fail "$OLDFILE cannot be removed"
+    files_of "$KVER" | xargs md5sum | diff /tmp/new.before - || fail "removing $OLDKVER changed files of $KVER"
+    left=$(files_of "$OLDKVER")
+    if [ -n "$known" ] && [ "$left" = "$known" ]; then
+        echo "upgrade test: $OLDFILE leaves $known behind (fixed in later packages)"
+        rm -f "$known"; left=""
+    fi
+    [ -z "$left" ] || fail "removing $OLDKVER left behind: $left"
+    echo "upgrade test: $OLDKVER, then $KVER installed, $OLDKVER removed: $KVER untouched, no leftovers"
+fi
 cp "$initrd" /boot/lts-test-initrd
 # Hyper-V root disk: each module must be built in or in the initrd.
 case $PKGFILE in
@@ -313,7 +373,7 @@ in_setup() {
     while [ "$1" != -- ]; do args+=("$1"); shift; done
     shift
     "$ctr" run --platform "$platform" -v "$pkgdir:/pkgs:ro" -v "$work/$script:/$script:ro" \
-        -e PKGFILE="$(basename "$pkg")" -e KVER="$kver" "${args[@]}" "$image" sh "/$script" "$@"
+        -e PKGFILE="$(basename "$pkg")" -e KVER="$kver" -e OLDFILE="${oldpkg##*/}" -e OLDKVER="$oldkver" "${args[@]}" "$image" sh "/$script" "$@"
 }
 for t in full:28m fits:90m; do
     in_setup boot-space.sh --rm --tmpfs "/boot:size=${t#*:}" -- "${t%:*}" > "$work/space.log" 2>&1 || {
@@ -322,10 +382,13 @@ for t in full:28m fits:90m; do
     }
     log "/boot of ${t#*:}: $(paste -sd';' "$work/space.log" | sed 's/;/; /g')"
 done
-in_setup inside.sh --name "$name" -- > "$work/setup.log" 2>&1 || {
+old_mount=()
+[ -z "$oldpkg" ] || old_mount=(-v "$(dirname "$oldpkg"):/old:ro")
+in_setup inside.sh --name "$name" "${old_mount[@]}" -- > "$work/setup.log" 2>&1 || {
     tail -n 40 "$work/setup.log" >&2
-    die "distro test FAILED: $(basename "$pkg") does not install on $distro (log above)"
+    die "distro test FAILED: installing $(basename "$pkg")${oldpkg:+ as an upgrade of $oldkver} on $distro (log above)"
 }
+grep '^upgrade test: ' "$work/setup.log" | while read -r l; do log "$l"; done || true
 
 "$ctr" export "$name" > "$work/rootfs.tar"
 # Container runtime marker files would make systemd think it runs in a container.

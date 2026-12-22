@@ -10,6 +10,7 @@ build_rpm() {
     log "building .rpm packages for $ver$lv with $jobs jobs"
     patch_spec_post "$src/scripts/package/kernel.spec"
     patch_spec_boot_check "$src/scripts/package/kernel.spec"
+    patch_spec_initramfs "$src/scripts/package/kernel.spec"
     # The rpm release is taken from .version + 1 (scripts/build-version).
     echo $((rev - 1)) > "$src/.version"
     # Make old rpm (4.11 on CentOS 7) able to install the result:
@@ -36,6 +37,7 @@ build_rpm() {
             case $f in */kernel-devel-*) continue ;; esac
             rpm -qp --scripts "$f" 2>/dev/null | grep -q '^lts_boot_space() {$' \
                 || die "$f has no /boot space check"
+            rpm -qpl "$f" 2>/dev/null | grep -q '^/boot/initramfs-' || die "$f does not own its initramfs"
         done
     fi
     log "packages in ${out#"$ROOT_DIR"/}:"
@@ -92,4 +94,19 @@ patch_spec_boot_check() {
     rm -f "$tmp"
     sed -i -e 's/@KVER@/%{KERNELRELEASE}/g' -e 's/@FILES_KB@/25600/g' -e 's/@INITRD_KB@/40960/g' "$spec"
     log "kernel.spec: %pre checks the space in /boot, %post the initramfs"
+}
+
+# patch_spec_initramfs <kernel.spec>
+# Let the package own its initramfs (%ghost, like Red Hat's kernels), so that
+# removing the kernel deletes it. CentOS 7's kernel-install leaves it in /boot:
+# it calls new-kernel-pkg --rminitrd without --dracut, which then looks for
+# initrd-<kver>.img. With a boot loader spec layout (CentOS 8 and later) the file
+# may not exist; rpm does not mind.
+patch_spec_initramfs() {
+    local spec=$1 line='echo "%ghost /boot/initramfs-%{KERNELRELEASE}.img"'
+    # After the loop that lists vmlinuz, System.map and config the same way.
+    sed -i "/%ghost \\/boot\\/\${x}-%{KERNELRELEASE}/{n;/^\tdone\$/a\\\\t$line
+        }" "$spec"
+    grep -qF "$line" "$spec" || die "could not add the initramfs to the file list in $spec"
+    log "kernel.spec: the package owns its initramfs"
 }
