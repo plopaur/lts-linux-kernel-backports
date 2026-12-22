@@ -34,7 +34,8 @@ and the run ends after a few seconds. If not, it builds revision 1 for every
 distro and, when all builds and tests pass, publishes a release with every
 package, the kernel source tarball and its signature, a `SHA256SUMS` file and a
 signed build provenance attestation for each of these files. The release notes
-contain the install commands for each variant. If a build fails, no release is
+contain the install commands for each variant and, if there are any, the
+subjects of this repository's commits since the previous release. If a build fails, no release is
 made and the next scheduled run tries again.
 
 Manual runs always build; they only publish a release with `-f release=true`.
