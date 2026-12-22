@@ -121,3 +121,20 @@ TEST_RELEASE=7.0 tests/distro-test.sh centos-7 out/el
 
 In CI the results are listed in the run summary, and the console logs are
 uploaded as `distro-boot-logs-*`.
+
+## Release notes test
+
+The release notes are only written when a release is published. So that a
+mistake shows up before that, `tests/release-notes-test.sh` runs
+`.github/release-notes.sh` with sample file names and a fake `gh`, without
+network or build, in a few seconds. It checks that every variant has its table
+row and install commands, that all file names exist, that the links into
+`docs/INSTALLING.md` and the README point to existing headings, and that a
+missing package or an error from GitHub stops the script. CI runs it when the
+script, the variants, the distros or these two documents change
+(`.github/workflows/release-notes-check.yml`) and shows the sample notes in the
+run summary.
+
+```sh
+tests/release-notes-test.sh sample.md    # also save the sample notes
+```

@@ -1,0 +1,54 @@
+name: Release notes check
+
+# The release notes are only written when a release is published, after hours of
+# building. This runs .github/release-notes.sh with sample file names whenever
+# something it depends on changes: the script, the variants and distros (names,
+# titles), or the docs whose headings it links to. Takes seconds; publishes
+# nothing. The sample notes are shown in the run summary.
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/release-notes.sh
+      - .github/workflows/release-notes-check.yml
+      - tests/release-notes-test.sh
+      - build.sh
+      - lib/common.sh
+      - variants/**
+      - distros/**
+      - docs/INSTALLING.md
+      - README.md
+  pull_request:
+    paths:
+      - .github/release-notes.sh
+      - .github/workflows/release-notes-check.yml
+      - tests/release-notes-test.sh
+      - build.sh
+      - lib/common.sh
+      - variants/**
+      - distros/**
+      - docs/INSTALLING.md
+      - README.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Runner info
+        run: .github/runner-info.sh
+      - name: Test the release notes
+        run: |
+          tests/release-notes-test.sh sample.md
+          {
+            echo "## Sample release notes (links do not work)"
+            echo
+            cat sample.md
+          } >> "$GITHUB_STEP_SUMMARY"

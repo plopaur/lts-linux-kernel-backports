@@ -206,9 +206,11 @@ downloads/        kernel tarballs and signatures (cache, not in git)
 build/, out/      build trees and finished packages per variant (not in git)
 tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or i686+PAE)
 tests/distro-test.sh  boots a built kernel with a distro's real userspace in QEMU
+tests/release-notes-test.sh  tests .github/release-notes.sh with sample file names
 reference/        the distributions' own kernel configs and module lists, compared with 6.12
 .github/workflows/build.yml          build, test and release
 .github/workflows/config-check.yml   checks that configs/ matches reference/rebase.py
+.github/workflows/release-notes-check.yml  runs tests/release-notes-test.sh
 .github/workflows/release-check.yml  manual check of the release permissions
 .github/release-notes.sh  writes the release notes
 .github/runner-info.sh  logs where a CI job runs (cloud, CPU, disk, KVM)
