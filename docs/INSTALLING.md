@@ -23,6 +23,7 @@ older one. Measured with a minimal system of each distro, one kernel takes in
 | Debian 7            | 46 MB      | 28 MB        |
 | Debian 10           | 52 MB      | 35 MB        |
 | Ubuntu 14.04        | 53 MB      | 31 MB        |
+| Ubuntu 16.04        | 71 MB      | 49 MB        |
 | Ubuntu 18.04        | 59 MB      | 37 MB        |
 | CentOS 7            | 33-48 MB   | 11-26 MB     |
 
@@ -30,6 +31,15 @@ Installed firmware packages and extra initrd modules make the initrd larger,
 so have 100 MB free. A `/boot` of 256 MB holds the distribution's own kernel, the
 running one and a new one, but not many more: remove the previous version
 after each successful update.
+
+Packages of releases after v6.12.123-1 check this themselves: with too little space
+in `/boot` for the kernel and its initrd (about 65-80 MB, more if an initrd
+already there is larger) they refuse to install and change nothing. To install anyway,
+skip the check:
+
+```sh
+sudo LTS_SKIP_BOOT_CHECK=1 dpkg -i linux-image-...      # or rpm -ivh kernel-...
+```
 
 List the installed kernels; keep the running one and one of the
 distribution's own:
@@ -64,7 +74,10 @@ sudo rm -f /boot/initramfs-6.12.122-plopaur-lts-el.img   # CentOS 7 can leave it
 
 The new kernel then has no initrd and does not boot. `dpkg` stops with an error
 (`No space left on device`), but `rpm` only prints it and still reports
-success, so check that the initrd exists before every reboot. Do not reboot
+success, so check that the initrd exists before every reboot. CentOS 7.0 can
+even leave a cut-off initramfs behind; `gzip -t /boot/initramfs-...` finds it.
+Packages of releases after v6.12.123-1 warn (`no complete initramfs was
+created`) and delete a cut-off one. Do not reboot
 yet; remove an old kernel as above, then:
 
 ```sh
@@ -84,7 +97,8 @@ unlike a new version, a new revision replaces the old one. The fallback is then
 another kernel: make sure one of the distribution's own is still installed.
 
 Debian and Ubuntu: install it as usual. `dpkg` replaces the old revision and
-rebuilds the initrd, and `/boot` needs no additional space afterwards:
+rebuilds the initrd. `/boot` needs about 55 MB for that for a moment, but no
+additional space afterwards:
 
 ```sh
 sudo dpkg -i linux-image-6.12.121-plopaur-lts-deb_6.12.121-5_amd64.deb
@@ -94,9 +108,12 @@ CentOS: `rpm -ivh` alone refuses it (`conflicts with file from package`) and
 changes nothing. Remove the old revision and install the new one directly
 after it, also when the old one is running; do not reboot in between. Do not use
 `rpm -U`: it also removes the distribution's kernels, and with them the fallback.
+Have 50 MB free in `/boot` first, or the new revision may refuse to install after
+the old one is gone.
 
 ```sh
 rpm -q kernel                                   # one of the distribution's own must be listed
+df -h /boot                                     # 50 MB free?
 sudo rpm -e kernel-6.12.121_plopaur_lts_el-4 &&
 sudo rpm -ivh kernel-6.12.121_plopaur_lts_el-5.x86_64.rpm
 ```

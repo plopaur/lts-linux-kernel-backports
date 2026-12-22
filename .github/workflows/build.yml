@@ -275,7 +275,9 @@ jobs:
 
       # Boot each distro's real userspace (container image + its init system, udev
       # and initrd tool) with the new kernel in QEMU, see tests/distro-test.sh.
-      # A boot that does not finish fails the job (no release). A setup problem
+      # First it installs the package with a small /boot: it must refuse, or fit.
+      # A boot that does not finish, a failed install or /boot check fails the job
+      # (no release). A setup problem
       # (archive mirror or image not reachable) is only a warning.
       # TEST_PLATFORMS: boots with the devices of KVM, VMware and Hyper-V; the
       # hyperv boot needs the KVM set up below (32-bit kernels skip it).
@@ -540,10 +542,11 @@ jobs:
             echo
             echo "### Before and after installing: space in /boot"
             echo
-            para "Every version is installed next to the older ones and takes about 50-60 MB in" \
+            para "Every version is installed next to the older ones and takes about 50-70 MB in" \
                  "\`/boot\`, more with firmware in the initrd. On old systems \`/boot\` is often a" \
                  "partition of 256 MB or less, which is full after a few updates; the new kernel" \
-                 "then has no initrd and does not boot."
+                 "then has no initrd and does not boot. The packages check this and refuse to" \
+                 "install when there is too little space."
             echo
             para "- **Before:** have 100 MB free. If not, remove older kernels, but keep the running" \
                  "one (\`uname -r\`) and one of the distribution's own as fallback."

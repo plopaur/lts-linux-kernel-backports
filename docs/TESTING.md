@@ -28,6 +28,19 @@ kernel and initrd. The test passes when the hook reports `LTS-BOOT-OK <uname -r>
 on the console, i.e. initrd, root mount, init and udev all worked; failed
 systemd units are listed.
 
+Before that, the package is installed twice in the same setup with a small
+`/boot` (a tmpfs), to test the check its `preinst` or `%pre` makes
+(`lib/scriptlets/`):
+
+- 28 MB, enough for the kernel but not for the initrd: the package must refuse
+  with its message and leave nothing behind. Then once more with
+  `LTS_SKIP_BOOT_CHECK=1`: `dpkg` must fail, and the rpm's `%post` must warn that
+  there is no complete initramfs (`rpm` itself reports success).
+- 90 MB, enough for one kernel: it must install, with an initrd.
+
+A package that does not install or fails these checks fails the test; only a
+problem before that (image, mirror) counts as setup problem.
+
 The package's own install scripts must work too: the test fails if their
 output shows that `depmod` failed (`depmod: FATAL`, `Did you run depmod?`),
 that dracut could not add a module (`Failed to install module`) or that an rpm

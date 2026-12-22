@@ -9,6 +9,7 @@ build_rpm() {
     command -v rpmbuild >/dev/null || die "rpmbuild not found (sudo apt install rpm)"
     log "building .rpm packages for $ver$lv with $jobs jobs"
     patch_spec_post "$src/scripts/package/kernel.spec"
+    patch_spec_boot_check "$src/scripts/package/kernel.spec"
     # The rpm release is taken from .version + 1 (scripts/build-version).
     echo $((rev - 1)) > "$src/.version"
     # Make old rpm (4.11 on CentOS 7) able to install the result:
@@ -32,6 +33,9 @@ build_rpm() {
         for f in "$out"/kernel-*"${ver}"*.rpm; do
             [ "$(rpm -qp --qf '%{PAYLOADCOMPRESSOR}' "$f" 2>/dev/null)" = gzip ] \
                 || die "$f does not have a gzip payload"
+            case $f in */kernel-devel-*) continue ;; esac
+            rpm -qp --scripts "$f" 2>/dev/null | grep -q '^lts_boot_space() {$' \
+                || die "$f has no /boot space check"
         done
     fi
     log "packages in ${out#"$ROOT_DIR"/}:"
@@ -64,4 +68,28 @@ done'
     sed -n '/^%post$/{n;p;q}' "$spec" | grep -q '^for file in vmlinuz System.map config; do$' \
         || die "could not patch %post in $spec"
     log "kernel.spec: %post copies the kernel to /boot before kernel-install"
+}
+
+# patch_spec_boot_check <kernel.spec>
+# Add a %pre that refuses to install when /boot has too little space, and a
+# check at the end of %post that the initramfs exists (lib/scriptlets/).
+# The kernel's files take 23 MB (vmlinuz, System.map, config); 25 are assumed,
+# and 40 for the initramfs (11 to 26 MB on minimal systems).
+patch_spec_boot_check() {
+    local spec=$1 dir=$ROOT_DIR/lib/scriptlets tmp
+    if grep -q '^%pre$' "$spec"; then die "$spec already has a %pre"; fi
+    grep -q '^%post$' "$spec" && grep -q '^%preun$' "$spec" || die "no %post or %preun in $spec"
+    tmp=$(mktemp)
+    # Comments out: rpm expands macros in them too.
+    { echo '%pre'; grep -v '^#' "$dir/boot-space.sh"; echo; } > "$tmp"
+    sed -i -e "/^%post\$/{
+        e cat '$tmp'
+        }" "$spec"
+    { grep -v '^#' "$dir/initramfs-check.sh"; echo; } > "$tmp"
+    sed -i -e "/^%preun\$/{
+        e cat '$tmp'
+        }" "$spec"
+    rm -f "$tmp"
+    sed -i -e 's/@KVER@/%{KERNELRELEASE}/g' -e 's/@FILES_KB@/25600/g' -e 's/@INITRD_KB@/40960/g' "$spec"
+    log "kernel.spec: %pre checks the space in /boot, %post the initramfs"
 }

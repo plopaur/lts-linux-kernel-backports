@@ -26,6 +26,9 @@
 # The package's install output must not show that depmod failed or that the
 # initrd tool missed modules ("depmod: FATAL", "Did you run depmod?",
 # "Failed to install module", a failed rpm scriptlet).
+# Before that it is installed in the same setup with a small /boot (tmpfs): with
+# 28 MB the package must refuse and change nothing, and with that check skipped
+# the missing initrd must be reported; with 90 MB it must install.
 # Passes when the marker appears, i.e. init, udev, the initrd and the root file
 # system all work with the new kernel. Failed systemd units are listed. The
 # hook also checks that the cgroup v1 memory and cpuset controllers work
@@ -48,8 +51,8 @@
 # The kvm boot always runs first; a failed boot or check fails the test.
 # TEST_LOG=<file> saves the console output (the other boots' go to
 # <file without .log>-<platform>.log), TEST_TIMEOUT the boot timeout (s).
-# Exit status: 0 passed, 1 boot failed, 3 setup failed (image or mirror not
-# reachable, package install failed): says nothing about the kernel.
+# Exit status: 0 passed, 1 install, /boot check or boot failed, 3 setup failed
+# (image or mirror not reachable): says nothing about the kernel.
 # Needs podman or docker, qemu-system-x86, e2fsprogs >= 1.47.1, GNU tar.
 set -euo pipefail
 
@@ -122,10 +125,50 @@ load_variant "$variant"
 ctr=$(command -v podman || command -v docker) || die "podman or docker needed"
 work=$(mktemp -d)
 name=lts-distro-test-$$
-cleanup() { "$ctr" rm -f "$name" >/dev/null 2>&1 || true; rm -rf "$work"; }
+image=localhost/$name:setup   # TEST_IMAGE after TEST_SETUP
+cleanup() {
+    "$ctr" rm -f "$name" >/dev/null 2>&1 || true
+    "$ctr" rmi -f "$image" >/dev/null 2>&1 || true
+    rm -rf "$work"
+}
 trap cleanup EXIT
 
-# Inside the container: distro setup, kernel install, initrd, boot hook.
+# In a container with a small /boot: $1 = full (too small) or fits.
+cat > "$work/boot-space.sh" <<'SPACE'
+fail() { echo "boot space test: $*"; cat /tmp/out; ls -l /boot; df -Pk /boot; exit 1; }
+initrd() { ls /boot/initrd.img-"$KVER" /boot/initramfs-"$KVER".img /boot/*/"$KVER"/initrd 2>/dev/null; }
+pkg=/pkgs/$PKGFILE
+case $PKGFILE in
+    *.deb) install() { dpkg -i "$pkg"; }
+           installed() { dpkg -s "linux-image-$KVER" 2>/dev/null | grep -q '^Status: .* installed$'; } ;;
+    *.rpm) install() { rpm -ivh --nodeps "$pkg"; }
+           installed() { rpm -q kernel 2>/dev/null | grep -q "^$(echo "$PKGFILE" | sed 's/\.rpm$//')\$"; } ;;
+esac
+if [ "$1" = fits ]; then
+    install > /tmp/out 2>&1 || fail "refused or failed, but there is enough space"
+    installed && [ -n "$(initrd)" ] || fail "installed, but no initrd"
+    echo "enough space: installed, $(df -Pk /boot | { read -r _; read -r _ _ u _; echo $((u / 1024)); }) MB used"
+    exit 0
+fi
+if install > /tmp/out 2>&1; then fail "installed, but /boot is too small"; fi
+grep -q 'ERROR: not enough space in /boot' /tmp/out || fail "failed, but not with the /boot space message"
+if installed; then fail "refused, but the package is installed"; fi
+[ -z "$(ls -A /boot)" ] || fail "refused, but left files in /boot"
+[ ! -e "/lib/modules/$KVER" ] || fail "refused, but left /lib/modules/$KVER"
+echo "too small: refused, nothing installed"
+# Check skipped: the kernel fits, the initrd does not. dpkg must fail, rpm warn.
+rc=0; LTS_SKIP_BOOT_CHECK=1; export LTS_SKIP_BOOT_CHECK
+install > /tmp/out 2>&1 || rc=$?
+[ -e "/boot/vmlinuz-$KVER" ] || fail "check skipped, but no kernel in /boot"
+[ -z "$(initrd)" ] || fail "check skipped: an initrd although /boot is too small"
+case $PKGFILE in
+    *.deb) [ "$rc" != 0 ] || fail "no initrd, but dpkg reports success" ;;
+    *.rpm) grep -q 'WARNING: no complete initramfs was created' /tmp/out || fail "no initramfs, but no warning" ;;
+esac
+echo "too small, check skipped: missing initrd reported"
+SPACE
+
+# Inside the container: kernel install, initrd, boot hook.
 cat > "$work/inside.sh" <<'INSIDE'
 set -e
 pkg=/pkgs/$PKGFILE
@@ -251,13 +294,37 @@ echo "LABEL=root / ext4 defaults 0 1" > /etc/fstab
 INSIDE
 
 log "distro test: $distro, $(basename "$pkg") in $TEST_IMAGE ($platform)"
-"$ctr" run --name "$name" --platform "$platform" -v "$pkgdir:/pkgs:ro" \
-    -v "$work/inside.sh:/inside.sh:ro" -e PKGFILE="$(basename "$pkg")" -e KVER="$kver" \
-    "$TEST_IMAGE" sh -ec "$TEST_SETUP
-sh -e /inside.sh" > "$work/setup.log" 2>&1 || {
+"$ctr" run --name "$name" --platform "$platform" "$TEST_IMAGE" sh -ec "$TEST_SETUP
+# kernel-install's dracut hook reads the host's /proc/cmdline otherwise, and
+# skips the initramfs when that has root=PARTUUID= (GitHub's runners).
+case $pkg in *.rpm) mkdir -p /etc/kernel; echo root=LABEL=root > /etc/kernel/cmdline ;; esac
+" > "$work/setup.log" 2>&1 && "$ctr" commit "$name" "$image" >> "$work/setup.log" 2>&1 || {
     tail -n 40 "$work/setup.log" >&2
     printf '\033[1;31mERROR:\033[0m %s\n' "container setup failed (log above)" >&2
     exit 3
+}
+"$ctr" rm -f "$name" >/dev/null
+
+# in_setup <script> <podman/docker args...> -- <script args...>: run a script
+# from $work in a container of the prepared image.
+in_setup() {
+    local script=$1 args=()
+    shift
+    while [ "$1" != -- ]; do args+=("$1"); shift; done
+    shift
+    "$ctr" run --platform "$platform" -v "$pkgdir:/pkgs:ro" -v "$work/$script:/$script:ro" \
+        -e PKGFILE="$(basename "$pkg")" -e KVER="$kver" "${args[@]}" "$image" sh "/$script" "$@"
+}
+for t in full:28m fits:90m; do
+    in_setup boot-space.sh --rm --tmpfs "/boot:size=${t#*:}" -- "${t%:*}" > "$work/space.log" 2>&1 || {
+        tail -n 60 "$work/space.log" >&2
+        die "distro test FAILED: $(basename "$pkg") on $distro with a /boot of ${t#*:} (log above)"
+    }
+    log "/boot of ${t#*:}: $(paste -sd';' "$work/space.log" | sed 's/;/; /g')"
+done
+in_setup inside.sh --name "$name" -- > "$work/setup.log" 2>&1 || {
+    tail -n 40 "$work/setup.log" >&2
+    die "distro test FAILED: $(basename "$pkg") does not install on $distro (log above)"
 }
 
 "$ctr" export "$name" > "$work/rootfs.tar"

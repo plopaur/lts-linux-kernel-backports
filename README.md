@@ -99,10 +99,11 @@ uname -r                         # 6.12.123-plopaur-lts-el
 
 ### Space in /boot
 
-Every version is installed next to the older ones and takes about 50-60 MB in
+Every version is installed next to the older ones and takes about 50-70 MB in
 `/boot`, more with firmware in the initrd. On old systems `/boot` is often a
 partition of 256 MB or less, which is full after a few updates; the new
-kernel then has no initrd and does not boot.
+kernel then has no initrd and does not boot. Packages of releases after
+v6.12.123-1 refuse to install when there is too little space.
 
 - **Before installing:** have 100 MB free (`df -h /boot`). If not, remove
   older kernels, but keep the running one (`uname -r`) and one of the

@@ -47,6 +47,13 @@ What it does:
      before it runs `kernel-install`, not after: CentOS 7.0's `kernel-install`
      hands over to grubby's `new-kernel-pkg` at once, which runs
      `depmod -F /boot/System.map-<kver>` and dracut.
+   - Both check the space in `/boot` before anything is written
+     (`lib/scriptlets/boot-space.sh`, in the deb's `preinst` and the rpm's
+     `%pre`), and the rpm's `%post` checks the initramfs afterwards
+     (`lib/scriptlets/initramfs-check.sh`), because `rpm` reports success even
+     when dracut failed. The scripts are patched into the kernel's
+     `scripts/package/builddeb` and `kernel.spec`; the build stops if they are
+     missing from the packages.
    - All host programs in the headers packages (modpost, sign-file, ...) are
      linked statically (`HOSTLDFLAGS=-static`,
      `HOSTPKG_CONFIG="pkg-config --static"`), so they run on the target's old
@@ -188,6 +195,7 @@ lib/fetch.sh      version lookup, download, signature check, unpacking
 lib/config.sh     olddefconfig and compatibility checks
 lib/deb.sh        .deb packaging
 lib/rpm.sh        .rpm packaging (CentOS 7 and later)
+lib/scriptlets/   install checks added to the packages (/boot space, initramfs)
 docs/             installing, building, configs, testing and releases (this file and others)
 configs/          kernel configs per variant (deb, ubuntu, deb-686-pae, el), generated
 variants/         per-variant settings: format, kernel suffix, config
