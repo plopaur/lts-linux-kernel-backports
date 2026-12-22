@@ -518,6 +518,14 @@ jobs:
               } >> install.md
             done
             echo
+            echo "### Before installing"
+            echo
+            para "- **Secure Boot:** the kernels are not signed for it and do not start while it" \
+                 "is on (the default in Hyper-V generation 2 VMs): turn it off or sign the kernel" \
+                 "yourself, see [Secure Boot]($details#secure-boot)."
+            para "- **Fallback:** the distribution's own kernel stays installed; choose it in the" \
+                 "boot menu if the new one does not boot."
+            echo
             echo "### Install commands"
             echo
             echo "Open the entry of your distribution:"
@@ -539,16 +547,12 @@ jobs:
             echo
             echo "### Notes"
             echo
-            para "- **Secure Boot:** the kernels are not signed for it (on by default in Hyper-V" \
-                 "generation 2 VMs), see [Secure Boot]($details#secure-boot)."
             para "- **Hypervisors:** guest drivers for KVM/QEMU, VMware, Hyper-V, Xen and VirtualBox" \
                  "are included. Ubuntu's Hyper-V integration daemons need a link for the new kernel," \
                  "see [Hyper-V]($details#hyper-v)."
             para "- **Download on a recent machine** and copy the files with \`scp\`: old releases" \
                  "often fail to download from GitHub over HTTPS because their SSL libraries and" \
                  "CA certificates are outdated."
-            para "- **Fallback:** the distribution's own kernel stays installed; choose it in the" \
-                 "boot menu if the new one does not boot."
             para "- **CPU microcode:** many mitigations for CPU vulnerabilities only work with" \
                  "current microcode, and the microcode packages of old releases are years out of" \
                  "date. Check after the first boot with" \
