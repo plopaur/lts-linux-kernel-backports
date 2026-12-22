@@ -114,6 +114,10 @@ sudo dpkg -P linux-image-<old version>-plopaur-lts-deb       # Debian; Ubuntu: -
 sudo rpm -e kernel-<old version>_plopaur_lts_el-<revision>   # CentOS
 ```
 
+A new revision of the same version (e.g. v6.12.121-5 after -4) replaces the
+old one; on CentOS the old one has to be removed first, see
+[New revision of the same version](docs/INSTALLING.md#new-revision-of-the-same-version).
+
 How to list the installed kernels, and what to do if `/boot` was full:
 [Space in /boot](docs/INSTALLING.md#space-in-boot).
 

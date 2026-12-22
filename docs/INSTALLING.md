@@ -4,6 +4,7 @@ Background for [installing](../README.md#installing) the packages, beyond the
 summary in the README:
 
 - [Space in /boot](#space-in-boot): removing old kernels, `/boot` was full
+- [New revision of the same version](#new-revision-of-the-same-version)
 - [Checking the downloads](#checking-the-downloads)
 - [Headers and external modules](#headers-and-external-modules)
 - [CPU microcode](#cpu-microcode)
@@ -73,6 +74,40 @@ sudo dpkg --configure -a
 # CentOS: remove the new kernel and install it again
 sudo rpm -e kernel-6.12.123_plopaur_lts_el-1
 sudo rpm -ivh kernel-6.12.123_plopaur_lts_el-1.x86_64.rpm
+```
+
+## New revision of the same version
+
+Sometimes a kernel version is released again, e.g. v6.12.121-5 after
+v6.12.121-4. Both revisions have the same `uname -r` and the same files, so
+unlike a new version, a new revision replaces the old one. The fallback is then
+another kernel: make sure one of the distribution's own is still installed.
+
+Debian and Ubuntu: install it as usual. `dpkg` replaces the old revision and
+rebuilds the initrd, and `/boot` needs no additional space afterwards:
+
+```sh
+sudo dpkg -i linux-image-6.12.121-plopaur-lts-deb_6.12.121-5_amd64.deb
+```
+
+CentOS: `rpm -ivh` alone refuses it (`conflicts with file from package`) and
+changes nothing. Remove the old revision and install the new one directly
+after it, also when the old one is running; do not reboot in between. Do not use
+`rpm -U`: it also removes the distribution's kernels, and with them the fallback.
+
+```sh
+rpm -q kernel                                   # one of the distribution's own must be listed
+sudo rpm -e kernel-6.12.121_plopaur_lts_el-4 &&
+sudo rpm -ivh kernel-6.12.121_plopaur_lts_el-5.x86_64.rpm
+```
+
+Do the same with `kernel-devel` if it is installed. Until the reboot, the old
+revision keeps running with the new one's modules on disk, so reboot soon,
+after checking that the initrd exists (see [/boot was full](#boot-was-full)).
+`uname -r` does not change; the revision is the number in `uname -v`:
+
+```sh
+uname -v                                        # #5 SMP PREEMPT_DYNAMIC ...
 ```
 
 ## Checking the downloads

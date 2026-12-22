@@ -528,6 +528,13 @@ jobs:
             echo
             echo "### Install commands"
             echo
+            if [ "${TAG##*-}" -gt 1 ]; then
+              para "**Already installed an earlier revision of $VERSION?** This one replaces it." \
+                   "On Debian and Ubuntu the commands are the same. On CentOS, \`rpm -ivh\` refuses it" \
+                   "until the earlier revision is removed, see" \
+                   "[New revision of the same version]($details#new-revision-of-the-same-version)."
+              echo
+            fi
             echo "Open the entry of your distribution:"
             cat install.md
             echo
