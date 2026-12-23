@@ -51,14 +51,12 @@ on:
         default: "none"
   schedule:
     # Only the fallback for tools/trigger-build.sh: GitHub starts few of the
-    # scheduled runs, and those late. Hourly from 05:44 to 20:44 UTC, about 30
-    # of some 230 started on 2026-12-08..22 (2 a day), and 6.12.122 was built
-    # 20 hours after its release. More slots get a few more runs, so twice an
-    # hour, also at night to make up for a dropped day; not on the full hour,
-    # when GitHub is busiest. A run without a new version ends after seconds;
-    # one that finds a build still running waits for it (concurrency below) and
-    # then finds its release.
-    - cron: "13,43 * * * *"
+    # scheduled runs, and those late (about 30 of some 230 hourly ones on
+    # 2026-12-08..22). Not on the full hour, when GitHub is busiest. A run
+    # without a new version ends after seconds; one that finds a build still
+    # running waits for it (concurrency below) and then finds its release.
+    - cron: "43 10,16,22 * * *"
+      timezone: "Europe/Vienna"
 
 permissions:
   contents: read

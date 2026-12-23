@@ -23,9 +23,10 @@ there to analyse failures that may depend on the runner, such as the
 
 ## Releases
 
-The workflow is scheduled twice an hour, but GitHub does not guarantee
-scheduled runs and starts only a few of them, late: about 2 a day in December
-2026, when 16 a day were scheduled. A new kernel could wait most of a day. So
+The workflow is scheduled three times a day, at 10:43, 16:43 and 22:43 Vienna
+time, but GitHub does not guarantee scheduled runs and starts only a few of them,
+late: about 2 a day in December 2026, when 16 a day were scheduled. A new kernel
+can wait a day or longer. So
 [`tools/trigger-build.sh`](#starting-builds-from-outside-github), run every 15 minutes
 on another machine, starts the build, and the schedule is the fallback. Each
 scheduled run looks up the latest point release of the series in `SERIES`
