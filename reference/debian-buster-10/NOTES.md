@@ -8,7 +8,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
 - modules: 3698; in 6.12 and a module in the variant: 3464; built in: 30; in 6.12 but off in the variant: 21; **not in 6.12: 183**
-- options set (y/m): 5447; unknown in 6.12: 356; in 6.12 but not available on i386: 94; available but off in the variant: 4
+- options set (y/m): 5447; unknown in 6.12: 355; in 6.12 but not available on i386: 94; available but off in the variant: 4
 
 #### Modules not in 6.12
 
@@ -292,7 +292,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `NO_HZ_COMMON`, `NO_HZ_IDLE`, `SCTP_DEFAULT_COOKIE_HMAC_MD5`, `SQUASHFS_FILE_CACHE`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (356)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (355)</summary>
 
 - `88EU_AP_MODE=y`
 - `AIRO=m`
@@ -577,7 +577,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SCSI_OSD_ULD=m`
 - `SDLA=m`
 - `SEALEVEL_4021=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_ADM1021=m`
 - `SENSORS_ADS1015=m`
 - `SENSORS_MAX6642=m`
@@ -746,7 +745,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -800,7 +799,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
 - modules: 4034; in 6.12 and a module in the variant: 3872; built in: 27; in 6.12 but off in the variant: 18; **not in 6.12: 117**
-- options set (y/m): 5969; unknown in 6.12: 241; in 6.12 but not available on i386: 58; available but off in the variant: 3
+- options set (y/m): 5969; unknown in 6.12: 240; in 6.12 but not available on i386: 58; available but off in the variant: 3
 
 #### Modules not in 6.12
 
@@ -987,7 +986,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `INIT_STACK_NONE`, `NO_HZ_COMMON`, `NO_HZ_IDLE`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (241)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (240)</summary>
 
 - `88EU_AP_MODE=y`
 - `AIRO=m`
@@ -1155,7 +1154,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SCSI_GDTH=m`
 - `SDLA=m`
 - `SEALEVEL_4021=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_ADM1021=m`
 - `SENSORS_MAX6642=m`
 - `SENSORS_SMM665=m`
@@ -1326,7 +1324,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -1380,7 +1378,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 Variant compared: `deb` (`configs/deb.config`)
 
 - modules: 3550; in 6.12 and a module in the variant: 3305; built in: 37; in 6.12 but off in the variant: 16; **not in 6.12: 192**
-- options set (y/m): 5393; unknown in 6.12: 383; in 6.12 but not available on x86_64: 89; available but off in the variant: 7
+- options set (y/m): 5393; unknown in 6.12: 382; in 6.12 but not available on x86_64: 89; available but off in the variant: 7
 
 #### Modules not in 6.12
 
@@ -1672,7 +1670,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `KERNEL_XZ`, `LEGACY_VSYSCALL_NONE`, `NO_HZ_IDLE`, `SCTP_DEFAULT_COOKIE_HMAC_MD5`, `SQUASHFS_DECOMP_SINGLE`, `SQUASHFS_FILE_CACHE`, `TICK_CPU_ACCOUNTING`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (383)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (382)</summary>
 
 - `88EU_AP_MODE=y`
 - `AIRO=m`
@@ -1979,7 +1977,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SCSI_MQ_DEFAULT=y`
 - `SCSI_OSD_INITIATOR=m`
 - `SCSI_OSD_ULD=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_ADM1021=m`
 - `SENSORS_ADS1015=m`
 - `SENSORS_MAX6642=m`
@@ -2157,7 +2154,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -2212,7 +2209,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 Variant compared: `deb` (`configs/deb.config`)
 
 - modules: 3889; in 6.12 and a module in the variant: 3719; built in: 39; in 6.12 but off in the variant: 15; **not in 6.12: 116**
-- options set (y/m): 5942; unknown in 6.12: 255; in 6.12 but not available on x86_64: 56; available but off in the variant: 7
+- options set (y/m): 5942; unknown in 6.12: 254; in 6.12 but not available on x86_64: 56; available but off in the variant: 7
 
 #### Modules not in 6.12
 
@@ -2398,7 +2395,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `INIT_STACK_NONE`, `KERNEL_XZ`, `KVM_WERROR`, `LEGACY_VSYSCALL_NONE`, `NO_HZ_IDLE`, `TICK_CPU_ACCOUNTING`, `ZSWAP_ZPOOL_DEFAULT_ZBUD`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (255)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (254)</summary>
 
 - `88EU_AP_MODE=y`
 - `AIRO=m`
@@ -2577,7 +2574,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SCR24X=m`
 - `SCSI_DPT_I2O=m`
 - `SCSI_GDTH=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_ADM1021=m`
 - `SENSORS_AMD_ENERGY=m`
 - `SENSORS_MAX6642=m`
@@ -2755,7 +2751,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |

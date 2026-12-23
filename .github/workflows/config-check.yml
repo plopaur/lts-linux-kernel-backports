@@ -16,6 +16,7 @@ on:
       - distros/**
       - variants/**
       - reference/**
+      - patches/**
       - .github/workflows/config-check.yml
   pull_request:
     paths:
@@ -23,6 +24,7 @@ on:
       - distros/**
       - variants/**
       - reference/**
+      - patches/**
       - .github/workflows/config-check.yml
   workflow_dispatch:
     inputs:
@@ -51,9 +53,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential flex bison bc \
-            curl gnupg xz-utils python3
+            patch curl gnupg xz-utils python3
 
-      - name: Download and verify the kernel source
+      - name: Download, verify and patch the kernel source
         env:
           VERSION: ${{ inputs.version }}
         run: |
@@ -63,6 +65,7 @@ jobs:
           . lib/fetch.sh
           fetch_kernel "$VERSION" 1
           tar -xf "downloads/linux-$VERSION.tar.xz" -C "$RUNNER_TEMP"
+          apply_patches "$RUNNER_TEMP/linux-$VERSION"
 
       - name: Compare configs/ with a new rebase.py run
         run: |

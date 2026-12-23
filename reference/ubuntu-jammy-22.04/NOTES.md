@@ -8,7 +8,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
 - modules: 6031; in 6.12 and a module in the variant: 5779; built in: 25; in 6.12 but off in the variant: 32; **not in 6.12: 195**
-- options set (y/m): 8622; unknown in 6.12: 323; in 6.12 but not available on x86_64: 78; available but off in the variant: 18
+- options set (y/m): 8622; unknown in 6.12: 322; in 6.12 but not available on x86_64: 78; available but off in the variant: 18
 
 #### Modules not in 6.12
 
@@ -287,7 +287,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `DEBUG_INFO`, `DEBUG_INFO_DWARF5`, `FB_EFI`, `FB_VESA`, `GDB_SCRIPTS`, `HZ_250`, `IMA_DEFAULT_HASH_SHA1`, `INIT_STACK_NONE`, `INTEL_ATOMISP`, `NFSD_V2`, `NFSD_V2_ACL`, `NF_FLOW_TABLE_PROCFS`, `NO_HZ_IDLE`, `NUMA_EMU`, `TICK_CPU_ACCOUNTING`, `VIDEO_ADV7511_CEC`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (323)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (322)</summary>
 
 - `88EU_AP_MODE=y`
 - `AAEON_IWMI_WDT=m`
@@ -515,7 +515,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SCR24X=m`
 - `SCSI_DPT_I2O=m`
 - `SCSI_UFS_HPB=y`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_AAEON=m`
 - `SENSORS_ADM1021=m`
 - `SENSORS_MAX6642=m`
@@ -770,7 +769,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
 - modules: 6499; in 6.12 and a module in the variant: 6414; built in: 7; in 6.12 but off in the variant: 12; **not in 6.12: 66**
-- options set (y/m): 9346; unknown in 6.12: 76; in 6.12 but not available on x86_64: 22; available but off in the variant: 5
+- options set (y/m): 9346; unknown in 6.12: 75; in 6.12 but not available on x86_64: 22; available but off in the variant: 5
 
 #### Modules not in 6.12
 
@@ -877,7 +876,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `DEBUG_INFO`, `DEBUG_INFO_COMPRESSED_NONE`, `DEBUG_INFO_DWARF5`, `GDB_SCRIPTS`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (76)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (75)</summary>
 
 - `ARCH_USES_PG_UNCACHED=y`
 - `BASE_FULL=y`
@@ -921,7 +920,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `PWM_SYSFS=y`
 - `R8712U=m`
 - `SATA_INIC162X=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_AAEON=m`
 - `SERIAL_SC16IS7XX_CORE=m`
 - `SLS=y`

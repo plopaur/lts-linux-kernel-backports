@@ -69,7 +69,7 @@ echo "| Distribution | Kernel | Headers (optional) |"
 echo "|---|---|---|"
 # The table row of each variant; its install commands go to $install.
 # In the order of the README's variant table; other variants last.
-jq -r '.include | sort_by(.variant as $v | ["deb", "ubuntu", "deb-686-pae", "el"] | (index($v) // 99), $v)[]
+jq -r '.include | sort_by(.variant as $v | ["deb", "ubuntu", "ubuntu-legacy", "deb-686-pae", "el"] | (index($v) // 99), $v)[]
        | [.variant, .format, .suffix, .distros, .title] | @tsv' <<<"$MATRIX" |
 while IFS=$'\t' read -r variant fmt suffix distros title; do
   # files: the kernel, then the headers (optional, linked below the commands)
@@ -133,10 +133,13 @@ echo
 para "- **Secure Boot:** the kernels are not signed for it and do not start while it" \
      "is on (the default in Hyper-V generation 2 VMs): turn it off or sign the kernel" \
      "yourself, see [Secure Boot]($details#secure-boot)."
-para "- **User namespaces:** as with the distributions' own kernels, normal users cannot" \
-     "create them on Debian 7-10 and CentOS 7; the package writes a sysctl file for that," \
-     "unless you have a setting of your own. Ubuntu 24.04's AppArmor restriction is" \
-     "missing. To allow or restrict them, see [User namespaces]($details#user-namespaces)."
+para "- **Security defaults:** user namespaces, io_uring and perf are open to normal users" \
+     "only where the distribution's own kernel allows it; for some the package writes a" \
+     "file in \`/etc/sysctl.d\`, unless you have a setting of your own. Only Ubuntu 24.04's" \
+     "AppArmor restriction of user namespaces is missing. See" \
+     "[Security defaults]($details#security-defaults)."
+para "- **Ubuntu 14.04 to 20.04:** use the \`-ubuntu-legacy\` packages; up to v6.12.123-1" \
+     "these releases had the \`-ubuntu\` ones. Remove the old kernel under its old name."
 para "- **Fallback:** the distribution's own kernel stays installed; choose it in the" \
      "boot menu if the new one does not boot."
 echo

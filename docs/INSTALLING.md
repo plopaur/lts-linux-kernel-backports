@@ -8,7 +8,7 @@ summary in the README:
 - [Checking the downloads](#checking-the-downloads)
 - [Headers and external modules](#headers-and-external-modules)
 - [CPU microcode](#cpu-microcode)
-- [User namespaces](#user-namespaces): who may create them, per distribution
+- [Security defaults](#security-defaults): user namespaces, io_uring, perf, per distribution
 - [Secure Boot](#secure-boot)
 - [Hyper-V](#hyper-v): integration daemons, file copy, Secure Boot
 - [32-bit kernels (`deb-686-pae`)](#32-bit-kernels-deb-686-pae)
@@ -52,8 +52,8 @@ dpkg -l 'linux-image*' | grep '^i'        # Debian, Ubuntu
 rpm -q kernel                             # CentOS
 ```
 
-Remove an old version, on Debian and Ubuntu (suffix `-deb`, `-ubuntu` or
-`-deb-686-pae`; the headers only if they are installed):
+Remove an old version, on Debian and Ubuntu (suffix `-deb`, `-ubuntu`,
+`-ubuntu-legacy` or `-deb-686-pae`; the headers only if they are installed):
 
 ```sh
 old=6.12.122-plopaur-lts-deb
@@ -89,6 +89,10 @@ sudo dpkg --configure -a
 sudo rpm -e kernel-6.12.123_plopaur_lts_el-1
 sudo rpm -ivh kernel-6.12.123_plopaur_lts_el-1.x86_64.rpm
 ```
+
+On Ubuntu 14.04 to 20.04 the kernels are called `-ubuntu-legacy` in releases after
+v6.12.123-1, before that `-ubuntu`: install the new one, then remove the old one
+under its old name.
 
 ## New revision of the same version
 
@@ -212,40 +216,62 @@ of the steps below, rebuild the initrd and reboot.
   often only reach a VM after a full power off and on, not after a reboot
   from inside.
 
-## User namespaces
+## Security defaults
+
+The distributions' own kernels are stricter than the kernel.org kernel in some
+places, by patches or settings of their own. Packages of releases after
+v6.12.123-1 keep these defaults; with older ones most of this is open.
+
+| Who may ...                                  | Distribution's own rule                 | With this kernel |
+|----------------------------------------------|-----------------------------------------|------------------|
+| create user namespaces                       | Debian 7-10: only root; CentOS 7: nobody; Ubuntu 24.04: restricted by AppArmor; others: everybody | the same, but on **Ubuntu 24.04 everybody**, see [User namespaces](#user-namespaces) |
+| use io_uring                                 | CentOS Stream 9: nobody; CentOS 7 and 8 do not have it; others: everybody | the same (`kernel.io_uring_disabled = 2`) |
+| use perf events (`perf`, `perf_event_open`)  | Debian 9-12 (8 with its 4.9 kernel) and Ubuntu 16.04 (with 4.15) to 24.04: only root | only root on every Debian and Ubuntu (`kernel.perf_event_paranoid = 3`), own programs on CentOS (2) |
+| follow others' links in `/tmp`, hard-link others' files | nobody                       | nobody (`fs.protected_symlinks`, `fs.protected_hardlinks` = 1) |
+| load the modules for RDS, DCCP, IEEE 802.15.4 and amateur radio (AX.25, NET/ROM, ROSE) by opening a socket | Debian: nobody; Ubuntu: nobody, except DCCP; CentOS 8 and Stream 9 have no DCCP | nobody; root can `modprobe` them |
+
+Most of this is built into the kernel with [patches from Debian](BUILDING.md#patches).
+Where the releases of a family differ, the package writes a file when it is
+installed, which applies from the next boot:
+
+- `/etc/sysctl.d/90-lts-userns.conf` on Debian 7-10 and CentOS 7;
+- `/etc/sysctl.d/90-lts-io-uring.conf` on CentOS.
+
+It does not write a file if
+
+- the file exists already, also a changed one;
+- the setting is in `/etc/sysctl.conf` or a `sysctl.d` directory;
+- the distribution's kernel is running and is less strict at that moment, e.g.
+  because a script changed the setting.
+
+**To allow more**, set another value in that file, or for the built-in defaults in
+a file of your own, e.g. `kernel.perf_event_paranoid = 2`. Do not delete the
+package's file, or the next kernel package writes it again. Only after an upgrade
+to a newer release of the distribution delete it: it stays when the kernels are
+removed. To load one of the protocols at every boot, put its module (e.g. `ax25`)
+into `/etc/modules` (Debian, Ubuntu) or `/etc/modules-load.d/` (CentOS).
+
+**What still differs:**
+
+- Debian's kernels leave Yama's `kernel.yama.ptrace_scope` at 0. Here it is 1, so
+  a normal user can debug only programs started by the debugger; `gdb -p` and
+  `strace -p` need root, or `kernel.yama.ptrace_scope = 0` in `/etc/sysctl.d`.
+  Ubuntu sets 1 itself; CentOS sets 0 itself.
+- Debian 11, 12 and 10 with its 5.10 kernel turn the Intel IOMMU on, except for the
+  integrated graphics. Here it is off on Debian, as on Debian 7-9; to pass PCI devices
+  through to VMs, boot with `intel_iommu=on`.
+- With Secure Boot the distributions lock the kernel down; these kernels
+  are not signed and do not, see [Secure Boot](#secure-boot).
+
+### User namespaces
 
 With user namespaces any local user can become root inside a namespace of their
 own and reach kernel code that is otherwise for root only (nftables, mounts,
 network setup). Many local privilege escalations of the last years started
-there. Some distributions therefore restrict them, with patches of their own
-that the kernel.org kernel does not have. These packages keep the rule of
-Debian 7-10 and CentOS 7:
-
-| Distribution              | Who may create them with its own kernel | With this kernel |
-|---------------------------|-----------------------------------------|------------------|
-| Debian 7-10               | only root                               | only root (`kernel.unprivileged_userns_clone = 0`) |
-| CentOS 7                  | nobody                                  | nobody (`user.max_user_namespaces = 0`) |
-| Ubuntu 24.04              | restricted by AppArmor                  | **every user**   |
-| Debian 11-12, Ubuntu 14.04-22.04, CentOS 8 and Stream 9 | every user | every user      |
-
-Releases up to v6.12.123-1 do not have this: with them every user can create
-user namespaces on every distribution.
-
-**How it works:** the kernel has Debian's patch for the sysctl
-`kernel.unprivileged_userns_clone` (see [Patches](BUILDING.md#patches)), which is
-1 (every user) unless something sets it. On Debian 7-10 and CentOS 7 the
-package writes the restriction to `/etc/sysctl.d/90-lts-userns.conf` when it is
-installed; it applies from the next boot. It does not write the file if
-
-- the file exists already, also a changed one;
-- one of the two settings is in `/etc/sysctl.conf` or a `sysctl.d` directory;
-- the distribution's kernel is running and allows user namespaces at that
-  moment, e.g. because a script turned them on.
+there.
 
 **To allow them** on Debian 7-10 or CentOS 7 (e.g. for rootless containers), set the
-value in that file to 1, on CentOS 7 to e.g. 10000. Do not delete the file, or the
-next kernel package writes it again. Only after an upgrade to a newer release
-of the distribution delete it: it stays when the kernels are removed.
+value in `/etc/sysctl.d/90-lts-userns.conf` to 1, on CentOS 7 to e.g. 10000.
 
 **To restrict them** on the other distributions, if nothing there needs them:
 

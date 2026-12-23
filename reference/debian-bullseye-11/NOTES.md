@@ -8,7 +8,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
 - modules: 4033; in 6.12 and a module in the variant: 3872; built in: 26; in 6.12 but off in the variant: 18; **not in 6.12: 117**
-- options set (y/m): 5974; unknown in 6.12: 239; in 6.12 but not available on i386: 56; available but off in the variant: 5
+- options set (y/m): 5974; unknown in 6.12: 238; in 6.12 but not available on i386: 56; available but off in the variant: 3
 
 #### Modules not in 6.12
 
@@ -193,9 +193,9 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 #### Built-in options (y) of this kernel that are off in `deb-686-pae`
 
-`INIT_STACK_NONE`, `NFSD_V2`, `NFSD_V2_ACL`, `NO_HZ_COMMON`, `NO_HZ_IDLE`
+`INIT_STACK_NONE`, `NO_HZ_COMMON`, `NO_HZ_IDLE`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (239)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (238)</summary>
 
 - `88EU_AP_MODE=y`
 - `AIRO=m`
@@ -361,7 +361,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SCSI_GDTH=m`
 - `SDLA=m`
 - `SEALEVEL_4021=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_ADM1021=m`
 - `SENSORS_MAX6642=m`
 - `SENSORS_SMM665=m`
@@ -532,7 +531,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | y | n ⚠ |
+| `NFSD_V2` | y | y |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
 | `FUSE_FS` | m | m |
@@ -585,7 +584,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
 - modules: 4136; in 6.12 and a module in the variant: 4044; built in: 18; in 6.12 but off in the variant: 8; **not in 6.12: 66**
-- options set (y/m): 6222; unknown in 6.12: 134; in 6.12 but not available on i386: 20; available but off in the variant: 3
+- options set (y/m): 6222; unknown in 6.12: 133; in 6.12 but not available on i386: 20; available but off in the variant: 3
 
 #### Modules not in 6.12
 
@@ -690,7 +689,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `DEBUG_INFO`, `DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT`, `INIT_STACK_NONE`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (134)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (133)</summary>
 
 - `AIRO=m`
 - `AIRO_CS=m`
@@ -787,7 +786,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `RETPOLINE=y`
 - `RTL8192U=m`
 - `SCR24X=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_SMM665=m`
 - `SND_SOC_INTEL_APL=m`
 - `SND_SOC_INTEL_CFL=m`
@@ -924,7 +922,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | n | n |
+| `NFSD_V2` | n | y |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
 | `FUSE_FS` | m | m |
@@ -976,7 +974,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 Variant compared: `deb` (`configs/deb.config`)
 
 - modules: 3889; in 6.12 and a module in the variant: 3720; built in: 38; in 6.12 but off in the variant: 15; **not in 6.12: 116**
-- options set (y/m): 5948; unknown in 6.12: 253; in 6.12 but not available on x86_64: 55; available but off in the variant: 9
+- options set (y/m): 5948; unknown in 6.12: 252; in 6.12 but not available on x86_64: 55; available but off in the variant: 7
 
 #### Modules not in 6.12
 
@@ -1160,9 +1158,9 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 #### Built-in options (y) of this kernel that are off in `deb`
 
-`INIT_STACK_NONE`, `KERNEL_XZ`, `KVM_WERROR`, `LEGACY_VSYSCALL_NONE`, `NFSD_V2`, `NFSD_V2_ACL`, `NO_HZ_IDLE`, `TICK_CPU_ACCOUNTING`, `ZSWAP_ZPOOL_DEFAULT_ZBUD`
+`INIT_STACK_NONE`, `KERNEL_XZ`, `KVM_WERROR`, `LEGACY_VSYSCALL_NONE`, `NO_HZ_IDLE`, `TICK_CPU_ACCOUNTING`, `ZSWAP_ZPOOL_DEFAULT_ZBUD`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (253)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (252)</summary>
 
 - `88EU_AP_MODE=y`
 - `AIRO=m`
@@ -1339,7 +1337,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SCR24X=m`
 - `SCSI_DPT_I2O=m`
 - `SCSI_GDTH=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_ADM1021=m`
 - `SENSORS_AMD_ENERGY=m`
 - `SENSORS_MAX6642=m`
@@ -1517,7 +1514,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | y | n ⚠ |
+| `NFSD_V2` | y | y |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
 | `FUSE_FS` | m | y |
@@ -1571,7 +1568,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 Variant compared: `deb` (`configs/deb.config`)
 
 - modules: 4023; in 6.12 and a module in the variant: 3913; built in: 31; in 6.12 but off in the variant: 13; **not in 6.12: 66**
-- options set (y/m): 6260; unknown in 6.12: 144; in 6.12 but not available on x86_64: 26; available but off in the variant: 12
+- options set (y/m): 6260; unknown in 6.12: 143; in 6.12 but not available on x86_64: 26; available but off in the variant: 12
 
 #### Modules not in 6.12
 
@@ -1681,7 +1678,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `DEBUG_INFO`, `DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT`, `INIT_STACK_NONE`, `KERNEL_XZ`, `KVM_WERROR`, `LEGACY_VSYSCALL_NONE`, `NETFILTER_XTABLES_COMPAT`, `X86_X32_ABI`, `ZRAM_DEF_COMP_LZORLE`, `ZSWAP_ZPOOL_DEFAULT_ZBUD`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (144)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (143)</summary>
 
 - `AIRO=m`
 - `AIRO_CS=m`
@@ -1788,7 +1785,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `RETPOLINE=y`
 - `RTL8192U=m`
 - `SCR24X=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_SMM665=m`
 - `SND_SOC_INTEL_APL=m`
 - `SND_SOC_INTEL_CFL=m`
@@ -1927,7 +1923,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | n | n |
+| `NFSD_V2` | n | y |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
 | `FUSE_FS` | m | y |

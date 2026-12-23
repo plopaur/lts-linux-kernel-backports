@@ -46,7 +46,7 @@ scheduled run); they only publish a release with `-f release=true`.
 To re-release a version (e.g. after a config change), raise the revision.
 
 ```sh
-gh workflow run build.yml                                   # latest 6.12.x, all distros (four variants)
+gh workflow run build.yml                                   # latest 6.12.x, all distros (five variants)
 gh workflow run build.yml -f version=6.12.120
 gh workflow run build.yml -f distros="centos-7 centos-stream-9"  # only these targets (builds el only)
 gh workflow run build.yml -f release=true                   # build and publish a release

@@ -8,7 +8,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
 - modules: 6499; in 6.12 and a module in the variant: 6412; built in: 7; in 6.12 but off in the variant: 12; **not in 6.12: 68**
-- options set (y/m): 9349; unknown in 6.12: 77; in 6.12 but not available on x86_64: 26; available but off in the variant: 4
+- options set (y/m): 9349; unknown in 6.12: 76; in 6.12 but not available on x86_64: 26; available but off in the variant: 4
 
 #### Modules not in 6.12
 
@@ -116,7 +116,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `DEBUG_INFO`, `DEBUG_INFO_COMPRESSED_NONE`, `DEBUG_INFO_DWARF5`, `GDB_SCRIPTS`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (77)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (76)</summary>
 
 - `ARCH_USES_PG_UNCACHED=y`
 - `BASE_FULL=y`
@@ -161,7 +161,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `PWM_SYSFS=y`
 - `R8712U=m`
 - `SATA_INIC162X=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_AAEON=m`
 - `SERIAL_SC16IS7XX_CORE=m`
 - `SLS=y`
@@ -347,7 +346,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
 - modules: 6935; in 6.12 and a module in the variant: 6484; built in: 7; in 6.12 but off in the variant: 15; **not in 6.12: 429**
-- options set (y/m): 10050; unknown in 6.12: 627; in 6.12 but not available on x86_64: 53; available but off in the variant: 45
+- options set (y/m): 10050; unknown in 6.12: 626; in 6.12 but not available on x86_64: 53; available but off in the variant: 45
 
 #### Modules not in 6.12
 
@@ -820,7 +819,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `ATH12K_DEBUGFS`, `BIG_KEYS`, `BT_HCIUART_AML`, `BUILTIN_MODULE_RANGES`, `CMA`, `CMA_DEBUGFS`, `CMA_SIZE_SEL_MBYTES`, `CMA_SYSFS`, `DEBUG_INFO`, `DEBUG_INFO_COMPRESSED_NONE`, `DEBUG_INFO_DWARF5`, `DMABUF_HEAPS_CMA`, `DMA_CMA`, `DMA_NUMA_CMA`, `DRM_AMD_ISP`, `DRM_DISPLAY_DP_AUX_CEC`, `DRM_DISPLAY_DP_AUX_CHARDEV`, `DRM_DRAW`, `DRM_PANIC`, `EROFS_FS_ZIP_LZMA`, `EROFS_FS_ZIP_ZSTD`, `GDB_SCRIPTS`, `IPE_POLICY_SIG_PLATFORM_KEYRING`, `IPE_POLICY_SIG_SECONDARY_KEYRING`, `IPE_PROP_DM_VERITY`, `IPE_PROP_DM_VERITY_SIGNATURE`, `IPE_PROP_FS_VERITY`, `IPE_PROP_FS_VERITY_BUILTIN_SIG`, `IPV6_OPTIMISTIC_DAD`, `KVM_INTEL_PROVE_VE`, `LEDS_BLINKM_MULTICOLOR`, `LIST_HARDENED`, `MITIGATION_SLS`, `MODULE_COMPRESS`, `MODULE_COMPRESS_ZSTD`, `MODULE_DECOMPRESS`, `NETFS_DEBUG`, `PCI_NPEM`, `SAMPLE_AUXDISPLAY`, `SAMPLE_WATCHDOG`, `SECURITY_IPE`, `SND_UTIMER`, `X86_FRED`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (627)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (626)</summary>
 
 - `ABP2030PA=m`
 - `ABP2030PA_I2C=m`
@@ -1251,7 +1250,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SAMSUNG_GALAXYBOOK=m`
 - `SATA_INIC162X=m`
 - `SCTP_DEFAULT_COOKIE_HMAC_SHA256=y`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SEN0322=m`
 - `SENSORS_AAEON=m`
 - `SENSORS_ADP1050_REGULATOR=y`

@@ -49,7 +49,7 @@ new kernel can replace them without surprises.
   and checked against `reference/SHA256SUMS`;
 - `BASE_CONFIG` in `variants/<variant>.conf`: the newest of these configs in
   the variant's family (Debian 12's 6.12 for `deb`, Ubuntu 24.04's 6.8 for
-  `ubuntu`, Debian 12's 6.1 686-pae for `deb-686-pae`, CentOS Stream 9's 5.14
+  `ubuntu` and `ubuntu-legacy`, Debian 12's 6.1 686-pae for `deb-686-pae`, CentOS Stream 9's 5.14
   for `el`);
 - `REQUIRED_OPTS` of the variant's distros (`distros/*.conf`);
 - `reference/fragments/`: `common.config` (no debug info and no BTF, modules
@@ -60,14 +60,18 @@ new kernel can replace them without surprises.
   `<variant>.config` for a single variant, and `hypervisor.config` (the
   guest drivers, see [Hypervisors](../README.md#hypervisors)).
 
-**Steps**, per variant, in an unpacked tree of the new kernel:
+**Steps**, per variant, in an unpacked tree of the new kernel with
+[`patches/`](BUILDING.md#patches) applied:
 
 1. `make olddefconfig` on the base config: it is carried over to the new
    kernel, and options that are new there get their Kconfig defaults.
 2. `REQUIRED_OPTS` and the fragments `common.config` and `<variant>.config`
-   are set exactly (`deb.config`: x32 off, as Debian's patched kernel has it
-   by default).
-3. Every module that any reference kernel of the variant's distros had and
+   are set exactly. The latter hold what the base config decides otherwise than
+   the kernels of the variant's releases, e.g. in `el.config` features RHEL 9 turned
+   off, and in `ubuntu-legacy.config` the HZ, IOMMU and console settings of 14.04
+   to 20.04.
+3. Every module that any reference kernel of the variant's distros had (and of
+   those in `MODULES_FROM`: `ubuntu-legacy` also gets those of 22.04 and 24.04) and
    that still exists (also under a new name, see `reference/renamed.tsv`) and
    every option of `hypervisor.config` is raised to at least a module;
    nothing is lowered.
@@ -112,6 +116,7 @@ test builds (IOMMU, extra x86 platforms, EISA, device tree, `COMPILE_TEST`,
 
 ```sh
 tar -xf downloads/linux-6.12.121.tar.xz -C /tmp       # any unpacked tree of the series
+for p in patches/*.patch; do patch -d /tmp/linux-6.12.121 -p1 < "$p"; done
 python3 reference/rebase.py --src /tmp/linux-6.12.121  # all variants, or name some
 python3 reference/compare.py --src /tmp/linux-6.12.121 # rewrites the NOTES.md files
 ./build.sh -V deb --config-only                        # compatibility checks, per variant
@@ -146,7 +151,7 @@ python3 reference/rebase.py --src /tmp/linux-6.12.121 --check   # all variants, 
 
 `.github/workflows/config-check.yml` runs it against the latest kernel of the
 series on every push and pull request that changes `configs/`, `distros/`,
-`variants/` or `reference/`, and on demand (`gh workflow run config-check.yml`,
+`variants/`, `patches/` or `reference/`, and on demand (`gh workflow run config-check.yml`,
 optionally `-f version=6.12.120`). It downloads and verifies the kernel source
 like the build, builds no kernel and takes a few minutes. A failure means: a
 config was edited by hand, an input changed without regenerating, or a new

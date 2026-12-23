@@ -45,7 +45,7 @@ series (GA) and, where there is one, of its newest backport or HWE series:
 | CentOS Stream 9 | 5.14.0-769 | |
 
 Debian is compared for x86_64 (`deb`) and i386 (`deb-686-pae`), Ubuntu for
-x86_64 (`ubuntu`) and, trusty to bionic, i386 (`deb-686-pae`), the RHEL family
+x86_64 (`ubuntu`, up to focal `ubuntu-legacy`) and, trusty to bionic, i386 (`deb-686-pae`), the RHEL family
 for x86_64 (`el`).
 
 ## How the configs are built
@@ -88,9 +88,9 @@ ext3/jbd, crc32c, cciss, mpt2sas, ...) are listed separately; the old names
 are aliases or the function is built in, so `modprobe` and initramfs hooks
 keep working.
 
-**Modules that are in 6.12 but off in the variant configs.** Over all
-reference kernels of a variant: `deb` 43, `ubuntu` 156, `deb-686-pae` 137,
-`el` 26. Why each one is left out is in `REBASE.md`.
+**Modules that are in 6.12 but off in the variant configs.** Options that could
+not be enabled: `deb` 39, `ubuntu` 49, `ubuntu-legacy` 151, `deb-686-pae` 120,
+`el` 24. Why each one is left out is in `REBASE.md`.
 
 **Options that the originals have and the variants lack** (the "built-in
 options" lists in the notes). With the distributions' configs as base this is
@@ -106,9 +106,8 @@ drivers). Deliberately off:
 - Module compression: old kmod and module-init-tools cannot load compressed
   modules.
 
-Some distro options cannot be reproduced with a vanilla kernel because they
-come from distro patches: `LOCK_DOWN_IN_EFI_SECURE_BOOT`,
-`SECURITY_PERF_EVENTS_RESTRICT`, `RHEL_DIFFERENCES`, `EFI_SBAT`, the module
+Some distro options cannot be reproduced because they come from distro patches
+that are not carried here: `LOCK_DOWN_IN_EFI_SECURE_BOOT`, `RHEL_DIFFERENCES`, `EFI_SBAT`, the module
 binder (`ANDROID_BINDER_IPC` can only be built in upstream).
 
 ## Updating

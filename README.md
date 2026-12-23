@@ -42,7 +42,7 @@ It is a stopgap until you can migrate, [not a replacement for migration](#why).
 - [Installing](#installing): [space in /boot](#space-in-boot),
   [checking the downloads](#checking-the-downloads),
   [headers and external modules](#headers-and-external-modules),
-  [CPU microcode](#cpu-microcode), [user namespaces](#user-namespaces),
+  [CPU microcode](#cpu-microcode), [security defaults](#security-defaults),
   [Secure Boot](#secure-boot), [hypervisors](#hypervisors)
 - [Distros and tests](#distros-and-tests)
 - [Variants](#variants)
@@ -115,7 +115,7 @@ Debian and Ubuntu (64-bit; the 32-bit packages end in `-deb-686-pae_..._i386.deb
 
 ```sh
 # on a recent machine: download and check (version and revision of the release)
-v=6.12.123 r=1 s=deb      # Ubuntu: s=ubuntu
+v=6.12.123 r=1 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all \
      "$base/linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb" \
@@ -125,13 +125,13 @@ scp linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb old-host:
 
 # on the old target
 df -h /boot                      # less than 100 MB free: first remove an old kernel, see below
-v=6.12.123 r=1 s=deb      # Ubuntu: s=ubuntu
+v=6.12.123 r=1 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
 sudo dpkg -i linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb
 # reboot only if the initrd exists; if not, /boot was full, see below
 ls -lh /boot/initrd.img-$v-plopaur-lts-$s && sudo reboot
 
 # after the reboot
-uname -r                         # 6.12.123-plopaur-lts-deb (or -ubuntu)
+uname -r                         # 6.12.123-plopaur-lts-deb (or -ubuntu, -ubuntu-legacy)
 ```
 
 CentOS (`el`):
@@ -172,7 +172,7 @@ v6.12.123-1 refuse to install when there is too little space.
 - **After the new kernel has booted and works:** remove the previous version.
 
 ```sh
-sudo dpkg -P linux-image-<old version>-plopaur-lts-deb       # Debian; Ubuntu: -ubuntu
+sudo dpkg -P linux-image-<old version>-plopaur-lts-deb       # Debian; Ubuntu: -ubuntu, -ubuntu-legacy
 sudo rpm -e kernel-<old version>_plopaur_lts_el-<revision>   # CentOS
 ```
 
@@ -216,15 +216,15 @@ grep . /sys/devices/system/cpu/vulnerabilities/*   # look for "Vulnerable", abov
 How to update it on physical machines, per distribution and in VMs:
 [CPU microcode](docs/INSTALLING.md#cpu-microcode).
 
-### User namespaces
+### Security defaults
 
-User namespaces make many local privilege escalations possible, so Debian 7-10
-let only root create them and CentOS 7 nobody. Packages of releases after
-v6.12.123-1 keep it that way, with a file in `/etc/sysctl.d`, unless you have a
-setting of your own; with older ones every user can. Ubuntu 24.04's
-restriction, which needs its own AppArmor patches, is missing: consider
-`kernel.unprivileged_userns_clone = 0` there. How to allow or restrict them:
-[User namespaces](docs/INSTALLING.md#user-namespaces).
+Packages of releases after v6.12.123-1 keep the distributions' own rules where the
+kernel.org kernel is less strict: who may create user namespaces, use io_uring
+and perf events, and more. Settings of your own stay as they are. Missing
+is only Ubuntu 24.04's restriction of user namespaces, which needs its own AppArmor
+patches: consider `kernel.unprivileged_userns_clone = 0` there. The rules
+per distribution, and how to change them:
+[Security defaults](docs/INSTALLING.md#security-defaults).
 
 ### Secure Boot
 
@@ -299,13 +299,14 @@ with the kernel, not that it works in real use.
 
 ## Variants
 
-All distros share four kernel builds (variants); every distro of a variant
+All distros share five kernel builds (variants); every distro of a variant
 gets the same packages, built from `configs/<variant>.config`:
 
 | Variant       | For                                     | Based on the config of    | Kernel release (`uname -r`)         | Format       | Default LSM |
 |---------------|-----------------------------------------|---------------------------|-------------------------------------|--------------|-------------|
 | `deb`         | Debian 7-12                             | Debian 12 6.12 (amd64)    | `<version>-plopaur-lts-deb`         | .deb, amd64  | AppArmor    |
-| `ubuntu`      | Ubuntu 14.04-24.04                      | Ubuntu 24.04 6.8          | `<version>-plopaur-lts-ubuntu`      | .deb, amd64  | AppArmor    |
+| `ubuntu`      | Ubuntu 22.04, 24.04                     | Ubuntu 24.04 6.8          | `<version>-plopaur-lts-ubuntu`      | .deb, amd64  | AppArmor    |
+| `ubuntu-legacy` | Ubuntu 14.04-20.04                    | Ubuntu 24.04 6.8, defaults of 20.04 | `<version>-plopaur-lts-ubuntu-legacy` | .deb, amd64 | AppArmor |
 | `deb-686-pae` | Debian 7-12, Ubuntu 14.04-18.04         | Debian 12 6.1 (686-pae)   | `<version>-plopaur-lts-deb-686-pae` | .deb, i386   | AppArmor    |
 | `el`          | CentOS 7, 8 / Stream 8, Stream 9        | CentOS Stream 9 5.14      | `<version>-plopaur-lts-el`          | .rpm, x86_64 | SELinux     |
 
@@ -325,16 +326,22 @@ of the family, carried over to 6.12 (new options get their defaults), plus:
   info and no BTF, no module compression, and modules signed at build time.
 
 So the defaults follow the distribution: e.g. HZ 250 and ORC unwinder on
-Debian, HZ 1000 and frame pointers on Ubuntu, `PREEMPT_VOLUNTARY` everywhere,
+Debian, HZ 1000 and frame pointers on Ubuntu 22.04 and 24.04, `PREEMPT_VOLUNTARY` everywhere,
 SELinux on the RHEL family so file labels keep being maintained as with the
-stock kernel. Options that only distribution patches provide (Secure Boot
-lockdown, RHEL's `RHEL_DIFFERENCES`, Debian's runtime switch for x32, which is
-therefore off, Ubuntu 24.04's AppArmor restriction of user namespaces) cannot be
-carried over. The one exception is Debian's switch for
-[user namespaces](#user-namespaces), the only [patch](docs/BUILDING.md#patches)
-on top of the kernel.org source. How the configs are generated, and how
+stock kernel. A few small [patches from Debian](docs/BUILDING.md#patches) on top of
+the kernel.org source keep the distributions'
+[security defaults](#security-defaults). Options that only other distribution
+patches provide (Secure Boot lockdown, RHEL's `RHEL_DIFFERENCES`, Debian's
+runtime switch for x32, which is therefore off, Ubuntu 24.04's AppArmor
+restriction of user namespaces) are not carried over. How the configs are generated, and how
 to regenerate them, is described in
 [How the configs are generated](docs/CONFIGS.md#how-the-configs-are-generated).
+
+`ubuntu-legacy` has the drivers of `ubuntu`, but runs like the kernels of Ubuntu 14.04
+to 20.04 where 22.04 and 24.04 decided otherwise: HZ 250, the Intel IOMMU off
+unless booted with `intel_iommu=on`, the console on the firmware's framebuffer
+(`efifb`, `vesafb`), `dmesg` for every user, NFSv2 server. Up to v6.12.123-1 these
+releases used `ubuntu`.
 
 `deb-686-pae` is for the Debian and Ubuntu releases that still had 32-bit
 kernels, like Debian's own `686-pae` flavor: i686 CPU with PAE (check with
@@ -354,7 +361,7 @@ RHEL family:    Linux host 6.12.121-plopaur-lts-el #1 SMP PREEMPT_DYNAMIC ... x8
 ```
 
 `#1` is the package revision. Packages: `linux-image-<version>-plopaur-lts-deb`
-(or `-ubuntu`, `-deb-686-pae`),
+(or `-ubuntu`, `-ubuntu-legacy`, `-deb-686-pae`),
 `linux-headers-...` (deb); `kernel-<version>_plopaur_lts_el` and `kernel-devel`
 (rpm, which does not allow `-` in versions).
 

@@ -65,9 +65,10 @@ file only the v1 interface has (`memory.limit_in_bytes`, `cpuset.cpus`). A
 missing controller fails the test; `v2` in the output means the system uses
 that controller on cgroup v2, so v1 cannot be checked there.
 
-The hook also reports who may create [user namespaces](INSTALLING.md#user-namespaces).
-This must be what `TEST_USERNS` in the distro's conf says: `root` on Debian 7-10,
-`nobody` on CentOS 7, otherwise `all`.
+The hook also reports the sysctls behind the
+[security defaults](INSTALLING.md#security-defaults) (user namespaces, io_uring,
+perf, links). Each must have the kernel's built-in value, or the one in
+`TEST_SYSCTL` in the distro's conf, which the package's sysctl file sets.
 
 The test also lists the initrd (`lsinitramfs`, `lsinitrd`) and fails if
 `hv_vmbus` or `hv_storvsc` is neither in it nor built into the kernel

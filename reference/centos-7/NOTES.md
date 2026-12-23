@@ -8,7 +8,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 Variant compared: `el` (`configs/el.config`)
 
 - modules: 2508; in 6.12 and a module in the variant: 2295; built in: 60; in 6.12 but off in the variant: 23; **not in 6.12: 130**
-- options set (y/m): 4057; unknown in 6.12: 410; in 6.12 but not available on x86_64: 114; available but off in the variant: 36
+- options set (y/m): 4057; unknown in 6.12: 410; in 6.12 but not available on x86_64: 114; available but off in the variant: 23
 
 #### Modules not in 6.12
 
@@ -259,7 +259,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 #### Built-in options (y) of this kernel that are off in `el`
 
-`AGP`, `AGP_AMD64`, `AGP_INTEL`, `AGP_SIS`, `AGP_VIA`, `AMIGA_PARTITION`, `ARCH_MEMORY_PROBE`, `ATH9K_AHB`, `BNXT_HWMON`, `BTRFS_FS_POSIX_ACL`, `CFG80211_WEXT`, `DEBUG_RODATA_TEST`, `GART_IOMMU`, `IIO_BUFFER_CB`, `IOMMU_HELPER`, `IPMI_PANIC_EVENT`, `IWLEGACY_DEBUG`, `KARMA_PARTITION`, `MACINTOSH_DRIVERS`, `MAC_EMUMOUSEBTN`, `MEDIA_SUBDRV_AUTOSELECT`, `MLX4_CORE_GEN2`, `MODULE_SIG_SHA256`, `PM_ADVANCED_DEBUG`, `PM_TRACE`, `PM_TRACE_RTC`, `RT_GROUP_SCHED`, `SCSI_MVSAS_TASKLET`, `SKGE_GENESIS`, `SND_ES1968_RADIO`, `SSB_DRIVER_GPIO`, `SSB_SDIOHOST`, `TULIP_MMIO`, `WIL6210_TRACING`, `X86_INTEL_TSX_MODE_ON`
+`ARCH_MEMORY_PROBE`, `ATH9K_AHB`, `DEBUG_RODATA_TEST`, `GART_IOMMU`, `IIO_BUFFER_CB`, `IOMMU_HELPER`, `IPMI_PANIC_EVENT`, `IWLEGACY_DEBUG`, `MACINTOSH_DRIVERS`, `MAC_EMUMOUSEBTN`, `MEDIA_SUBDRV_AUTOSELECT`, `MODULE_SIG_SHA256`, `PM_ADVANCED_DEBUG`, `PM_TRACE`, `PM_TRACE_RTC`, `RT_GROUP_SCHED`, `SCSI_MVSAS_TASKLET`, `SSB_DRIVER_GPIO`, `SSB_SDIOHOST`, `TULIP_MMIO`, `WIL6210_TRACING`, `X86_INTEL_TSX_MODE_ON`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (410)</summary>
 
@@ -771,7 +771,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |

@@ -19,6 +19,11 @@ New options of the new series keep their Kconfig defaults. What could not be
 enabled is listed in reference/REBASE.md, together with every option that
 differs from the base config.
 
+MODULES_FROM in variants/<variant>.conf names further distros whose modules count
+in step 3, e.g. newer releases for their drivers.
+
+The kernel tree must have patches/ applied, because they add options.
+
 Usage: reference/rebase.py --src <kernel tree> [--tmp dir] [--check] [variant...]
 
 --check writes nothing: it compares configs/<variant>.config with a new run
@@ -544,7 +549,7 @@ def rebase(args, variant, kc, kmap, byname):
                 want[k] = LEVEL[v]
                 why[k] = 'hypervisor'
         kernels = []
-        for d in distros:
+        for d in distros + read_conf(vconf, 'MODULES_FROM').split():
             for mf in sorted(glob.glob(os.path.join(REF, d, refarch, 'modules-*.txt'))):
                 kernels.append(f'{d} {os.path.basename(mf)[8:-4]}')
                 with open(mf) as f:
@@ -703,6 +708,15 @@ def main():
         if read_conf(p, 'BASE_CONFIG'))
     kc = Kconfig(args.src)
     print(f'Kconfig: {len(kc.type)} options', file=sys.stderr)
+    # Options that patches/ add exist only in a patched tree; without them the
+    # configs would silently lose the distribution's setting.
+    new = set()
+    for p in glob.glob(os.path.join(ROOT, 'patches', '*.patch')):
+        with open(p, errors='replace') as f:
+            new |= set(re.findall(r'^\+(?:menu)?config (\w+)$', f.read(), re.M))
+    if new - set(kc.type):
+        sys.exit(f'{args.src} lacks {", ".join(sorted(new - set(kc.type)))}: apply the patches first: '
+                 f'for p in patches/*.patch; do patch -d {args.src} -p1 < $p; done')
     kmap, byname = compare.load_tree(args.src)
     parts = [rebase(args, v, kc, kmap, byname) for v in variants]
     hv_msg = ('hypervisor fragment check failed (see above): enable a missing option\'s '

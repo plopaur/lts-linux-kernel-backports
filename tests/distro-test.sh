@@ -43,10 +43,11 @@
 # Hyper-V or Azure VM finds no root disk; QEMU cannot boot that path, so only
 # the contents are checked (listed with the distro's lsinitramfs or lsinitrd).
 #
-# The hook also reports who may create user namespaces, which must be what
-# TEST_USERNS in the conf says (default all): the packages keep the rule of
-# Debian 7-10 (root) and CentOS 7 (nobody) with a sysctl file, unless there is a
-# setting already (checked in the test with a small /boot).
+# The hook also reports the sysctls behind the distributions' security defaults
+# (user namespaces, io_uring, perf, links in /tmp). They must have the value the
+# kernel has built in, or the one in the conf's TEST_SYSCTL ("<key>=<value> ..."),
+# which the packages set with a sysctl file, unless there is a setting already
+# (checked in the test with a small /boot).
 #
 # TEST_PLATFORMS (default "kvm") names the boots, each with the devices of one
 # hypervisor; the hook checks that their drivers bound (udev loads modules):
@@ -72,7 +73,7 @@ set -euo pipefail
 distro=${1:?usage: $0 <distro> <package-dir>}
 pkgdir=$(readlink -f "${2:?usage: $0 <distro> <package-dir>}")
 load_distro "$distro"
-TEST_IMAGE="" TEST_SETUP="" TEST_RELEASES="" TEST_USERNS=all
+TEST_IMAGE="" TEST_SETUP="" TEST_RELEASES="" TEST_SYSCTL=""
 # shellcheck source=/dev/null
 . "$DISTRO_DIR/$distro.conf"
 release=${TEST_RELEASE:-}
@@ -178,6 +179,9 @@ if [ "$1" = fits ]; then
     mkdir -p /etc/sysctl.d; echo 'user.max_user_namespaces=100' > /etc/sysctl.d/local.conf
     install > /tmp/out 2>&1 || fail "refused or failed, but there is enough space"
     [ ! -e /etc/sysctl.d/90-lts-userns.conf ] || fail "user namespace default written despite an own setting"
+    case "$(. /etc/os-release; echo "$ID $VERSION_ID")" in
+        'centos 7'|'centos 8'|'centos 9') [ -e /etc/sysctl.d/90-lts-io-uring.conf ] || fail "no io_uring default written" ;;
+    esac
     installed && [ -n "$(initrd)" ] || fail "installed, but no initrd"
     echo "enough space: installed, $(df -Pk /boot | { read -r _; read -r _ _ u _; echo $((u / 1024)); }) MB used"
     remove > /tmp/out 2>&1 || fail "cannot be removed"
@@ -307,8 +311,11 @@ cat > /usr/local/sbin/lts-boot-ok <<'HOOK'
         echo "LTS-CGROUP1 $ctl $res"
         [ -z "$mnt" ] || { umount "$mnt"; rmdir "$mnt"; }
     done
-    # User namespaces: the sysctls that decide who may create them.
-    echo "LTS-USERNS clone=$(cat /proc/sys/kernel/unprivileged_userns_clone) max=$(cat /proc/sys/user/max_user_namespaces)"
+    # The security defaults, see check_sysctls.
+    for f in kernel/unprivileged_userns_clone user/max_user_namespaces kernel/io_uring_disabled \
+            kernel/perf_event_paranoid fs/protected_symlinks fs/protected_hardlinks; do
+        echo "LTS-SYSCTL $(echo "$f" | tr / .)=$(cat "/proc/sys/$f")"
+    done
     # Platform checks (lts.platform=<name> on the command line), one line each:
     # "LTS-CHECK <name> ok|missing".
     say() { if [ "$2" = 0 ]; then echo "LTS-CHECK $1 ok${3:+ $3}"; else echo "LTS-CHECK $1 missing${3:+ $3}"; fi; }
@@ -449,6 +456,27 @@ boot() {
     fi
 }
 
+# check_sysctls <log>: the security defaults (LTS-SYSCTL lines of the hook) must be
+# the kernel's own or those in TEST_SYSCTL; "+" stands for any value but 0.
+check_sysctls() {
+    local w key want got bad=0
+    local -A exp=([kernel.unprivileged_userns_clone]=1 [user.max_user_namespaces]=+
+                  [kernel.io_uring_disabled]=0 [kernel.perf_event_paranoid]=3
+                  [fs.protected_symlinks]=1 [fs.protected_hardlinks]=1)
+    [ "${pkg##*.}" = deb ] || exp[kernel.perf_event_paranoid]=2   # as on the RHEL family
+    for w in $TEST_SYSCTL; do exp[${w%%=*}]=${w#*=}; done
+    for key in "${!exp[@]}"; do
+        want=${exp[$key]}
+        got=$(sed -n "s/^LTS-SYSCTL ${key//./\\.}=//p" "$1")
+        if [ "$got" = "$want" ] || { [ "$want" = + ] && [[ $got =~ ^[1-9][0-9]*$ ]]; }; then
+            log "sysctl $key: $got"
+        else
+            log "sysctl $key: ${got:-not reported}, expected $want"; bad=1
+        fi
+    done
+    return "$bad"
+}
+
 # checks <name> <expected check names>: the hook's results; fails the test if
 # one is missing or not ok.
 checks() {
@@ -501,12 +529,8 @@ for p in $platforms; do
             if grep -aq '^LTS-CGROUP1 .* missing$' "$work/kvm.txt"; then
                 die "distro test FAILED: $distro boots $kver, but a cgroup v1 controller is missing (CONFIG_MEMCG_V1, CONFIG_CPUSETS_V1)"
             fi
-            userns=$(sed -n 's/^LTS-USERNS //p' "$work/kvm.txt")
-            log "user namespaces: ${userns:-not reported} (expected: $TEST_USERNS may create them)"
-            case $TEST_USERNS:$userns in
-                all:clone=1\ max=[1-9]*|root:clone=0\ max=[1-9]*|nobody:clone=1\ max=0) ;;
-                *) die "distro test FAILED: $distro boots $kver, but user namespaces are not for '$TEST_USERNS'" ;;
-            esac
+            check_sysctls "$work/kvm.txt" \
+                || die "distro test FAILED: $distro boots $kver, but without the distribution's security defaults (above)"
             sed 's/^/Hyper-V root disk module: /' "$work/boot/lts-test-hyperv" >&2
             if grep -q ' missing$' "$work/boot/lts-test-hyperv"; then
                 die "distro test FAILED: $distro boots $kver, but a Hyper-V root disk module is neither built in nor in the initrd"

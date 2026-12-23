@@ -155,29 +155,36 @@ A new extra also needs its name in the `extra` options of
 ## Patches
 
 `patches/*.patch` are applied to the kernel.org source of every variant, with
-`patch -p1` right after unpacking. There is one:
+`patch -p1` right after unpacking. All are from Debian's `linux` package
+(6.12.117-1), unchanged, and keep the distributions'
+[security defaults](INSTALLING.md#security-defaults):
 
-| Patch | From | Why |
-|---|---|---|
-| `add-sysctl-to-disallow-unprivileged-CLONE_NEWUSER-by-default.patch` | Debian's `linux` package (6.12.117-1), unchanged | the sysctl `kernel.unprivileged_userns_clone`, with which the packages keep the [user namespace rule](INSTALLING.md#user-namespaces) of Debian 7-10 |
+| Patch | What it does |
+|---|---|
+| `add-sysctl-to-disallow-unprivileged-CLONE_NEWUSER-by-default` | adds the sysctl `kernel.unprivileged_userns_clone` (1: everybody may create user namespaces) |
+| `security-perf-allow-further-restriction-of-perf_event_open` | adds the value 3 to `kernel.perf_event_paranoid`, only root, and the option `SECURITY_PERF_EVENTS_RESTRICT` that makes it the default (on in the Debian and Ubuntu variants) |
+| `fs-enable-link-security-restrictions-by-default` | `fs.protected_symlinks` and `fs.protected_hardlinks` are 1; Debian 7-9 have no sysctl file for it |
+| `af_802154-...`, `dccp-...`, `hamradio-...`, `rds-...` | opening a socket no longer loads these rarely used protocols |
 
-Keep it at that if possible: each patch has to be carried along with every new
-kernel. Lines may have moved, but the lines around a change must be the same
-(no fuzz); if a new point release changes them, the build stops with
-`does not apply`. Then take the current version from
-[Debian's package](https://salsa.debian.org/kernel-team/linux/-/tree/debian/latest/debian/patches/debian)
-or adapt it. The kernel's options are not affected, so the
-[config check](CONFIGS.md#config-check) works without the patches.
+Take another one only if a distribution's kernel behaves differently without it:
+each has to be carried along with every new kernel. Lines may have moved, but
+the lines around a change must be the same (no fuzz); if a new point release
+changes them, the build stops with `does not apply`. Then take the current
+version from
+[Debian's package](https://salsa.debian.org/kernel-team/linux/-/tree/debian/latest/debian/patches)
+or adapt it. A patch can add options, so `reference/rebase.py` needs a tree with
+the patches applied, see
+[How the configs are generated](CONFIGS.md#how-the-configs-are-generated).
 
 ## Adding a distro
 
 Create `distros/<name>.conf`:
 
 ```sh
-VARIANT=deb        # or ubuntu, el; several: VARIANT="deb deb-686-pae"
+VARIANT=deb        # or ubuntu, ubuntu-legacy, el; several: VARIANT="deb deb-686-pae"
 REQUIRED_OPTS=( CONFIG_DEVTMPFS=y CONFIG_MODULE_COMPRESS=n ... )
 # optional, for tests/distro-test.sh:
-TEST_USERNS=root   # who may create user namespaces: all (default), root, nobody
+TEST_SYSCTL="kernel.unprivileged_userns_clone=0"   # security defaults that differ from the kernel's
 TEST_IMAGE=docker.io/debian/eol:buster
 TEST_SETUP='apt-get update
 apt-get install -y --no-install-recommends systemd-sysv udev kmod initramfs-tools busybox'
@@ -199,6 +206,7 @@ LOCALVERSION=-plopaur-lts-foo # becomes part of uname -r and the package names
 TITLE="Foo Linux 1-3"         # heading in the release notes (which distros)
 # CONFIG=path                 # optional, default configs/<name>.config
 # BASE_CONFIG=reference/...   # distribution config reference/rebase.py builds it from
+# MODULES_FROM="..."          # optional, further distros whose modules rebase.py enables
 # KARCH=i386                  # optional, kernel ARCH (default x86_64)
 # CROSS_COMPILE=i686-linux-gnu-  # optional cross compiler prefix
 # MARCH=i686                  # optional, baseline -march (default x86-64)
@@ -215,11 +223,11 @@ lib/fetch.sh      version lookup, download, signature check, unpacking
 lib/config.sh     olddefconfig and compatibility checks
 lib/deb.sh        .deb packaging
 lib/rpm.sh        .rpm packaging (CentOS 7 and later)
-lib/scriptlets/   added to the packages' install scripts (/boot space, initramfs, user namespaces)
+lib/scriptlets/   added to the packages' install scripts (/boot space, initramfs, sysctl defaults)
 docs/             installing, building, configs, testing and releases (this file and others)
-configs/          kernel configs per variant (deb, ubuntu, deb-686-pae, el), generated
+configs/          kernel configs per variant (deb, ubuntu, ubuntu-legacy, deb-686-pae, el), generated
 variants/         per-variant settings: format, kernel suffix, config
-patches/          patches on top of the kernel.org source (Debian's user namespace sysctl)
+patches/          patches on top of the kernel.org source (security defaults, from Debian)
 extras/           option fragments built only on request, never released (binder)
 distros/          per-distro settings: variant, compatibility checks, test image
 keys/             kernel.org release signing keys (Torvalds, Kroah-Hartman)

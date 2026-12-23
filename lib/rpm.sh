@@ -5,7 +5,7 @@
 
 # build_rpm <srcdir> <version> <localversion> <jobs> <outdir> <revision>
 build_rpm() {
-    local src=$1 ver=$2 lv=$3 jobs=$4 out=$5 rev=$6 f
+    local src=$1 ver=$2 lv=$3 jobs=$4 out=$5 rev=$6 f scripts files
     command -v rpmbuild >/dev/null || die "rpmbuild not found (sudo apt install rpm)"
     log "building .rpm packages for $ver$lv with $jobs jobs"
     patch_spec_post "$src/scripts/package/kernel.spec"
@@ -35,11 +35,13 @@ build_rpm() {
             [ "$(rpm -qp --qf '%{PAYLOADCOMPRESSOR}' "$f" 2>/dev/null)" = gzip ] \
                 || die "$f does not have a gzip payload"
             case $f in */kernel-devel-*) continue ;; esac
-            rpm -qp --scripts "$f" 2>/dev/null | grep -q '^lts_boot_space() {$' \
+            # not "rpm | grep -q": with pipefail that fails when grep exits first
+            scripts=$(rpm -qp --scripts "$f" 2>/dev/null) files=$(rpm -qpl "$f" 2>/dev/null)
+            grep -q '^lts_boot_space() {$' <<<"$scripts" \
                 || die "$f has no /boot space check"
-            rpm -qp --scripts "$f" 2>/dev/null | grep -q '^lts_userns_default() {$' \
-                || die "$f does not set the user namespace default"
-            rpm -qpl "$f" 2>/dev/null | grep -q '^/boot/initramfs-' || die "$f does not own its initramfs"
+            grep -q '^lts_sysctl_defaults() {$' <<<"$scripts" \
+                || die "$f does not set the sysctl defaults"
+            grep -q '^/boot/initramfs-' <<<"$files" || die "$f does not own its initramfs"
         done
     fi
     log "packages in ${out#"$ROOT_DIR"/}:"
@@ -77,7 +79,7 @@ done'
 # patch_spec_boot_check <kernel.spec>
 # Add a %pre that refuses to install when /boot has too little space, and a
 # check at the end of %post that the initramfs exists (lib/scriptlets/); before
-# that check, which can fail, %post sets the user namespace default.
+# that check, which can fail, %post sets the sysctl defaults.
 # The kernel's files take 23 MB (vmlinuz, System.map, config); 25 are assumed,
 # and 40 for the initramfs (11 to 26 MB on minimal systems).
 patch_spec_boot_check() {
@@ -90,13 +92,13 @@ patch_spec_boot_check() {
     sed -i -e "/^%post\$/{
         e cat '$tmp'
         }" "$spec"
-    { grep -v '^#' "$dir/userns-default.sh"; grep -v '^#' "$dir/initramfs-check.sh"; echo; } > "$tmp"
+    { grep -v '^#' "$dir/sysctl-defaults.sh"; grep -v '^#' "$dir/initramfs-check.sh"; echo; } > "$tmp"
     sed -i -e "/^%preun\$/{
         e cat '$tmp'
         }" "$spec"
     rm -f "$tmp"
     sed -i -e 's/@KVER@/%{KERNELRELEASE}/g' -e 's/@FILES_KB@/25600/g' -e 's/@INITRD_KB@/40960/g' "$spec"
-    log "kernel.spec: %pre checks the space in /boot, %post sets the user namespace default and checks the initramfs"
+    log "kernel.spec: %pre checks the space in /boot, %post sets the sysctl defaults and checks the initramfs"
 }
 
 # patch_spec_initramfs <kernel.spec>

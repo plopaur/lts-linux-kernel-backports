@@ -8,7 +8,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
 - modules: 5269; in 6.12 and a module in the variant: 4772; built in: 44; in 6.12 but off in the variant: 61; **not in 6.12: 392**
-- options set (y/m): 7402; unknown in 6.12: 716; in 6.12 but not available on i386: 208; available but off in the variant: 232
+- options set (y/m): 7402; unknown in 6.12: 715; in 6.12 but not available on i386: 208; available but off in the variant: 232
 
 #### Modules not in 6.12
 
@@ -578,7 +578,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `8139TOO_PIO`, `ACPI_BGRT`, `AIX_PARTITION`, `ALIX`, `AMD_XGBE_DCB`, `ATH10K_DEBUGFS`, `ATH10K_TRACING`, `ATH9K_AHB`, `ATH9K_COMMON_DEBUG`, `ATH9K_DEBUGFS`, `ATH9K_HTC_DEBUGFS`, `ATH9K_HWRNG`, `ATH9K_STATION_STATISTICS`, `ATH9K_WOW`, `BCH_CONST_PARAMS`, `BCMA_DRIVER_GMAC_CMN`, `BCMA_DRIVER_GPIO`, `BCMA_HOST_SOC`, `BCMA_SFLASH`, `BRCM_TRACING`, `CARL9170_HWRNG`, `CEPH_LIB_USE_DNS_RESOLVER`, `CFG80211_DEBUGFS`, `CHARGER_MANAGER`, `CMA`, `CMDLINE_PARTITION`, `CONSOLE_POLL`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `CRAMFS_MTD`, `CRYPTO_MANAGER_DISABLE_TESTS`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `DEVFREQ_GOV_PASSIVE`, `DEVFREQ_GOV_PERFORMANCE`, `DEVFREQ_GOV_POWERSAVE`, `DEVFREQ_GOV_USERSPACE`, `DMAR_TABLE`, `DVB_PLATFORM_DRIVERS`, `DW_APB_TIMER`, `EARLY_PRINTK_DBGP`, `EARLY_PRINTK_USB`, `EDAC_GHES`, `EDD_OFF`, `EISA`, `EISA_NAMES`, `EISA_PCI_EISA`, `EISA_VIRTUAL_ROOT`, `EISA_VLB_PRIMING`, `EVM_EXTRA_SMACK_XATTRS`, `FB_ASILIANT`, `FB_IMSTT`, `FB_NVIDIA_I2C`, `FB_RIVA_I2C`, `FONT_6x10`, `FONT_ACORN_8x8`, `FUNCTION_PROFILER`, `FUSION_LOGGING`, `GADGET_UAC1`, `GDB_SCRIPTS`, `GEOS`, `GPIO_PALMAS`, `GPIO_RC5T583`, `GPIO_TIMBERDALE`, `GPIO_TPS6586X`, `GPIO_TPS65910`, `HAVE_INTEL_TXT`, `HID_PICOLCD_LCD`, `HOTPLUG_PCI_COMPAQ_NVRAM`, `HWLAT_TRACER`, `HWSPINLOCK`, `IDLE_PAGE_TRACKING`, `IEEE802154_CA8210_DEBUGFS`, `IMA_DEFAULT_HASH_SHA1`, `IMA_NG_TEMPLATE`, `INTEGRITY_TRUSTED_KEYRING`, `INTEL_IOMMU`, `INTEL_IOMMU_FLOPPY_WA`, `INTEL_TXT`, `IOSF_MBI_DEBUG`, `IO_DELAY_0XED`, `IWLEGACY_DEBUGFS`, `IWLWIFI_DEBUGFS`, `IWLWIFI_DEVICE_TRACING`, `JFFS2_CMODE_FAVOURLZO`, `JFS_STATISTICS`, `JOYSTICK_PSXPAD_SPI_FF`, `KALLSYMS_ALL`, `KDB_KEYBOARD`, `KERNEL_GZIP`, `KEXEC_JUMP`, `KGDB`, `KGDB_KDB`, `KGDB_LOW_LEVEL_TRAP`, `KGDB_SERIAL_CONSOLE`, `LEDS_PCA9532_GPIO`, `LEDS_PCA955X_GPIO`, `LEGACY_PTYS`, `MAC80211_DEBUGFS`, `MAC80211_MESSAGE_TRACING`, `MD_AUTODETECT`, `MFD_CS47L24`, `MFD_DA9052_SPI`, `MFD_SM501_GPIO`, `MFD_TPS65912_SPI`, `MFD_WM5102`, `MFD_WM5110`, `MFD_WM831X_SPI`, `MFD_WM8997`, `MFD_WM8998`, `MLX5_EN_IPSEC`, `MODULE_SIG_SHA512`, `MODULE_SRCVERSION_ALL`, `MOUSE_PS2_TOUCHKIT`, `MTD_DATAFLASH_OTP`, `MTD_UBI_FASTMAP`, `MUSB_PIO_ONLY`, `NET5501`, `NET_NCSI`, `NET_VENDOR_ARC`, `NET_VENDOR_SEEQ`, `NFSD_FLEXFILELAYOUT`, `NFSD_SCSILAYOUT`, `NFS_V4_1_MIGRATION`, `NO_HZ`, `NO_HZ_COMMON`, `NO_HZ_IDLE`, `PARPORT_PC_FIFO`, `PCI_ENDPOINT`, `PCI_ENDPOINT_CONFIGFS`, `PINCTRL_SX150X`, `PM_DEVFREQ_EVENT`, `PM_TRACE`, `PM_TRACE_RTC`, `PM_WAKELOCKS`, `PM_WAKELOCKS_GC`, `PNPBIOS_PROC_FS`, `POWER_RESET`, `POWER_RESET_RESTART`, `PROCESSOR_SELECT`, `RAPIDIO_DMA_ENGINE`, `RMI4_F54`, `ROMFS_BACKED_BY_BLOCK`, `RT2800USB_UNKNOWN`, `RTC_DRV_DS1307_CENTURY`, `RTC_DRV_DS1374_WDT`, `RTC_DRV_M41T80_WDT`, `RTL8XXXU_UNTESTED`, `SATA_DWC_OLD_DMA`, `SCHED_TRACER`, `SCSI_FLASHPOINT`, `SCSI_IPR_DUMP`, `SCSI_IPR_TRACE`, `SCSI_PROC_FS`, `SDR_PLATFORM_DRIVERS`, `SECURITY_INFINIBAND`, `SECURITY_SELINUX_BOOTPARAM`, `SECURITY_SMACK`, `SECURITY_SMACK_APPEND_SIGNALS`, `SECURITY_SMACK_NETFILTER`, `SENSORS_LTC2978_REGULATOR`, `SERIAL_8250_RT288X`, `SERIAL_KGDB_NMI`, `SERIAL_MAX310X`, `SERIAL_SCCNXP`, `SERIAL_SCCNXP_CONSOLE`, `SIGNED_PE_FILE_VERIFICATION`, `SMS_SIANO_DEBUGFS`, `SND_DESIGNWARE_PCM`, `SOC_TI`, `SOFT_WATCHDOG_PRETIMEOUT`, `SPARSEMEM`, `SPARSEMEM_MANUAL`, `SRAM`, `SSB_DRIVER_GPIO`, `SW_SYNC`, `SYSTEM_EXTRA_CERTIFICATE`, `SYSTEM_REVOCATION_LIST`, `SYSV68_PARTITION`, `TAHVO_USB_HOST_BY_DEFAULT`, `THERMAL_EMULATION`, `THINKPAD_ACPI_DEBUGFACILITIES`, `TOUCHSCREEN_ATMEL_MXT_T37`, `TOUCHSCREEN_TSC2007_IIO`, `TRANSPARENT_HUGEPAGE_MADVISE`, `TRUSTED_KEYS`, `USB_CHIPIDEA_HOST`, `USB_CHIPIDEA_UDC`, `USB_CONFIGFS_F_TCM`, `USB_DWC2_HOST`, `USB_DWC3_ULPI`, `USB_ETH_EEM`, `USB_NET2272_DMA`, `USB_SL811_HCD_ISO`, `USB_XHCI_DBGCAP`, `U_SERIAL_CONSOLE`, `VFIO_NOIOMMU`, `VIA_RHINE_MMIO`, `VIRTIO_MMIO_CMDLINE_DEVICES`, `VM86`, `WILC1000_HW_OOB_INTR`, `WQ_POWER_EFFICIENT_DEFAULT`, `X86_BOOTPARAM_MEMORY_CORRUPTION_CHECK`, `X86_CHECK_BIOS_CORRUPTION`, `X86_EXTENDED_PLATFORM`, `X86_INTEL_MID`, `X86_LEGACY_VM86`, `X86_MCELOG_LEGACY`, `XZ_DEC_ARM`, `XZ_DEC_ARMTHUMB`, `XZ_DEC_POWERPC`, `XZ_DEC_SPARC`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (716)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (715)</summary>
 
 - `88EU_AP_MODE=y`
 - `AB3100_CORE=y`
@@ -1138,7 +1138,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SEALEVEL_4021=m`
 - `SECURITY_APPARMOR_STACKED=y`
 - `SECURITY_DEFAULT_DISPLAY_APPARMOR=y`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SECURITY_STACKING=y`
 - `SENSORS_ADM1021=m`
 - `SENSORS_ADS1015=m`
@@ -1392,7 +1391,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -1446,7 +1445,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
 - modules: 5576; in 6.12 and a module in the variant: 5214; built in: 44; in 6.12 but off in the variant: 57; **not in 6.12: 261**
-- options set (y/m): 7866; unknown in 6.12: 474; in 6.12 but not available on i386: 151; available but off in the variant: 292
+- options set (y/m): 7866; unknown in 6.12: 473; in 6.12 but not available on i386: 151; available but off in the variant: 292
 
 #### Modules not in 6.12
 
@@ -1838,7 +1837,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `8139TOO_PIO`, `ACPI_BGRT`, `AIX_PARTITION`, `ALIX`, `AMD_XGBE_DCB`, `ATH10K_DEBUGFS`, `ATH10K_SPECTRAL`, `ATH10K_TRACING`, `ATH9K_AHB`, `ATH9K_COMMON_DEBUG`, `ATH9K_COMMON_SPECTRAL`, `ATH9K_DEBUGFS`, `ATH9K_HTC_DEBUGFS`, `ATH9K_HWRNG`, `ATH9K_STATION_STATISTICS`, `ATH9K_WOW`, `BCMA_DRIVER_GMAC_CMN`, `BCMA_DRIVER_GPIO`, `BCMA_HOST_SOC`, `BCMA_SFLASH`, `BPF_KPROBE_OVERRIDE`, `BRCM_TRACING`, `CARL9170_HWRNG`, `CEPH_FS_SECURITY_LABEL`, `CEPH_LIB_USE_DNS_RESOLVER`, `CFG80211_DEBUGFS`, `CHARGER_MANAGER`, `CHELSIO_IPSEC_INLINE`, `CMA`, `CMDLINE_PARTITION`, `CONSOLE_POLL`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `CPU_IDLE_GOV_TEO`, `CRAMFS_MTD`, `CRYPTO_MANAGER_DISABLE_TESTS`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `DEVFREQ_GOV_PASSIVE`, `DEVFREQ_GOV_PERFORMANCE`, `DEVFREQ_GOV_POWERSAVE`, `DEVFREQ_GOV_USERSPACE`, `DMAR_TABLE`, `DM_INIT`, `DVB_PLATFORM_DRIVERS`, `DVB_USB_CXUSB_ANALOG`, `DW_APB_TIMER`, `EARLY_PRINTK_DBGP`, `EARLY_PRINTK_USB`, `EARLY_PRINTK_USB_XDBC`, `EDAC_GHES`, `EDD_OFF`, `EFI_RCI2_TABLE`, `EISA`, `EISA_NAMES`, `EISA_PCI_EISA`, `EISA_VIRTUAL_ROOT`, `EISA_VLB_PRIMING`, `EVM_ADD_XATTRS`, `EVM_EXTRA_SMACK_XATTRS`, `FB_ASILIANT`, `FB_IMSTT`, `FB_NVIDIA_I2C`, `FB_RIVA_I2C`, `FONT_6x10`, `FONT_ACORN_8x8`, `FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER`, `FUNCTION_ERROR_INJECTION`, `FUNCTION_PROFILER`, `FUSION_LOGGING`, `GADGET_UAC1`, `GDB_SCRIPTS`, `GEOS`, `GPIO_PALMAS`, `GPIO_RC5T583`, `GPIO_TIMBERDALE`, `GPIO_TPS6586X`, `GPIO_TPS65910`, `HAVE_INTEL_TXT`, `HID_PICOLCD_LCD`, `HOTPLUG_PCI_COMPAQ_NVRAM`, `HWLAT_TRACER`, `HWSPINLOCK`, `IDLE_PAGE_TRACKING`, `IEEE802154_CA8210_DEBUGFS`, `IMA_APPRAISE_MODSIG`, `IMA_DEFAULT_HASH_SHA1`, `IMA_NG_TEMPLATE`, `INIT_STACK_NONE`, `INTEGRITY_TRUSTED_KEYRING`, `INTEL_IOMMU`, `INTEL_IOMMU_FLOPPY_WA`, `INTEL_TXT`, `IOSF_MBI_DEBUG`, `IO_DELAY_0XED`, `IWLEGACY_DEBUGFS`, `IWLWIFI_DEBUGFS`, `IWLWIFI_DEVICE_TRACING`, `JFFS2_CMODE_FAVOURLZO`, `JFS_STATISTICS`, `JOYSTICK_PSXPAD_SPI_FF`, `KALLSYMS_ALL`, `KDB_KEYBOARD`, `KERNEL_GZIP`, `KEXEC_JUMP`, `KEYS_REQUEST_CACHE`, `KGDB`, `KGDB_KDB`, `KGDB_LOW_LEVEL_TRAP`, `KGDB_SERIAL_CONSOLE`, `LEDS_PCA9532_GPIO`, `LEDS_PCA955X_GPIO`, `LEGACY_PTYS`, `MAC80211_DEBUGFS`, `MAC80211_MESSAGE_TRACING`, `MD_AUTODETECT`, `MFD_CS47L15`, `MFD_CS47L24`, `MFD_CS47L35`, `MFD_CS47L85`, `MFD_CS47L90`, `MFD_CS47L92`, `MFD_DA9052_SPI`, `MFD_SM501_GPIO`, `MFD_TPS65912_SPI`, `MFD_WM5102`, `MFD_WM5110`, `MFD_WM831X_SPI`, `MFD_WM8997`, `MFD_WM8998`, `MLX5_EN_IPSEC`, `MODULE_SIG_SHA512`, `MODULE_SRCVERSION_ALL`, `MOUSE_PS2_TOUCHKIT`, `MTD_DATAFLASH_OTP`, `MTD_PHYSMAP_GPIO_ADDR`, `MTD_UBI_FASTMAP`, `MUSB_PIO_ONLY`, `NCSI_OEM_CMD_GET_MAC`, `NET5501`, `NET_DSA_MV88E6XXX_PTP`, `NET_DSA_SJA1105_PTP`, `NET_DSA_SJA1105_TAS`, `NET_NCSI`, `NET_TC_SKB_EXT`, `NET_VENDOR_ARC`, `NET_VENDOR_SEEQ`, `NFSD_FLEXFILELAYOUT`, `NFSD_SCSILAYOUT`, `NFS_V4_1_MIGRATION`, `NO_HZ`, `NO_HZ_COMMON`, `NO_HZ_IDLE`, `NTB_MSI`, `PARPORT_PC_FIFO`, `PCIE_DW`, `PCIE_DW_EP`, `PCIE_DW_HOST`, `PCIE_DW_PLAT`, `PCIE_DW_PLAT_EP`, `PCIE_DW_PLAT_HOST`, `PCI_ENDPOINT`, `PCI_ENDPOINT_CONFIGFS`, `PINCTRL_CS47L15`, `PINCTRL_CS47L35`, `PINCTRL_CS47L85`, `PINCTRL_CS47L90`, `PINCTRL_CS47L92`, `PINCTRL_SX150X`, `PM_DEVFREQ_EVENT`, `PM_TRACE`, `PM_TRACE_RTC`, `PM_WAKELOCKS`, `PM_WAKELOCKS_GC`, `PNPBIOS_PROC_FS`, `POWER_RESET`, `POWER_RESET_RESTART`, `PROCESSOR_SELECT`, `PROC_VMCORE_DEVICE_DUMP`, `RAPIDIO_DMA_ENGINE`, `RMI4_F54`, `ROMFS_BACKED_BY_BLOCK`, `RT2800USB_UNKNOWN`, `RTC_DRV_DS1307_CENTURY`, `RTC_DRV_DS1374_WDT`, `RTC_DRV_M41T80_WDT`, `RTL8XXXU_UNTESTED`, `RTW88_DEBUG`, `RTW88_DEBUGFS`, `SAMPLES`, `SATA_DWC_OLD_DMA`, `SCHED_TRACER`, `SCSI_FLASHPOINT`, `SCSI_IPR_DUMP`, `SCSI_IPR_TRACE`, `SCSI_PROC_FS`, `SCSI_UFS_BSG`, `SDR_PLATFORM_DRIVERS`, `SECURITY_INFINIBAND`, `SECURITY_SAFESETID`, `SECURITY_SELINUX_BOOTPARAM`, `SECURITY_SMACK`, `SECURITY_SMACK_APPEND_SIGNALS`, `SECURITY_SMACK_NETFILTER`, `SENSORS_LTC2978_REGULATOR`, `SERIAL_8250_RT288X`, `SERIAL_KGDB_NMI`, `SERIAL_MAX310X`, `SERIAL_SCCNXP`, `SERIAL_SCCNXP_CONSOLE`, `SHUFFLE_PAGE_ALLOCATOR`, `SIGNED_PE_FILE_VERIFICATION`, `SMS_SIANO_DEBUGFS`, `SND_DESIGNWARE_PCM`, `SOC_TI`, `SOFT_WATCHDOG_PRETIMEOUT`, `SPARSEMEM`, `SPARSEMEM_MANUAL`, `SRAM`, `SSB_DRIVER_GPIO`, `SW_SYNC`, `SYSTEM_EXTRA_CERTIFICATE`, `SYSTEM_REVOCATION_LIST`, `SYSV68_PARTITION`, `TAHVO_USB_HOST_BY_DEFAULT`, `THERMAL_EMULATION`, `THINKPAD_ACPI_DEBUGFACILITIES`, `TOUCHSCREEN_ATMEL_MXT_T37`, `TOUCHSCREEN_TSC2007_IIO`, `TRANSPARENT_HUGEPAGE_MADVISE`, `TRUSTED_KEYS`, `UBIFS_FS_AUTHENTICATION`, `UCLAMP_TASK`, `UCLAMP_TASK_GROUP`, `UDMABUF`, `USB_CHIPIDEA_HOST`, `USB_CHIPIDEA_UDC`, `USB_CONFIGFS_F_TCM`, `USB_DWC2_HOST`, `USB_DWC3_ULPI`, `USB_ETH_EEM`, `USB_NET2272_DMA`, `USB_SL811_HCD_ISO`, `USB_XHCI_DBGCAP`, `U_SERIAL_CONSOLE`, `VALIDATE_FS_PARSER`, `VFIO_NOIOMMU`, `VIA_RHINE_MMIO`, `VIDEO_ADV7511_CEC`, `VIDEO_ADV7604_CEC`, `VIDEO_ADV7842_CEC`, `VIDEO_FB_IVTV_FORCE_PAT`, `VIDEO_TC358743_CEC`, `VIRTIO_MMIO_CMDLINE_DEVICES`, `VM86`, `WILC1000_HW_OOB_INTR`, `WQ_POWER_EFFICIENT_DEFAULT`, `X86_BOOTPARAM_MEMORY_CORRUPTION_CHECK`, `X86_CHECK_BIOS_CORRUPTION`, `X86_EXTENDED_PLATFORM`, `X86_INTEL_MID`, `X86_LEGACY_VM86`, `X86_MCELOG_LEGACY`, `XEN_GNTDEV_DMABUF`, `XEN_GRANT_DMA_ALLOC`, `XZ_DEC_ARM`, `XZ_DEC_ARMTHUMB`, `XZ_DEC_POWERPC`, `XZ_DEC_SPARC`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (474)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (473)</summary>
 
 - `64BIT_TIME=y`
 - `88EU_AP_MODE=y`
@@ -2173,7 +2172,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SCSI_GDTH=m`
 - `SDLA=m`
 - `SEALEVEL_4021=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_ADM1021=m`
 - `SENSORS_MAX6642=m`
 - `SENSORS_SMM665=m`
@@ -2411,7 +2409,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -2462,10 +2460,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 ### 4.15.0-213-generic (x86_64)
 
-Variant compared: `ubuntu` (`configs/ubuntu.config`)
+Variant compared: `ubuntu-legacy` (`configs/ubuntu-legacy.config`)
 
 - modules: 5164; in 6.12 and a module in the variant: 4688; built in: 36; in 6.12 but off in the variant: 43; **not in 6.12: 397**
-- options set (y/m): 7335; unknown in 6.12: 711; in 6.12 but not available on x86_64: 186; available but off in the variant: 15
+- options set (y/m): 7335; unknown in 6.12: 710; in 6.12 but not available on x86_64: 186; available but off in the variant: 10
 
 #### Modules not in 6.12
 
@@ -2976,7 +2974,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/net/netfilter/nft_set_hash.ko` | `net/netfilter/nf_tables.ko` | no |
 | `kernel/net/netfilter/nft_set_rbtree.ko` | `net/netfilter/nf_tables.ko` | no |
 
-#### Modules in 6.12, off in `ubuntu`
+#### Modules in 6.12, off in `ubuntu-legacy`
 
 | module | option(s) |
 |---|---|
@@ -3024,11 +3022,11 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
-#### Built-in options (y) of this kernel that are off in `ubuntu`
+#### Built-in options (y) of this kernel that are off in `ubuntu-legacy`
 
-`BCH_CONST_PARAMS`, `CMA`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FB_EFI`, `FB_SIMPLE`, `FB_VESA`, `GDB_SCRIPTS`, `HZ_250`, `IMA_DEFAULT_HASH_SHA1`, `KERNEL_GZIP`, `NO_HZ_IDLE`, `TICK_CPU_ACCOUNTING`
+`BCH_CONST_PARAMS`, `CMA`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FB_SIMPLE`, `GDB_SCRIPTS`, `IMA_DEFAULT_HASH_SHA1`, `KERNEL_GZIP`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (711)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (710)</summary>
 
 - `88EU_AP_MODE=y`
 - `AB3100_CORE=y`
@@ -3579,7 +3577,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SCSI_OSD_ULD=m`
 - `SECURITY_APPARMOR_STACKED=y`
 - `SECURITY_DEFAULT_DISPLAY_APPARMOR=y`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SECURITY_STACKING=y`
 - `SENSORS_ADM1021=m`
 - `SENSORS_ADS1015=m`
@@ -3752,7 +3749,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 <details><summary>Compatibility options</summary>
 
-| option | 4.15.0-213-generic | `ubuntu` |
+| option | 4.15.0-213-generic | `ubuntu-legacy` |
 |---|---|---|
 | `DEVTMPFS` | y | y |
 | `DEVTMPFS_MOUNT` | y | y |
@@ -3782,7 +3779,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `USELIB` | y | y |
 | `SYSVIPC` | y | y |
 | `NR_CPUS` | 8192 | 8192 |
-| `HZ` | 250 | 1000 |
+| `HZ` | 250 | 250 |
 | `PREEMPT_NONE` | n | n |
 | `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
@@ -3812,7 +3809,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `LSM` | – | "landlock,lockdown,yama,integrity,apparmor" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
-| `SECURITY_DMESG_RESTRICT` | n | y |
+| `SECURITY_DMESG_RESTRICT` | n | n |
 | `IP_NF_IPTABLES` | m | m |
 | `IP_NF_IPTABLES_LEGACY` | – | m |
 | `IP6_NF_IPTABLES` | m | m |
@@ -3842,7 +3839,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -3863,10 +3860,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `EFI_STUB` | y | y |
 | `EFI_VARS` | y | – ⚠ |
 | `EFIVAR_FS` | y | y |
-| `FB_EFI` | y | n ⚠ |
-| `FB_VESA` | y | n ⚠ |
+| `FB_EFI` | y | y |
+| `FB_VESA` | y | y |
 | `DRM_SIMPLEDRM` | – | y |
-| `SYSFB_SIMPLEFB` | – | y |
+| `SYSFB_SIMPLEFB` | – | n |
 | `DRM_FBDEV_EMULATION` | y | y |
 | `VT` | y | y |
 | `VT_CONSOLE` | y | y |
@@ -3894,10 +3891,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 ### 5.4.0-150-generic (x86_64)
 
-Variant compared: `ubuntu` (`configs/ubuntu.config`)
+Variant compared: `ubuntu-legacy` (`configs/ubuntu-legacy.config`)
 
 - modules: 5501; in 6.12 and a module in the variant: 5149; built in: 31; in 6.12 but off in the variant: 43; **not in 6.12: 278**
-- options set (y/m): 7858; unknown in 6.12: 488; in 6.12 but not available on x86_64: 140; available but off in the variant: 16
+- options set (y/m): 7858; unknown in 6.12: 487; in 6.12 but not available on x86_64: 140; available but off in the variant: 11
 
 #### Modules not in 6.12
 
@@ -4240,7 +4237,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/net/netfilter/nft_objref.ko` | `net/netfilter/nf_tables.ko` | no |
 | `kernel/net/tipc/diag.ko` | `net/tipc/tipc_diag.ko` | no |
 
-#### Modules in 6.12, off in `ubuntu`
+#### Modules in 6.12, off in `ubuntu-legacy`
 
 | module | option(s) |
 |---|---|
@@ -4288,11 +4285,11 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
-#### Built-in options (y) of this kernel that are off in `ubuntu`
+#### Built-in options (y) of this kernel that are off in `ubuntu-legacy`
 
-`CMA`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FB_EFI`, `FB_SIMPLE`, `FB_VESA`, `GDB_SCRIPTS`, `HZ_250`, `IMA_DEFAULT_HASH_SHA1`, `INIT_STACK_NONE`, `KERNEL_GZIP`, `NO_HZ_IDLE`, `TICK_CPU_ACCOUNTING`, `VIDEO_ADV7511_CEC`
+`CMA`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FB_SIMPLE`, `GDB_SCRIPTS`, `IMA_DEFAULT_HASH_SHA1`, `INIT_STACK_NONE`, `KERNEL_GZIP`, `VIDEO_ADV7511_CEC`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (488)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (487)</summary>
 
 - `64BIT_TIME=y`
 - `88EU_AP_MODE=y`
@@ -4632,7 +4629,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SCR24X=m`
 - `SCSI_DPT_I2O=m`
 - `SCSI_GDTH=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_ADM1021=m`
 - `SENSORS_MAX6642=m`
 - `SENSORS_SMM665=m`
@@ -4793,7 +4789,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 <details><summary>Compatibility options</summary>
 
-| option | 5.4.0-150-generic | `ubuntu` |
+| option | 5.4.0-150-generic | `ubuntu-legacy` |
 |---|---|---|
 | `DEVTMPFS` | y | y |
 | `DEVTMPFS_MOUNT` | y | y |
@@ -4822,7 +4818,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `USELIB` | y | y |
 | `SYSVIPC` | y | y |
 | `NR_CPUS` | 8192 | 8192 |
-| `HZ` | 250 | 1000 |
+| `HZ` | 250 | 250 |
 | `PREEMPT_NONE` | n | n |
 | `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
@@ -4853,7 +4849,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `LSM` | "lockdown,yama,integrity,apparmor" | "landlock,lockdown,yama,integrity,apparmor" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
-| `SECURITY_DMESG_RESTRICT` | n | y |
+| `SECURITY_DMESG_RESTRICT` | n | n |
 | `IP_NF_IPTABLES` | m | m |
 | `IP_NF_IPTABLES_LEGACY` | – | m |
 | `IP6_NF_IPTABLES` | m | m |
@@ -4883,7 +4879,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -4904,10 +4900,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `EFI_STUB` | y | y |
 | `EFI_VARS` | y | – ⚠ |
 | `EFIVAR_FS` | y | y |
-| `FB_EFI` | y | n ⚠ |
-| `FB_VESA` | y | n ⚠ |
+| `FB_EFI` | y | y |
+| `FB_VESA` | y | y |
 | `DRM_SIMPLEDRM` | – | y |
-| `SYSFB_SIMPLEFB` | – | y |
+| `SYSFB_SIMPLEFB` | – | n |
 | `DRM_FBDEV_EMULATION` | y | y |
 | `VT` | y | y |
 | `VT_CONSOLE` | y | y |

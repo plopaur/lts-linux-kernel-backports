@@ -1608,7 +1608,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -3165,7 +3165,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -3216,10 +3216,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 ### 3.13.0-170-generic (x86_64)
 
-Variant compared: `ubuntu` (`configs/ubuntu.config`)
+Variant compared: `ubuntu-legacy` (`configs/ubuntu-legacy.config`)
 
 - modules: 3944; in 6.12 and a module in the variant: 3379; built in: 43; in 6.12 but off in the variant: 85; **not in 6.12: 437**
-- options set (y/m): 5615; unknown in 6.12: 798; in 6.12 but not available on x86_64: 247; available but off in the variant: 22
+- options set (y/m): 5615; unknown in 6.12: 798; in 6.12 but not available on x86_64: 247; available but off in the variant: 23
 
 #### Modules not in 6.12
 
@@ -3780,7 +3780,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/sound/firewire/snd-firewire-speakers.ko` | `sound/firewire/oxfw/snd-oxfw.ko` | yes |
 | `kernel/sound/firewire/snd-scs1x.ko` | `sound/firewire/oxfw/snd-oxfw.ko` | yes |
 
-#### Modules in 6.12, off in `ubuntu`
+#### Modules in 6.12, off in `ubuntu-legacy`
 
 | module | option(s) |
 |---|---|
@@ -3870,9 +3870,9 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/sound/pci/snd-cs5530.ko` | `SND_CS5530` |
 | `kernel/sound/spi/snd-at73c213.ko` | `SND_AT73C213` |
 
-#### Built-in options (y) of this kernel that are off in `ubuntu`
+#### Built-in options (y) of this kernel that are off in `ubuntu-legacy`
 
-`ACORN_PARTITION`, `ACORN_PARTITION_ICS`, `ACORN_PARTITION_RISCIX`, `BCH_CONST_PARAMS`, `CMA`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `EDAC_LEGACY_SYSFS`, `FB_3DFX_ACCEL`, `FB_3DFX_I2C`, `FB_EFI`, `FB_SIMPLE`, `FB_VESA`, `HZ_250`, `IMA_DEFAULT_HASH_SHA1`, `IP_PNP`, `IP_PNP_DHCP`, `KERNEL_GZIP`, `SND_DEBUG`, `SND_PCM_XRUN_DEBUG`, `TRANSPARENT_HUGEPAGE_ALWAYS`
+`ACORN_PARTITION`, `ACORN_PARTITION_ICS`, `ACORN_PARTITION_RISCIX`, `BCH_CONST_PARAMS`, `CMA`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `EDAC_LEGACY_SYSFS`, `FB_3DFX_ACCEL`, `FB_3DFX_I2C`, `FB_SIMPLE`, `IMA_DEFAULT_HASH_SHA1`, `IP_PNP`, `IP_PNP_DHCP`, `KERNEL_GZIP`, `NO_HZ_FULL`, `RCU_NOCB_CPU`, `SND_DEBUG`, `SND_PCM_XRUN_DEBUG`, `TRANSPARENT_HUGEPAGE_ALWAYS`, `VIRT_CPU_ACCOUNTING`, `VIRT_CPU_ACCOUNTING_GEN`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (798)</summary>
 
@@ -4685,7 +4685,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 <details><summary>Compatibility options</summary>
 
-| option | 3.13.0-170-generic | `ubuntu` |
+| option | 3.13.0-170-generic | `ubuntu-legacy` |
 |---|---|---|
 | `DEVTMPFS` | y | y |
 | `DEVTMPFS_MOUNT` | y | y |
@@ -4713,7 +4713,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `USELIB` | – | y |
 | `SYSVIPC` | y | y |
 | `NR_CPUS` | 256 | 8192 |
-| `HZ` | 250 | 1000 |
+| `HZ` | 250 | 250 |
 | `PREEMPT_NONE` | n | n |
 | `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
@@ -4744,7 +4744,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `LSM` | – | "landlock,lockdown,yama,integrity,apparmor" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
-| `SECURITY_DMESG_RESTRICT` | n | y |
+| `SECURITY_DMESG_RESTRICT` | n | n |
 | `IP_NF_IPTABLES` | m | m |
 | `IP_NF_IPTABLES_LEGACY` | – | m |
 | `IP6_NF_IPTABLES` | m | m |
@@ -4774,7 +4774,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -4795,10 +4795,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `EFI_STUB` | y | y |
 | `EFI_VARS` | y | – ⚠ |
 | `EFIVAR_FS` | y | y |
-| `FB_EFI` | y | n ⚠ |
-| `FB_VESA` | y | n ⚠ |
+| `FB_EFI` | y | y |
+| `FB_VESA` | y | y |
 | `DRM_SIMPLEDRM` | – | y |
-| `SYSFB_SIMPLEFB` | – | y |
+| `SYSFB_SIMPLEFB` | – | n |
 | `DRM_FBDEV_EMULATION` | – | y |
 | `VT` | y | y |
 | `VT_CONSOLE` | y | y |
@@ -4826,10 +4826,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 ### 4.4.0-148-generic (x86_64)
 
-Variant compared: `ubuntu` (`configs/ubuntu.config`)
+Variant compared: `ubuntu-legacy` (`configs/ubuntu-legacy.config`)
 
 - modules: 4612; in 6.12 and a module in the variant: 4108; built in: 49; in 6.12 but off in the variant: 56; **not in 6.12: 399**
-- options set (y/m): 6500; unknown in 6.12: 765; in 6.12 but not available on x86_64: 238; available but off in the variant: 17
+- options set (y/m): 6500; unknown in 6.12: 765; in 6.12 but not available on x86_64: 238; available but off in the variant: 12
 
 #### Modules not in 6.12
 
@@ -5352,7 +5352,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/net/rxrpc/af-rxrpc.ko` | `net/rxrpc/rxrpc.ko` | no |
 | `kernel/sound/firewire/snd-scs1x.ko` | `sound/firewire/oxfw/snd-oxfw.ko` | yes |
 
-#### Modules in 6.12, off in `ubuntu`
+#### Modules in 6.12, off in `ubuntu-legacy`
 
 | module | option(s) |
 |---|---|
@@ -5413,9 +5413,9 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/sunxi/sun4i-codec.ko` | `SND_SUN4I_CODEC` |
 
-#### Built-in options (y) of this kernel that are off in `ubuntu`
+#### Built-in options (y) of this kernel that are off in `ubuntu-legacy`
 
-`BCH_CONST_PARAMS`, `CMA`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FB_EFI`, `FB_SIMPLE`, `FB_VESA`, `GDB_SCRIPTS`, `HZ_250`, `IEEE802154_NL802154_EXPERIMENTAL`, `IMA_DEFAULT_HASH_SHA1`, `KERNEL_GZIP`, `NO_HZ_IDLE`, `TICK_CPU_ACCOUNTING`, `UBIFS_ATIME_SUPPORT`
+`BCH_CONST_PARAMS`, `CMA`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FB_SIMPLE`, `GDB_SCRIPTS`, `IEEE802154_NL802154_EXPERIMENTAL`, `IMA_DEFAULT_HASH_SHA1`, `KERNEL_GZIP`, `UBIFS_ATIME_SUPPORT`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (765)</summary>
 
@@ -6195,7 +6195,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 <details><summary>Compatibility options</summary>
 
-| option | 4.4.0-148-generic | `ubuntu` |
+| option | 4.4.0-148-generic | `ubuntu-legacy` |
 |---|---|---|
 | `DEVTMPFS` | y | y |
 | `DEVTMPFS_MOUNT` | y | y |
@@ -6225,7 +6225,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `USELIB` | y | y |
 | `SYSVIPC` | y | y |
 | `NR_CPUS` | 512 | 8192 |
-| `HZ` | 250 | 1000 |
+| `HZ` | 250 | 250 |
 | `PREEMPT_NONE` | n | n |
 | `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
@@ -6256,7 +6256,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `LSM` | – | "landlock,lockdown,yama,integrity,apparmor" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
-| `SECURITY_DMESG_RESTRICT` | n | y |
+| `SECURITY_DMESG_RESTRICT` | n | n |
 | `IP_NF_IPTABLES` | m | m |
 | `IP_NF_IPTABLES_LEGACY` | – | m |
 | `IP6_NF_IPTABLES` | m | m |
@@ -6286,7 +6286,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -6307,10 +6307,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `EFI_STUB` | y | y |
 | `EFI_VARS` | y | – ⚠ |
 | `EFIVAR_FS` | y | y |
-| `FB_EFI` | y | n ⚠ |
-| `FB_VESA` | y | n ⚠ |
+| `FB_EFI` | y | y |
+| `FB_VESA` | y | y |
 | `DRM_SIMPLEDRM` | – | y |
-| `SYSFB_SIMPLEFB` | – | y |
+| `SYSFB_SIMPLEFB` | – | n |
 | `DRM_FBDEV_EMULATION` | y | y |
 | `VT` | y | y |
 | `VT_CONSOLE` | y | y |

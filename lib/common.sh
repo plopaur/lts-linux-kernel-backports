@@ -105,7 +105,7 @@ use_baseline_gcc() {
     # also MMX/SSE/SSE2 for i686.
     above='SSE3|SSSE3|SSE4_1|SSE4_2|POPCNT|AVX|AVX2|BMI|BMI2|MOVBE'
     [ "$march" = i686 ] && above="MMX|SSE|SSE2|$above"
-    if echo | "$cc" -dM -E -x c - | grep -qE "^#define __($above)__ "; then
+    if grep -qE "^#define __($above)__ " <<<"$("$cc" -dM -E -x c - </dev/null)"; then
         die "$cc still targets a CPU above $march; refusing to build"
     fi
     log "compiler: $("$real" --version | head -n1); default -march=${default:-unknown}, building for -march=$march"

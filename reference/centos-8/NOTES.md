@@ -7,8 +7,8 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `el` (`configs/el.config`)
 
-- modules: 2646; in 6.12 and a module in the variant: 2501; built in: 36; in 6.12 but off in the variant: 16; **not in 6.12: 93**
-- options set (y/m): 4498; unknown in 6.12: 272; in 6.12 but not available on x86_64: 72; available but off in the variant: 29
+- modules: 2646; in 6.12 and a module in the variant: 2500; built in: 37; in 6.12 but off in the variant: 16; **not in 6.12: 93**
+- options set (y/m): 4498; unknown in 6.12: 272; in 6.12 but not available on x86_64: 72; available but off in the variant: 21
 
 #### Modules not in 6.12
 
@@ -175,7 +175,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 #### Built-in options (y) of this kernel that are off in `el`
 
-`ACPI_FPDT`, `AMIGA_PARTITION`, `ATH11K_DEBUG`, `ATH11K_TRACING`, `ATH9K_AHB`, `BNXT_HWMON`, `BPF_KPROBE_OVERRIDE`, `CAVIUM_PTP`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER`, `IOMMU_DEFAULT_PASSTHROUGH`, `IPMI_PANIC_EVENT`, `IPMI_PANIC_STRING`, `IR_SERIAL_TRANSMITTER`, `KARMA_PARTITION`, `LIRC`, `MACINTOSH_DRIVERS`, `MAC_EMUMOUSEBTN`, `MEDIA_SUBDRV_AUTOSELECT`, `MODULE_SIG_SHA256`, `RAID6_PQ_BENCHMARK`, `RT_GROUP_SCHED`, `SND_ES1968_RADIO`, `TYPEC_RT1711H`, `USB_CONN_GPIO`, `USB_FEW_INIT_RETRIES`, `USB_LED_TRIG`
+`ATH11K_DEBUG`, `ATH11K_TRACING`, `ATH9K_AHB`, `BPF_KPROBE_OVERRIDE`, `CAVIUM_PTP`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER`, `IOMMU_DEFAULT_PASSTHROUGH`, `IPMI_PANIC_EVENT`, `IPMI_PANIC_STRING`, `MACINTOSH_DRIVERS`, `MAC_EMUMOUSEBTN`, `MEDIA_SUBDRV_AUTOSELECT`, `MODULE_SIG_SHA256`, `RAID6_PQ_BENCHMARK`, `RT_GROUP_SCHED`, `TYPEC_RT1711H`, `USB_CONN_GPIO`, `USB_FEW_INIT_RETRIES`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (272)</summary>
 
@@ -550,7 +550,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -604,8 +604,8 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `el` (`configs/el.config`)
 
-- modules: 2741; in 6.12 and a module in the variant: 2604; built in: 34; in 6.12 but off in the variant: 16; **not in 6.12: 87**
-- options set (y/m): 4667; unknown in 6.12: 266; in 6.12 but not available on x86_64: 67; available but off in the variant: 29
+- modules: 2741; in 6.12 and a module in the variant: 2603; built in: 35; in 6.12 but off in the variant: 16; **not in 6.12: 87**
+- options set (y/m): 4667; unknown in 6.12: 266; in 6.12 but not available on x86_64: 67; available but off in the variant: 21
 
 #### Modules not in 6.12
 
@@ -759,7 +759,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 #### Built-in options (y) of this kernel that are off in `el`
 
-`ACPI_FPDT`, `AMIGA_PARTITION`, `ATH11K_DEBUG`, `ATH11K_TRACING`, `ATH9K_AHB`, `BNXT_HWMON`, `BPF_KPROBE_OVERRIDE`, `CAVIUM_PTP`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER`, `IOMMU_DEFAULT_PASSTHROUGH`, `IPMI_PANIC_EVENT`, `IPMI_PANIC_STRING`, `IR_SERIAL_TRANSMITTER`, `KARMA_PARTITION`, `LIRC`, `MACINTOSH_DRIVERS`, `MAC_EMUMOUSEBTN`, `MEDIA_SUBDRV_AUTOSELECT`, `MODULE_SIG_SHA256`, `RAID6_PQ_BENCHMARK`, `RT_GROUP_SCHED`, `SND_ES1968_RADIO`, `TYPEC_RT1711H`, `USB_CONN_GPIO`, `USB_FEW_INIT_RETRIES`, `USB_LED_TRIG`
+`ATH11K_DEBUG`, `ATH11K_TRACING`, `ATH9K_AHB`, `BPF_KPROBE_OVERRIDE`, `CAVIUM_PTP`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER`, `IOMMU_DEFAULT_PASSTHROUGH`, `IPMI_PANIC_EVENT`, `IPMI_PANIC_STRING`, `MACINTOSH_DRIVERS`, `MAC_EMUMOUSEBTN`, `MEDIA_SUBDRV_AUTOSELECT`, `MODULE_SIG_SHA256`, `RAID6_PQ_BENCHMARK`, `RT_GROUP_SCHED`, `TYPEC_RT1711H`, `USB_CONN_GPIO`, `USB_FEW_INIT_RETRIES`
 
 <details><summary>Options (y/m) that do not exist in 6.12 (266)</summary>
 
@@ -1128,7 +1128,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |

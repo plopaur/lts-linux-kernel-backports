@@ -7,7 +7,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `el` (`configs/el.config`)
 
-- modules: 2405; in 6.12 and a module in the variant: 2294; built in: 6; in 6.12 but off in the variant: 10; **not in 6.12: 95**
+- modules: 2405; in 6.12 and a module in the variant: 2293; built in: 7; in 6.12 but off in the variant: 10; **not in 6.12: 95**
 - options set (y/m): 4880; unknown in 6.12: 209; in 6.12 but not available on x86_64: 32; available but off in the variant: 2
 
 #### Modules not in 6.12
@@ -461,7 +461,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | n | n |
+| `NFSD_V2` | n | y |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
 | `FUSE_FS` | m | m |

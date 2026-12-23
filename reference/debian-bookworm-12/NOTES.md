@@ -8,7 +8,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
 - modules: 4136; in 6.12 and a module in the variant: 4044; built in: 18; in 6.12 but off in the variant: 8; **not in 6.12: 66**
-- options set (y/m): 6232; unknown in 6.12: 135; in 6.12 but not available on i386: 21; available but off in the variant: 2
+- options set (y/m): 6232; unknown in 6.12: 134; in 6.12 but not available on i386: 21; available but off in the variant: 2
 
 #### Modules not in 6.12
 
@@ -113,7 +113,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `DEBUG_INFO`, `DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (135)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (134)</summary>
 
 - `AIRO=m`
 - `AIRO_CS=m`
@@ -211,7 +211,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `RETPOLINE=y`
 - `RTL8192U=m`
 - `SCR24X=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_SMM665=m`
 - `SND_SOC_INTEL_APL=m`
 - `SND_SOC_INTEL_CFL=m`
@@ -348,7 +347,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | n | n |
+| `NFSD_V2` | n | y |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
 | `FUSE_FS` | m | m |
@@ -400,7 +399,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 Variant compared: `deb` (`configs/deb.config`)
 
 - modules: 4023; in 6.12 and a module in the variant: 3913; built in: 31; in 6.12 but off in the variant: 13; **not in 6.12: 66**
-- options set (y/m): 6271; unknown in 6.12: 146; in 6.12 but not available on x86_64: 27; available but off in the variant: 11
+- options set (y/m): 6271; unknown in 6.12: 145; in 6.12 but not available on x86_64: 27; available but off in the variant: 11
 
 #### Modules not in 6.12
 
@@ -510,7 +509,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 `DEBUG_INFO`, `DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT`, `KERNEL_XZ`, `KVM_WERROR`, `LEGACY_VSYSCALL_NONE`, `NETFILTER_XTABLES_COMPAT`, `X86_X32_ABI`, `ZRAM_DEF_COMP_LZORLE`, `ZSWAP_ZPOOL_DEFAULT_ZBUD`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (146)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (145)</summary>
 
 - `AIRO=m`
 - `AIRO_CS=m`
@@ -618,7 +617,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `RETPOLINE=y`
 - `RTL8192U=m`
 - `SCR24X=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_SMM665=m`
 - `SLS=y`
 - `SND_SOC_INTEL_APL=m`
@@ -758,7 +756,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | n | n |
+| `NFSD_V2` | n | y |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
 | `FUSE_FS` | m | y |
@@ -811,7 +809,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 Variant compared: `deb` (`configs/deb.config`)
 
 - modules: 4230; in 6.12 and a module in the variant: 4222; built in: 7; in 6.12 but off in the variant: 0; **not in 6.12: 1**
-- options set (y/m): 6698; unknown in 6.12: 4; in 6.12 but not available on x86_64: 8; available but off in the variant: 9
+- options set (y/m): 6698; unknown in 6.12: 3; in 6.12 but not available on x86_64: 8; available but off in the variant: 9
 
 #### Modules not in 6.12
 
@@ -826,11 +824,10 @@ distribution's own patches) after that version.
 
 `DEBUG_INFO`, `DEBUG_INFO_COMPRESSED_NONE`, `DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT`, `LEGACY_VSYSCALL_NONE`, `MODULE_COMPRESS`, `MODULE_COMPRESS_ALL`, `MODULE_COMPRESS_XZ`, `MODULE_DECOMPRESS`, `X86_X32_ABI`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (4)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (3)</summary>
 
 - `INTEL_IOMMU_DEFAULT_ON_INTGPU_OFF=y`
 - `LOCK_DOWN_IN_EFI_SECURE_BOOT=y`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `X86_X32_DISABLED=y`
 
 </details>
@@ -930,7 +927,7 @@ distribution's own patches) after that version.
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | n | n |
+| `NFSD_V2` | n | y |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
 | `FUSE_FS` | y | y |

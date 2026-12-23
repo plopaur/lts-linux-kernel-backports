@@ -5,10 +5,10 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 ### 5.4.0-216-generic (x86_64)
 
-Variant compared: `ubuntu` (`configs/ubuntu.config`)
+Variant compared: `ubuntu-legacy` (`configs/ubuntu-legacy.config`)
 
 - modules: 5494; in 6.12 and a module in the variant: 5150; built in: 31; in 6.12 but off in the variant: 40; **not in 6.12: 273**
-- options set (y/m): 7854; unknown in 6.12: 484; in 6.12 but not available on x86_64: 137; available but off in the variant: 16
+- options set (y/m): 7854; unknown in 6.12: 483; in 6.12 but not available on x86_64: 137; available but off in the variant: 11
 
 #### Modules not in 6.12
 
@@ -346,7 +346,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/net/netfilter/nft_objref.ko` | `net/netfilter/nf_tables.ko` | no |
 | `kernel/net/tipc/diag.ko` | `net/tipc/tipc_diag.ko` | no |
 
-#### Modules in 6.12, off in `ubuntu`
+#### Modules in 6.12, off in `ubuntu-legacy`
 
 | module | option(s) |
 |---|---|
@@ -391,11 +391,11 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
-#### Built-in options (y) of this kernel that are off in `ubuntu`
+#### Built-in options (y) of this kernel that are off in `ubuntu-legacy`
 
-`CMA`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FB_EFI`, `FB_SIMPLE`, `FB_VESA`, `GDB_SCRIPTS`, `HZ_250`, `IMA_DEFAULT_HASH_SHA1`, `INIT_STACK_NONE`, `KERNEL_LZ4`, `NO_HZ_IDLE`, `TICK_CPU_ACCOUNTING`, `VIDEO_ADV7511_CEC`
+`CMA`, `CPU_FREQ_DEFAULT_GOV_PERFORMANCE`, `DEBUG_INFO`, `DEBUG_INFO_DWARF4`, `FB_SIMPLE`, `GDB_SCRIPTS`, `IMA_DEFAULT_HASH_SHA1`, `INIT_STACK_NONE`, `KERNEL_LZ4`, `VIDEO_ADV7511_CEC`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (484)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (483)</summary>
 
 - `64BIT_TIME=y`
 - `88EU_AP_MODE=y`
@@ -728,7 +728,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SCR24X=m`
 - `SCSI_DPT_I2O=m`
 - `SCSI_GDTH=m`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_ADM1021=m`
 - `SENSORS_AHC1EC0_HWMON=m`
 - `SENSORS_MAX6642=m`
@@ -892,7 +891,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 <details><summary>Compatibility options</summary>
 
-| option | 5.4.0-216-generic | `ubuntu` |
+| option | 5.4.0-216-generic | `ubuntu-legacy` |
 |---|---|---|
 | `DEVTMPFS` | y | y |
 | `DEVTMPFS_MOUNT` | y | y |
@@ -921,7 +920,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `USELIB` | y | y |
 | `SYSVIPC` | y | y |
 | `NR_CPUS` | 8192 | 8192 |
-| `HZ` | 250 | 1000 |
+| `HZ` | 250 | 250 |
 | `PREEMPT_NONE` | n | n |
 | `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
@@ -952,7 +951,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `LSM` | "lockdown,yama,integrity,apparmor" | "landlock,lockdown,yama,integrity,apparmor" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
-| `SECURITY_DMESG_RESTRICT` | n | y |
+| `SECURITY_DMESG_RESTRICT` | n | n |
 | `IP_NF_IPTABLES` | m | m |
 | `IP_NF_IPTABLES_LEGACY` | – | m |
 | `IP6_NF_IPTABLES` | m | m |
@@ -982,7 +981,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | – | n |
+| `NFSD_V2` | – | y |
 | `NFSD_V3` | y | – ⚠ |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
@@ -1003,10 +1002,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `EFI_STUB` | y | y |
 | `EFI_VARS` | y | – ⚠ |
 | `EFIVAR_FS` | y | y |
-| `FB_EFI` | y | n ⚠ |
-| `FB_VESA` | y | n ⚠ |
+| `FB_EFI` | y | y |
+| `FB_VESA` | y | y |
 | `DRM_SIMPLEDRM` | – | y |
-| `SYSFB_SIMPLEFB` | – | y |
+| `SYSFB_SIMPLEFB` | – | n |
 | `DRM_FBDEV_EMULATION` | y | y |
 | `VT` | y | y |
 | `VT_CONSOLE` | y | y |
@@ -1034,10 +1033,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 ### 5.15.0-139-generic (x86_64)
 
-Variant compared: `ubuntu` (`configs/ubuntu.config`)
+Variant compared: `ubuntu-legacy` (`configs/ubuntu-legacy.config`)
 
 - modules: 6037; in 6.12 and a module in the variant: 5778; built in: 25; in 6.12 but off in the variant: 36; **not in 6.12: 198**
-- options set (y/m): 8631; unknown in 6.12: 334; in 6.12 but not available on x86_64: 88; available but off in the variant: 18
+- options set (y/m): 8631; unknown in 6.12: 333; in 6.12 but not available on x86_64: 88; available but off in the variant: 10
 
 #### Modules not in 6.12
 
@@ -1279,7 +1278,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/net/netfilter/nft_objref.ko` | `net/netfilter/nf_tables.ko` | no |
 | `kernel/net/tipc/diag.ko` | `net/tipc/tipc_diag.ko` | no |
 
-#### Modules in 6.12, off in `ubuntu`
+#### Modules in 6.12, off in `ubuntu-legacy`
 
 | module | option(s) |
 |---|---|
@@ -1320,11 +1319,11 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/sound/soc/intel/common/snd-soc-sst-dsp.ko` | `SND_SOC_INTEL_SST` |
 | `kernel/sound/soc/intel/common/snd-soc-sst-ipc.ko` | `SND_SOC_INTEL_SST` |
 
-#### Built-in options (y) of this kernel that are off in `ubuntu`
+#### Built-in options (y) of this kernel that are off in `ubuntu-legacy`
 
-`DEBUG_INFO`, `DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT`, `FB_EFI`, `FB_VESA`, `GDB_SCRIPTS`, `HZ_250`, `IMA_DEFAULT_HASH_SHA1`, `INIT_STACK_NONE`, `INTEL_ATOMISP`, `NFSD_V2`, `NFSD_V2_ACL`, `NF_FLOW_TABLE_PROCFS`, `NO_HZ_IDLE`, `NUMA_EMU`, `TICK_CPU_ACCOUNTING`, `VIDEO_ADV7511_CEC`
+`DEBUG_INFO`, `DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT`, `GDB_SCRIPTS`, `IMA_DEFAULT_HASH_SHA1`, `INIT_STACK_NONE`, `INTEL_ATOMISP`, `NUMA_EMU`, `VIDEO_ADV7511_CEC`
 
-<details><summary>Options (y/m) that do not exist in 6.12 (334)</summary>
+<details><summary>Options (y/m) that do not exist in 6.12 (333)</summary>
 
 - `88EU_AP_MODE=y`
 - `AAEON_IWMI_WDT=m`
@@ -1564,7 +1563,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 - `SCR24X=m`
 - `SCSI_DPT_I2O=m`
 - `SCSI_UFS_HPB=y`
-- `SECURITY_PERF_EVENTS_RESTRICT=y`
 - `SENSORS_AAEON=m`
 - `SENSORS_ADM1021=m`
 - `SENSORS_MAX6642=m`
@@ -1671,7 +1669,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 <details><summary>Compatibility options</summary>
 
-| option | 5.15.0-139-generic | `ubuntu` |
+| option | 5.15.0-139-generic | `ubuntu-legacy` |
 |---|---|---|
 | `DEVTMPFS` | y | y |
 | `DEVTMPFS_MOUNT` | y | y |
@@ -1703,7 +1701,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `USELIB` | y | y |
 | `SYSVIPC` | y | y |
 | `NR_CPUS` | 8192 | 8192 |
-| `HZ` | 250 | 1000 |
+| `HZ` | 250 | 250 |
 | `PREEMPT_NONE` | n | n |
 | `PREEMPT_VOLUNTARY` | y | y |
 | `PREEMPT` | n | n |
@@ -1734,7 +1732,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `LSM` | "landlock,lockdown,yama,integrity,apparmor" | "landlock,lockdown,yama,integrity,apparmor" |
 | `AUDIT` | y | y |
 | `SECURITY_YAMA` | y | y |
-| `SECURITY_DMESG_RESTRICT` | n | y |
+| `SECURITY_DMESG_RESTRICT` | n | n |
 | `IP_NF_IPTABLES` | m | m |
 | `IP_NF_IPTABLES_LEGACY` | – | m |
 | `IP6_NF_IPTABLES` | m | m |
@@ -1764,7 +1762,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `NFS_V4_1` | y | y |
 | `NFS_V4_2` | y | y |
 | `NFSD` | m | m |
-| `NFSD_V2` | y | n ⚠ |
+| `NFSD_V2` | y | y |
 | `NFSD_V4` | y | y |
 | `CIFS` | m | m |
 | `FUSE_FS` | y | y |
@@ -1784,10 +1782,10 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `EFI_STUB` | y | y |
 | `EFI_VARS` | y | – ⚠ |
 | `EFIVAR_FS` | y | y |
-| `FB_EFI` | y | n ⚠ |
-| `FB_VESA` | y | n ⚠ |
+| `FB_EFI` | y | y |
+| `FB_VESA` | y | y |
 | `DRM_SIMPLEDRM` | m | y |
-| `SYSFB_SIMPLEFB` | n | y |
+| `SYSFB_SIMPLEFB` | n | n |
 | `DRM_FBDEV_EMULATION` | y | y |
 | `VT` | y | y |
 | `VT_CONSOLE` | y | y |
