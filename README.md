@@ -1,11 +1,44 @@
 # lts-linux-kernel-backports
 
-Build the latest longterm (LTS) Linux kernel and package it so it installs and
-boots on older Debian, Ubuntu and RHEL-family releases, including ones whose
-own kernels are long out of support: Debian 7-12, Ubuntu 14.04-24.04, CentOS 7,
-CentOS 8 / Stream 8 and CentOS Stream 9.
+[![Latest release](https://img.shields.io/github/v/release/plopaur/lts-linux-kernel-backports?label=release)](https://github.com/plopaur/lts-linux-kernel-backports/releases/latest)
+[![Build](https://github.com/plopaur/lts-linux-kernel-backports/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/plopaur/lts-linux-kernel-backports/actions/workflows/build.yml)
+
+**Linux 6.12 LTS for old Debian, Ubuntu and CentOS releases**: ready-built
+`.deb` and `.rpm` packages of the current longterm kernel, also for releases
+whose own kernels are long out of support.
+
+```console
+$ . /etc/os-release; echo "$PRETTY_NAME"; uname -sr
+Debian GNU/Linux 7 (wheezy)
+Linux 6.12.121-plopaur-lts-deb
+```
+
+|              | Debian | Ubuntu                                   | CentOS                         |
+|--------------|--------|------------------------------------------|--------------------------------|
+| 64-bit       | 7-12   | 14.04, 16.04, 18.04, 20.04, 22.04, 24.04 | 7, 8 / Stream 8, Stream 9      |
+| 32-bit (PAE) | 7-12   | 14.04, 16.04, 18.04                      | -                              |
+
+- **Current fixes:** a new 6.12.x from kernel.org is built, tested and
+  released automatically.
+- **Easy to undo:** the kernel is installed next to the distribution's own,
+  which stays in the boot menu as fallback.
+- **Familiar:** the configs are the distributions' own, carried over to 6.12,
+  plus the guest drivers of all common hypervisors.
+- **Tested:** CI boots each release with the userspace of every distro above.
+- **Verifiable:** unmodified kernel code, public builds, signed provenance; see
+  [Can I trust these kernels?](#can-i-trust-these-kernels)
+
+It is a stopgap until you can migrate, [not a replacement for migration](#why).
+
+**[Download](https://github.com/plopaur/lts-linux-kernel-backports/releases/latest)** ·
+**[Install](#installing)** ·
+**[Report a test](https://github.com/plopaur/lts-linux-kernel-backports/issues/new?template=test-report.yml)**
+
+<details>
+<summary>Contents</summary>
 
 - [Why](#why)
+- [Can I trust these kernels?](#can-i-trust-these-kernels)
 - [Installing](#installing): [space in /boot](#space-in-boot),
   [checking the downloads](#checking-the-downloads),
   [headers and external modules](#headers-and-external-modules),
@@ -14,6 +47,8 @@ CentOS 8 / Stream 8 and CentOS Stream 9.
 - [Distros and tests](#distros-and-tests)
 - [Variants](#variants)
 - [Development](#development): building, configs, tests and releases
+
+</details>
 
 ## Why
 
@@ -32,6 +67,32 @@ The distribution vendor does not support a foreign kernel, external modules
 (DKMS, proprietary drivers) may not build for it, and it is not signed for
 [Secure Boot](#secure-boot). Test each kernel on a non-critical system first
 and keep the distribution's own kernel installed as a fallback.
+
+## Can I trust these kernels?
+
+A kernel from a stranger deserves suspicion. What you can check yourself:
+
+- **The source is kernel.org's.** The build downloads the release tarball and
+  stops unless it is signed by a kernel.org release key
+  ([`lib/fetch.sh`](lib/fetch.sh)). The kernel code is not patched. Only the
+  packaging scripts in `scripts/package` are, e.g. for the check for
+  [space in /boot](#space-in-boot) ([`lib/deb.sh`](lib/deb.sh),
+  [`lib/rpm.sh`](lib/rpm.sh)). The same tarball is attached to each release.
+- **The builds are public.** GitHub Actions builds the released packages from this
+  repository, with [public logs](https://github.com/plopaur/lts-linux-kernel-backports/actions/workflows/build.yml).
+  A signed attestation ties each file to the commit and the run that built it:
+  `gh attestation verify <file> --repo plopaur/lts-linux-kernel-backports`.
+- **The configs can be compared.** The distributions' original configs are in
+  [`reference/`](reference/README.md), next to a script that compares them;
+  [Kernel configs](docs/CONFIGS.md) describes every step from there to
+  `configs/`.
+- **You can build it yourself**, with the same script as CI: `./build.sh`, see
+  [Building](docs/BUILDING.md).
+
+What you should know as well: this is a one-person project without warranty.
+CI shows that a distro boots, not that your workload runs. The reports from real
+use so far are all from the maintainer and from VMware, see
+[Distros and tests](#distros-and-tests); reports from other systems help most.
 
 ## Installing
 
@@ -221,7 +282,8 @@ whether it works or not.
 Every release is also checked by CI before it is published, for every distro
 in the table: the packages are built with the distro's compatibility checks,
 the kernel boots in QEMU on the oldest supported CPU, and the distro's own
-userspace boots with it. A release is published only when all of this passes
+userspace boots with it. If one of these fails, there is no release; a distro
+whose image or mirror cannot be reached is skipped, with a warning in the run
 (see [Testing](docs/TESTING.md)). This shows that a distro boots
 with the kernel, not that it works in real use.
 
