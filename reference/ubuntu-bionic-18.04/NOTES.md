@@ -7,7 +7,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 5269; in 6.12 and a module in the variant: 4770; built in: 45; in 6.12 but off in the variant: 62; **not in 6.12: 392**
+- modules: 5269; in 6.12 and a module in the variant: 4772; built in: 44; in 6.12 but off in the variant: 61; **not in 6.12: 392**
 - options set (y/m): 7402; unknown in 6.12: 716; in 6.12 but not available on i386: 208; available but off in the variant: 232
 
 #### Modules not in 6.12
@@ -540,7 +540,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/leds/leds-lp8501.ko` | `LEDS_LP8501` |
 | `kernel/drivers/leds/leds-lp8860.ko` | `LEDS_LP8860` |
 | `kernel/drivers/mfd/ti_am335x_tscadc.ko` | `MFD_TI_AM335X_TSCADC` |
-| `kernel/drivers/mtd/nand/gpio.ko` (now `drivers/soc/fsl/qe/gpio.ko`) | `QE_GPIO` |
 | `kernel/drivers/pci/xen-pcifront.ko` | `XEN_PCIDEV_FRONTEND` |
 | `kernel/drivers/regulator/anatop-regulator.ko` | `REGULATOR_ANATOP` |
 | `kernel/drivers/regulator/da9063-regulator.ko` | `REGULATOR_DA9063` |
@@ -2465,7 +2464,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
-- modules: 5164; in 6.12 and a module in the variant: 4686; built in: 37; in 6.12 but off in the variant: 44; **not in 6.12: 397**
+- modules: 5164; in 6.12 and a module in the variant: 4688; built in: 36; in 6.12 but off in the variant: 43; **not in 6.12: 397**
 - options set (y/m): 7335; unknown in 6.12: 711; in 6.12 but not available on x86_64: 186; available but off in the variant: 15
 
 #### Modules not in 6.12
@@ -3005,7 +3004,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/leds/leds-lp8501.ko` | `LEDS_LP8501` |
 | `kernel/drivers/leds/leds-lp8860.ko` | `LEDS_LP8860` |
 | `kernel/drivers/mfd/ti_am335x_tscadc.ko` | `MFD_TI_AM335X_TSCADC` |
-| `kernel/drivers/mtd/nand/gpio.ko` (now `drivers/soc/fsl/qe/gpio.ko`) | `QE_GPIO` |
 | `kernel/drivers/net/sb1000.ko` | `NET_SB1000` |
 | `kernel/drivers/regulator/anatop-regulator.ko` | `REGULATOR_ANATOP` |
 | `kernel/drivers/regulator/da9063-regulator.ko` | `REGULATOR_DA9063` |

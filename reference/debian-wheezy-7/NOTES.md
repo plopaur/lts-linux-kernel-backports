@@ -385,7 +385,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/block/cciss.ko` | `drivers/scsi/hpsa.ko` | yes |
 | `kernel/drivers/block/paride/paride.ko` | `drivers/ata/pata_parport/pata_parport.ko` | yes |
 | `kernel/drivers/char/i8k.ko` | `drivers/hwmon/dell-smm-hwmon.ko` | yes |
-| `kernel/drivers/char/tpm/tpm_bios.ko` | `drivers/firmware/efi/tpm.ko` | no |
+| `kernel/drivers/char/tpm/tpm_bios.ko` | `drivers/char/tpm/tpm.ko` | no |
 | `kernel/drivers/hid/hid-wacom.ko` | `drivers/hid/wacom.ko` | no |
 | `kernel/drivers/hwmon/adm1021.ko` | `drivers/hwmon/lm90.ko` | no |
 | `kernel/drivers/hwmon/ads1015.ko` | `drivers/iio/adc/ti-ads1015.ko` | no |
@@ -1612,7 +1612,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/block/cciss.ko` | `drivers/scsi/hpsa.ko` | yes |
 | `kernel/drivers/block/paride/paride.ko` | `drivers/ata/pata_parport/pata_parport.ko` | yes |
 | `kernel/drivers/char/i8k.ko` | `drivers/hwmon/dell-smm-hwmon.ko` | yes |
-| `kernel/drivers/char/tpm/tpm_bios.ko` | `drivers/firmware/efi/tpm.ko` | no |
+| `kernel/drivers/char/tpm/tpm_bios.ko` | `drivers/char/tpm/tpm.ko` | no |
 | `kernel/drivers/edac/amd64_edac_mod.ko` | `drivers/edac/amd64_edac.ko` | no |
 | `kernel/drivers/hid/hid-wacom.ko` | `drivers/hid/wacom.ko` | no |
 | `kernel/drivers/hwmon/adm1021.ko` | `drivers/hwmon/lm90.ko` | no |

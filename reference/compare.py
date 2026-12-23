@@ -70,6 +70,14 @@ def parse_config(path):
     return d
 
 
+def walk(top):
+    """os.walk in a fixed order: the file system's own order differs between
+    machines, and with it which of two equal names would be found first."""
+    for dp, dns, fns in os.walk(top):
+        dns.sort()
+        yield dp, dns, sorted(fns)
+
+
 def kbuild_map(src):
     """module path (e.g. drivers/net/foo.ko) -> set of gating symbols."""
     skip = {'tools', 'Documentation', 'scripts', 'usr'}
@@ -79,7 +87,7 @@ def kbuild_map(src):
     asg_re = re.compile(r'^\s*([A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*?)-(\$[({].*?[)}]+|y|m)\s*[:+]?=\s*(.*)$')
     sym_re = re.compile(r'CONFIG_(\w+)')
     gate, entries = {}, []
-    for dp, dns, fns in os.walk(src):
+    for dp, dns, fns in walk(src):
         rel = os.path.relpath(dp, src)
         if rel.split(os.sep)[0] in skip:
             dns[:] = []
@@ -135,7 +143,7 @@ def kbuild_map(src):
 
 def kconfig_symbols(src):
     syms = set()
-    for dp, dns, fns in os.walk(src):
+    for dp, dns, fns in walk(src):
         if os.path.relpath(dp, src).split(os.sep)[0] in ('Documentation', 'tools'):
             dns[:] = []
             continue
@@ -214,11 +222,11 @@ def reference_distros():
 
 def scan_lastseen(distros):
     for distro in distros:
-        for arch in os.listdir(os.path.join(REF, distro)):
+        for arch in sorted(os.listdir(os.path.join(REF, distro)), reverse=True):   # x86_64 first
             d = os.path.join(REF, distro, arch)
             if not os.path.isdir(d):
                 continue
-            for f in os.listdir(d):
+            for f in sorted(os.listdir(d)):
                 if not (f.startswith('modules-') and f.endswith('.txt')):
                     continue
                 krel = f[len('modules-'):-len('.txt')]
@@ -245,15 +253,15 @@ def variant_arch(variant):
 RENAMED = {}
 SERIES = []      # the new series as [major, minor, 999], for comparisons with LASTSEEN
 LASTSEEN = {}    # module name -> (version tuple, "distro release") of the newest reference kernel with it
-ALIASES = {}     # old module name still accepted by modprobe -> module
+ALIASES = {}     # old module name still accepted by modprobe -> modules
 COMPOSITE = {}   # object path without .o -> composite module path without .ko
 
 
 def module_aliases(src, kmap):
-    """MODULE_ALIAS(_CRYPTO|_FS) names in the new series -> module path."""
+    """MODULE_ALIAS(_CRYPTO|_FS) names in the new series -> module paths."""
     alias_re = re.compile(r'MODULE_ALIAS(?:_CRYPTO|_FS)?\("([A-Za-z0-9_-]+)"\)')
-    out = {}
-    for dp, dns, fns in os.walk(src):
+    out = defaultdict(list)
+    for dp, dns, fns in walk(src):
         rel = os.path.relpath(dp, src)
         top = rel.split(os.sep)
         if top[0] in ('tools', 'Documentation', 'samples', 'scripts') or \
@@ -272,8 +280,20 @@ def module_aliases(src, kmap):
             if not mod or mod + '.ko' not in kmap:
                 continue
             for n in names:
-                out.setdefault(norm(n), mod + '.ko')
+                out[norm(n)].append(mod + '.ko')
     return out
+
+
+def closest(rel, cands):
+    """Of several modules with the same file name the one that shares the most
+    leading directories with rel: drivers/media/cec/cec.ko is now
+    drivers/media/cec/core/cec.ko, not drivers/ras/cec.ko."""
+    dirs = rel.split('/')[:-1]
+
+    def rank(cand):
+        shared = os.path.commonprefix([dirs, cand.split('/')[:-1]])
+        return -len(shared), cand
+    return min(cands, key=rank)
 
 
 def module_symbols(path, kmap, byname):
@@ -290,9 +310,9 @@ def module_symbols(path, kmap, byname):
         cands = [c for c in byname.get(base + '.ko', []) if c.split('/')[0] == top] \
             or byname.get(RENAMED.get(base, '') + '.ko', [])
         if cands:
-            moved = cands[0]
+            moved = closest(rel, cands)
         elif base in ALIASES:
-            moved = ALIASES[base]
+            moved = closest(rel, ALIASES[base])
         if moved:
             syms = kmap[moved]
     return rel, syms or set(), moved
@@ -394,7 +414,7 @@ def analyse(args, distro, arch, krel, kmap, byname, ksyms, removed, series):
         L.append(f'| module | in {series} | old name is an alias |\n|---|---|---|')
         for p, moved in renamed:
             old = norm(os.path.basename(p)[:-3])
-            L.append(f'| `{p}` | `{moved}` | {"yes" if ALIASES.get(old) == moved else "no"} |')
+            L.append(f'| `{p}` | `{moved}` | {"yes" if moved in ALIASES.get(old, ()) else "no"} |')
         L.append('')
     if off:
         L.append(f'#### Modules in {series}, off in `{variant}`\n')

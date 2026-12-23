@@ -7,7 +7,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 4093; in 6.12 and a module in the variant: 3519; built in: 38; in 6.12 but off in the variant: 69; **not in 6.12: 467**
+- modules: 4093; in 6.12 and a module in the variant: 3520; built in: 38; in 6.12 but off in the variant: 68; **not in 6.12: 467**
 - options set (y/m): 5769; unknown in 6.12: 834; in 6.12 but not available on i386: 189; available but off in the variant: 163
 
 #### Modules not in 6.12
@@ -640,7 +640,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/mtd/maps/sc520cdp.ko` | `MTD_SC520CDP` |
 | `kernel/drivers/mtd/maps/ts5500_flash.ko` | `MTD_TS5500` |
 | `kernel/drivers/mtd/nand/denali_dt.ko` (now `drivers/mtd/nand/raw/denali_dt.ko`) | `MTD_NAND_DENALI_DT` |
-| `kernel/drivers/mtd/nand/gpio.ko` (now `drivers/soc/fsl/qe/gpio.ko`) | `QE_GPIO` |
 | `kernel/drivers/net/ethernet/apm/xgene/xgene-enet.ko` | `NET_XGENE` |
 | `kernel/drivers/net/ethernet/calxeda/xgmac.ko` | `NET_CALXEDA_XGMAC` |
 | `kernel/drivers/net/ethernet/renesas/sh_eth.ko` | `SH_ETH` |
@@ -1662,7 +1661,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 4757; in 6.12 and a module in the variant: 4226; built in: 45; in 6.12 but off in the variant: 70; **not in 6.12: 416**
+- modules: 4757; in 6.12 and a module in the variant: 4227; built in: 45; in 6.12 but off in the variant: 69; **not in 6.12: 416**
 - options set (y/m): 6635; unknown in 6.12: 789; in 6.12 but not available on i386: 201; available but off in the variant: 192
 
 #### Modules not in 6.12
@@ -2236,7 +2235,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/mfd/ti_am335x_tscadc.ko` | `MFD_TI_AM335X_TSCADC` |
 | `kernel/drivers/mfd/tps65218.ko` | `MFD_TPS65218` |
 | `kernel/drivers/mtd/nand/denali_dt.ko` (now `drivers/mtd/nand/raw/denali_dt.ko`) | `MTD_NAND_DENALI_DT` |
-| `kernel/drivers/mtd/nand/gpio.ko` (now `drivers/soc/fsl/qe/gpio.ko`) | `QE_GPIO` |
 | `kernel/drivers/mtd/nand/hisi504_nand.ko` (now `drivers/mtd/nand/raw/hisi504_nand.ko`) | `MTD_NAND_HISI504` |
 | `kernel/drivers/net/phy/mdio-xgene.ko` (now `drivers/net/mdio/mdio-xgene.ko`) | `MDIO_XGENE` |
 | `kernel/drivers/net/wireless/ti/wlcore/wlcore_spi.ko` | `WLCORE_SPI` |
@@ -3220,7 +3218,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
-- modules: 3944; in 6.12 and a module in the variant: 3378; built in: 43; in 6.12 but off in the variant: 86; **not in 6.12: 437**
+- modules: 3944; in 6.12 and a module in the variant: 3379; built in: 43; in 6.12 but off in the variant: 85; **not in 6.12: 437**
 - options set (y/m): 5615; unknown in 6.12: 798; in 6.12 but not available on x86_64: 247; available but off in the variant: 22
 
 #### Modules not in 6.12
@@ -3835,7 +3833,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/mtd/maps/sc520cdp.ko` | `MTD_SC520CDP` |
 | `kernel/drivers/mtd/maps/ts5500_flash.ko` | `MTD_TS5500` |
 | `kernel/drivers/mtd/nand/denali_dt.ko` (now `drivers/mtd/nand/raw/denali_dt.ko`) | `MTD_NAND_DENALI_DT` |
-| `kernel/drivers/mtd/nand/gpio.ko` (now `drivers/soc/fsl/qe/gpio.ko`) | `QE_GPIO` |
 | `kernel/drivers/net/ethernet/apm/xgene/xgene-enet.ko` | `NET_XGENE` |
 | `kernel/drivers/net/ethernet/calxeda/xgmac.ko` | `NET_CALXEDA_XGMAC` |
 | `kernel/drivers/net/ethernet/oki-semi/pch_gbe/pch_gbe.ko` | `PCH_GBE` |
@@ -4831,7 +4828,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
-- modules: 4612; in 6.12 and a module in the variant: 4107; built in: 49; in 6.12 but off in the variant: 57; **not in 6.12: 399**
+- modules: 4612; in 6.12 and a module in the variant: 4108; built in: 49; in 6.12 but off in the variant: 56; **not in 6.12: 399**
 - options set (y/m): 6500; unknown in 6.12: 765; in 6.12 but not available on x86_64: 238; available but off in the variant: 17
 
 #### Modules not in 6.12
@@ -5388,7 +5385,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/mfd/ti_am335x_tscadc.ko` | `MFD_TI_AM335X_TSCADC` |
 | `kernel/drivers/mfd/tps65218.ko` | `MFD_TPS65218` |
 | `kernel/drivers/mtd/nand/denali_dt.ko` (now `drivers/mtd/nand/raw/denali_dt.ko`) | `MTD_NAND_DENALI_DT` |
-| `kernel/drivers/mtd/nand/gpio.ko` (now `drivers/soc/fsl/qe/gpio.ko`) | `QE_GPIO` |
 | `kernel/drivers/mtd/nand/hisi504_nand.ko` (now `drivers/mtd/nand/raw/hisi504_nand.ko`) | `MTD_NAND_HISI504` |
 | `kernel/drivers/net/phy/mdio-octeon.ko` (now `drivers/net/mdio/mdio-octeon.ko`) | `MDIO_OCTEON` |
 | `kernel/drivers/net/phy/mdio-xgene.ko` (now `drivers/net/mdio/mdio-xgene.ko`) | `MDIO_XGENE` |

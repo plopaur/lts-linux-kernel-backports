@@ -7,7 +7,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 4756; in 6.12 and a module in the variant: 4228; built in: 45; in 6.12 but off in the variant: 70; **not in 6.12: 413**
+- modules: 4756; in 6.12 and a module in the variant: 4229; built in: 45; in 6.12 but off in the variant: 69; **not in 6.12: 413**
 - options set (y/m): 6637; unknown in 6.12: 784; in 6.12 but not available on i386: 201; available but off in the variant: 192
 
 #### Modules not in 6.12
@@ -578,7 +578,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/mfd/ti_am335x_tscadc.ko` | `MFD_TI_AM335X_TSCADC` |
 | `kernel/drivers/mfd/tps65218.ko` | `MFD_TPS65218` |
 | `kernel/drivers/mtd/nand/denali_dt.ko` (now `drivers/mtd/nand/raw/denali_dt.ko`) | `MTD_NAND_DENALI_DT` |
-| `kernel/drivers/mtd/nand/gpio.ko` (now `drivers/soc/fsl/qe/gpio.ko`) | `QE_GPIO` |
 | `kernel/drivers/mtd/nand/hisi504_nand.ko` (now `drivers/mtd/nand/raw/hisi504_nand.ko`) | `MTD_NAND_HISI504` |
 | `kernel/drivers/net/phy/mdio-xgene.ko` (now `drivers/net/mdio/mdio-xgene.ko`) | `MDIO_XGENE` |
 | `kernel/drivers/net/wireless/ti/wlcore/wlcore_spi.ko` | `WLCORE_SPI` |
@@ -1557,7 +1556,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 5272; in 6.12 and a module in the variant: 4770; built in: 45; in 6.12 but off in the variant: 62; **not in 6.12: 395**
+- modules: 5272; in 6.12 and a module in the variant: 4772; built in: 44; in 6.12 but off in the variant: 61; **not in 6.12: 395**
 - options set (y/m): 7399; unknown in 6.12: 717; in 6.12 but not available on i386: 208; available but off in the variant: 231
 
 #### Modules not in 6.12
@@ -2093,7 +2092,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/leds/leds-lp8501.ko` | `LEDS_LP8501` |
 | `kernel/drivers/leds/leds-lp8860.ko` | `LEDS_LP8860` |
 | `kernel/drivers/mfd/ti_am335x_tscadc.ko` | `MFD_TI_AM335X_TSCADC` |
-| `kernel/drivers/mtd/nand/gpio.ko` (now `drivers/soc/fsl/qe/gpio.ko`) | `QE_GPIO` |
 | `kernel/drivers/pci/xen-pcifront.ko` | `XEN_PCIDEV_FRONTEND` |
 | `kernel/drivers/regulator/anatop-regulator.ko` | `REGULATOR_ANATOP` |
 | `kernel/drivers/regulator/da9063-regulator.ko` | `REGULATOR_DA9063` |
@@ -3000,7 +2998,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
-- modules: 4620; in 6.12 and a module in the variant: 4109; built in: 49; in 6.12 but off in the variant: 57; **not in 6.12: 405**
+- modules: 4620; in 6.12 and a module in the variant: 4110; built in: 49; in 6.12 but off in the variant: 56; **not in 6.12: 405**
 - options set (y/m): 6503; unknown in 6.12: 761; in 6.12 but not available on x86_64: 238; available but off in the variant: 17
 
 #### Modules not in 6.12
@@ -3563,7 +3561,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/mfd/ti_am335x_tscadc.ko` | `MFD_TI_AM335X_TSCADC` |
 | `kernel/drivers/mfd/tps65218.ko` | `MFD_TPS65218` |
 | `kernel/drivers/mtd/nand/denali_dt.ko` (now `drivers/mtd/nand/raw/denali_dt.ko`) | `MTD_NAND_DENALI_DT` |
-| `kernel/drivers/mtd/nand/gpio.ko` (now `drivers/soc/fsl/qe/gpio.ko`) | `QE_GPIO` |
 | `kernel/drivers/mtd/nand/hisi504_nand.ko` (now `drivers/mtd/nand/raw/hisi504_nand.ko`) | `MTD_NAND_HISI504` |
 | `kernel/drivers/net/phy/mdio-octeon.ko` (now `drivers/net/mdio/mdio-octeon.ko`) | `MDIO_OCTEON` |
 | `kernel/drivers/net/phy/mdio-xgene.ko` (now `drivers/net/mdio/mdio-xgene.ko`) | `MDIO_XGENE` |
@@ -4515,7 +4512,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `ubuntu` (`configs/ubuntu.config`)
 
-- modules: 5167; in 6.12 and a module in the variant: 4686; built in: 37; in 6.12 but off in the variant: 44; **not in 6.12: 400**
+- modules: 5167; in 6.12 and a module in the variant: 4688; built in: 36; in 6.12 but off in the variant: 43; **not in 6.12: 400**
 - options set (y/m): 7333; unknown in 6.12: 712; in 6.12 but not available on x86_64: 186; available but off in the variant: 15
 
 #### Modules not in 6.12
@@ -5058,7 +5055,6 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/leds/leds-lp8501.ko` | `LEDS_LP8501` |
 | `kernel/drivers/leds/leds-lp8860.ko` | `LEDS_LP8860` |
 | `kernel/drivers/mfd/ti_am335x_tscadc.ko` | `MFD_TI_AM335X_TSCADC` |
-| `kernel/drivers/mtd/nand/gpio.ko` (now `drivers/soc/fsl/qe/gpio.ko`) | `QE_GPIO` |
 | `kernel/drivers/net/sb1000.ko` | `NET_SB1000` |
 | `kernel/drivers/regulator/anatop-regulator.ko` | `REGULATOR_ANATOP` |
 | `kernel/drivers/regulator/da9063-regulator.ko` | `REGULATOR_DA9063` |

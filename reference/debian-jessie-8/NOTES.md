@@ -1075,7 +1075,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `deb-686-pae` (`configs/deb-686-pae.config`)
 
-- modules: 3560; in 6.12 and a module in the variant: 3258; built in: 33; in 6.12 but off in the variant: 20; **not in 6.12: 249**
+- modules: 3560; in 6.12 and a module in the variant: 3259; built in: 32; in 6.12 but off in the variant: 20; **not in 6.12: 249**
 - options set (y/m): 5058; unknown in 6.12: 437; in 6.12 but not available on i386: 110; available but off in the variant: 8
 
 #### Modules not in 6.12
@@ -1355,7 +1355,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/isdn/capi/capi.ko` | `drivers/isdn/capi/kernelcapi.ko` | no |
 | `kernel/drivers/leds/dell-led.ko` | `drivers/platform/x86/dell/dell-wmi-led.ko` | no |
 | `kernel/drivers/md/dm-cache-cleaner.ko` | `drivers/md/dm-cache-smq.ko` | yes |
-| `kernel/drivers/media/cec-edid.ko` | `drivers/ras/cec.ko` | no |
+| `kernel/drivers/media/cec-edid.ko` | `drivers/media/cec/core/cec.ko` | no |
 | `kernel/drivers/media/media.ko` | `drivers/media/mc/mc.ko` | no |
 | `kernel/drivers/media/pci/ttpci/budget-patch.ko` | `drivers/media/pci/ttpci/budget.ko` | no |
 | `kernel/drivers/media/pci/zoran/videocodec.ko` | `drivers/media/pci/zoran/zr36067.ko` | no |
@@ -3090,7 +3090,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `deb` (`configs/deb.config`)
 
-- modules: 3394; in 6.12 and a module in the variant: 3094; built in: 41; in 6.12 but off in the variant: 13; **not in 6.12: 246**
+- modules: 3394; in 6.12 and a module in the variant: 3095; built in: 40; in 6.12 but off in the variant: 13; **not in 6.12: 246**
 - options set (y/m): 4963; unknown in 6.12: 452; in 6.12 but not available on x86_64: 103; available but off in the variant: 10
 
 #### Modules not in 6.12
@@ -3370,7 +3370,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 | `kernel/drivers/isdn/capi/capi.ko` | `drivers/isdn/capi/kernelcapi.ko` | no |
 | `kernel/drivers/leds/dell-led.ko` | `drivers/platform/x86/dell/dell-wmi-led.ko` | no |
 | `kernel/drivers/md/dm-cache-cleaner.ko` | `drivers/md/dm-cache-smq.ko` | yes |
-| `kernel/drivers/media/cec-edid.ko` | `drivers/ras/cec.ko` | no |
+| `kernel/drivers/media/cec-edid.ko` | `drivers/media/cec/core/cec.ko` | no |
 | `kernel/drivers/media/media.ko` | `drivers/media/mc/mc.ko` | no |
 | `kernel/drivers/media/pci/ttpci/budget-patch.ko` | `drivers/media/pci/ttpci/budget.ko` | no |
 | `kernel/drivers/media/pci/zoran/videocodec.ko` | `drivers/media/pci/zoran/zr36067.ko` | no |

@@ -7,7 +7,7 @@ directory (see `reference/README.md`). Do not edit by hand.
 
 Variant compared: `el` (`configs/el.config`)
 
-- modules: 2646; in 6.12 and a module in the variant: 2500; built in: 37; in 6.12 but off in the variant: 16; **not in 6.12: 93**
+- modules: 2646; in 6.12 and a module in the variant: 2501; built in: 36; in 6.12 but off in the variant: 16; **not in 6.12: 93**
 - options set (y/m): 4498; unknown in 6.12: 272; in 6.12 but not available on x86_64: 72; available but off in the variant: 29
 
 #### Modules not in 6.12
@@ -604,7 +604,7 @@ Counted as present above. Loading by the old name works where 6.12 keeps it as a
 
 Variant compared: `el` (`configs/el.config`)
 
-- modules: 2741; in 6.12 and a module in the variant: 2603; built in: 35; in 6.12 but off in the variant: 16; **not in 6.12: 87**
+- modules: 2741; in 6.12 and a module in the variant: 2604; built in: 34; in 6.12 but off in the variant: 16; **not in 6.12: 87**
 - options set (y/m): 4667; unknown in 6.12: 266; in 6.12 but not available on x86_64: 67; available but off in the variant: 29
 
 #### Modules not in 6.12
