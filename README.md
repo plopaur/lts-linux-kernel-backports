@@ -25,8 +25,8 @@ Linux 6.12.121-plopaur-lts-deb
 - **Familiar:** the configs are the distributions' own, carried over to 6.12,
   plus the guest drivers of all common hypervisors.
 - **Tested:** CI boots each release with the userspace of every distro above.
-- **Verifiable:** kernel.org source plus seven small patches from Debian, public
-  builds, signed provenance; see
+- **Verifiable:** kernel.org source plus a small selection of Debian's original
+  patches, public builds, signed provenance; see
   [Can I trust these kernels?](#can-i-trust-these-kernels)
 
 It is a stopgap until you can migrate, [not a replacement for migration](#why).
@@ -76,9 +76,10 @@ A kernel from a stranger deserves suspicion. What you can check yourself:
 - **The source is kernel.org's.** The build downloads the release tarball and
   stops unless it is signed by a kernel.org release key
   ([`lib/fetch.sh`](lib/fetch.sh)). The same tarball is attached to each release.
-- **The changes to it are few and short.** The files in [`patches/`](patches) are
-  taken unchanged from Debian's kernel package and keep the distributions'
-  [security defaults](#security-defaults); [Patches](docs/BUILDING.md#patches) says
+- **The changes to it are few and short.** The files in [`patches/`](patches) are a
+  selection of the original patches in Debian's kernel package: seven of them,
+  unchanged, only those that keep the distributions'
+  [security defaults](#security-defaults). [Patches](docs/BUILDING.md#patches) says
   what each one does. Releases up to v6.12.123-1 have none. The build also changes
   the packaging scripts in `scripts/package`, e.g. for the check for
   [space in /boot](#space-in-boot) ([`lib/deb.sh`](lib/deb.sh),
@@ -333,8 +334,8 @@ of the family, carried over to 6.12 (new options get their defaults), plus:
 So the defaults follow the distribution: e.g. HZ 250 and ORC unwinder on
 Debian, HZ 1000 and frame pointers on Ubuntu 22.04 and 24.04, `PREEMPT_VOLUNTARY` everywhere,
 SELinux on the RHEL family so file labels keep being maintained as with the
-stock kernel. A few small [patches from Debian](docs/BUILDING.md#patches) on top of
-the kernel.org source keep the distributions'
+stock kernel. A small selection of [Debian's original patches](docs/BUILDING.md#patches) on top of
+the kernel.org source keeps the distributions'
 [security defaults](#security-defaults). Options that only other distribution
 patches provide (Secure Boot lockdown, RHEL's `RHEL_DIFFERENCES`, Debian's
 runtime switch for x32, which is therefore off, Ubuntu 24.04's AppArmor

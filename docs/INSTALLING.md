@@ -230,7 +230,8 @@ v6.12.123-1 keep these defaults; with older ones most of this is open.
 | follow others' links in `/tmp`, hard-link others' files | nobody                       | nobody (`fs.protected_symlinks`, `fs.protected_hardlinks` = 1) |
 | load the modules for RDS, DCCP, IEEE 802.15.4 and amateur radio (AX.25, NET/ROM, ROSE) by opening a socket | Debian: nobody; Ubuntu: nobody, except DCCP; CentOS 8 and Stream 9 have no DCCP | nobody; root can `modprobe` them |
 
-Most of this is built into the kernel with [patches from Debian](BUILDING.md#patches).
+Most of this is built into the kernel with a selection of
+[Debian's original patches](BUILDING.md#patches).
 Where the releases of a family differ, the package writes a file when it is
 installed, which applies from the next boot:
 

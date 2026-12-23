@@ -155,9 +155,10 @@ A new extra also needs its name in the `extra` options of
 ## Patches
 
 `patches/*.patch` are applied to the kernel.org source of every variant, with
-`patch -p1` right after unpacking. All are from Debian's `linux` package
-(6.12.117-1), unchanged, and keep the distributions'
-[security defaults](INSTALLING.md#security-defaults):
+`patch -p1` right after unpacking. They are a selection of the original patches in
+Debian's `linux` package (6.12.117-1), unchanged: only those that keep the
+distributions' [security defaults](INSTALLING.md#security-defaults). Debian's other
+patches are not applied:
 
 | Patch | What it does |
 |---|---|
