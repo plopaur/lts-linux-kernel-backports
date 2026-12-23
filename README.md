@@ -42,8 +42,8 @@ It is a stopgap until you can migrate, [not a replacement for migration](#why).
 - [Installing](#installing): [space in /boot](#space-in-boot),
   [checking the downloads](#checking-the-downloads),
   [headers and external modules](#headers-and-external-modules),
-  [CPU microcode](#cpu-microcode), [Secure Boot](#secure-boot),
-  [hypervisors](#hypervisors)
+  [CPU microcode](#cpu-microcode), [user namespaces](#user-namespaces),
+  [Secure Boot](#secure-boot), [hypervisors](#hypervisors)
 - [Distros and tests](#distros-and-tests)
 - [Variants](#variants)
 - [Development](#development): building, configs, tests and releases
@@ -216,6 +216,21 @@ grep . /sys/devices/system/cpu/vulnerabilities/*   # look for "Vulnerable", abov
 How to update it on physical machines, per distribution and in VMs:
 [CPU microcode](docs/INSTALLING.md#cpu-microcode).
 
+### User namespaces
+
+Debian 7-10 and CentOS 7 do not let normal users create user namespaces, and
+Ubuntu 24.04 restricts them, because they make many local privilege
+escalations possible. These are patches of the distributions; with this kernel
+every user can create them. Unless something needs them (rootless containers,
+browser sandboxes), turn them off:
+
+```sh
+echo 'user.max_user_namespaces = 0' | sudo tee /etc/sysctl.d/90-userns.conf   # from the next boot
+```
+
+Defaults per distribution and what this affects:
+[User namespaces](docs/INSTALLING.md#user-namespaces).
+
 ### Secure Boot
 
 The kernels are not signed for UEFI Secure Boot. With Secure Boot on
@@ -319,7 +334,8 @@ Debian, HZ 1000 and frame pointers on Ubuntu, `PREEMPT_VOLUNTARY` everywhere,
 SELinux on the RHEL family so file labels keep being maintained as with the
 stock kernel. Options that only distribution patches provide (Secure Boot
 lockdown, RHEL's `RHEL_DIFFERENCES`, Debian's runtime switch for x32, which is
-therefore off) cannot be carried over. How the configs are generated, and how
+therefore off, the restrictions of [user namespaces](#user-namespaces)) cannot
+be carried over. How the configs are generated, and how
 to regenerate them, is described in
 [How the configs are generated](docs/CONFIGS.md#how-the-configs-are-generated).
 

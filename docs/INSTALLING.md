@@ -8,6 +8,7 @@ summary in the README:
 - [Checking the downloads](#checking-the-downloads)
 - [Headers and external modules](#headers-and-external-modules)
 - [CPU microcode](#cpu-microcode)
+- [User namespaces](#user-namespaces): off by default on Debian 7-10 and CentOS 7, on with this kernel
 - [Secure Boot](#secure-boot)
 - [Hyper-V](#hyper-v): integration daemons, file copy, Secure Boot
 - [32-bit kernels (`deb-686-pae`)](#32-bit-kernels-deb-686-pae)
@@ -209,6 +210,40 @@ of the steps below, rebuild the initrd and reboot.
   `host-model`; VMware: the VM hardware version and EVC mode). New CPU features
   often only reach a VM after a full power off and on, not after a reboot
   from inside.
+
+## User namespaces
+
+With user namespaces any local user can become root inside a namespace of their
+own and reach kernel code that is otherwise for root only (nftables, mounts,
+network setup). Many local privilege escalations of the last years started
+there. Some distributions therefore restrict them, with patches of their own
+that the kernel.org kernel does not have. With this kernel every user can
+create them on every distribution:
+
+| Distribution              | Its own kernel                                  | This kernel |
+|---------------------------|-------------------------------------------------|-------------|
+| Debian 7-10               | root only (since Debian 8: `kernel.unprivileged_userns_clone=0`) | every user |
+| CentOS 7                  | nobody (`user.max_user_namespaces=0`)           | every user  |
+| Ubuntu 24.04              | restricted by AppArmor (`kernel.apparmor_restrict_unprivileged_userns=1`) | every user |
+| Debian 11-12, Ubuntu 14.04-22.04, CentOS 8 and Stream 9 | every user        | every user  |
+
+The settings `kernel.unprivileged_userns_clone` and
+`kernel.apparmor_restrict_unprivileged_userns` do not exist in this kernel; a
+file in `/etc/sysctl.d` that sets them has no effect. If other people or
+exposed services have an account on the system and nothing needs user
+namespaces, turn them off, best before the first boot of the new kernel:
+
+```sh
+echo 'user.max_user_namespaces = 0' | sudo tee /etc/sysctl.d/90-userns.conf
+sudo sysctl -p /etc/sysctl.d/90-userns.conf   # now; kernels before 4.9 do not know it: only from the next boot
+cat /proc/sys/user/max_user_namespaces        # after the reboot: 0
+```
+
+This also applies to root, unlike Debian's setting. What needs user namespaces
+then fails with `No space left on device`: rootless Podman and Docker,
+unprivileged LXC containers, Flatpak, the sandbox of Chrome and Firefox, and
+systemd services with `PrivateUsers=`. Docker and LXC containers started by root
+normally do not need them.
 
 ## Secure Boot
 

@@ -133,6 +133,10 @@ echo
 para "- **Secure Boot:** the kernels are not signed for it and do not start while it" \
      "is on (the default in Hyper-V generation 2 VMs): turn it off or sign the kernel" \
      "yourself, see [Secure Boot]($details#secure-boot)."
+para "- **User namespaces:** Debian 7-10 and CentOS 7 do not let normal users create" \
+     "them, Ubuntu 24.04 restricts them; with this kernel every user can, which makes" \
+     "local privilege escalations easier. Turn them off if nothing needs them, see" \
+     "[User namespaces]($details#user-namespaces)."
 para "- **Fallback:** the distribution's own kernel stays installed; choose it in the" \
      "boot menu if the new one does not boot."
 echo
