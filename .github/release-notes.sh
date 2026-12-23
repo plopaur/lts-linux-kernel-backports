@@ -133,10 +133,10 @@ echo
 para "- **Secure Boot:** the kernels are not signed for it and do not start while it" \
      "is on (the default in Hyper-V generation 2 VMs): turn it off or sign the kernel" \
      "yourself, see [Secure Boot]($details#secure-boot)."
-para "- **User namespaces:** Debian 7-10 and CentOS 7 do not let normal users create" \
-     "them, Ubuntu 24.04 restricts them; with this kernel every user can, which makes" \
-     "local privilege escalations easier. Turn them off if nothing needs them, see" \
-     "[User namespaces]($details#user-namespaces)."
+para "- **User namespaces:** as with the distributions' own kernels, normal users cannot" \
+     "create them on Debian 7-10 and CentOS 7; the package writes a sysctl file for that," \
+     "unless you have a setting of your own. Ubuntu 24.04's AppArmor restriction is" \
+     "missing. To allow or restrict them, see [User namespaces]($details#user-namespaces)."
 para "- **Fallback:** the distribution's own kernel stays installed; choose it in the" \
      "boot menu if the new one does not boot."
 echo
@@ -188,9 +188,10 @@ para "- **Headers** (\`linux-headers\`, \`kernel-devel\`) are optional, only nee
      "external modules (DKMS), which needs gcc 14 or later. Check them with" \
      "\`grep <file> SHA256SUMS | sha256sum -c -\`, copy and install them like the kernel, see" \
      "[Headers and external modules]($details#headers-and-external-modules)."
-para "- **Source:** \`linux-$VERSION.tar.xz\` (the unmodified kernel.org release; its" \
+para "- **Source:** \`linux-$VERSION.tar.xz\` (as released on kernel.org; its" \
      "signature \`linux-$VERSION.tar.sign\` covers the uncompressed tar) is attached" \
-     "below. Kernel configs and build scripts are this repository at tag \`$TAG\`."
+     "below. Kernel configs, build scripts and the patches in \`patches/\` are this" \
+     "repository at tag \`$TAG\`."
 echo
 para "Tested this release in a VM or on bare metal? Please open a" \
      "[test report]($repo/issues/new?template=test-report.yml), whether it works or not;" \

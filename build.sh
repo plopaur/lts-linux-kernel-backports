@@ -161,6 +161,7 @@ for v in "${VARIANTS[@]}"; do
     export ARCH=$KARCH CROSS_COMPILE
     use_baseline_gcc "${CROSS_COMPILE}gcc" "$MARCH"
     src=$(extract_kernel "$VERSION" "$v")
+    apply_patches "$src"
     apply_config "$src" "$cfg"
     [ -z "$EXTRA" ] || apply_extra "$src" "$EXTRA_DIR/$EXTRA.config"
     for d in ${VARIANT_DISTROS[$v]}; do

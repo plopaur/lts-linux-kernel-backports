@@ -36,7 +36,8 @@ Before that, the package is installed twice in the same setup with a small
   with its message and leave nothing behind. Then once more with
   `LTS_SKIP_BOOT_CHECK=1`: `dpkg` must fail, and the rpm's `%post` must warn that
   there is no complete initramfs (`rpm` itself reports success).
-- 90 MB, enough for one kernel: it must install, with an initrd. Then it is
+- 90 MB, enough for one kernel: it must install, with an initrd, and respect a
+  user namespace setting that is there already. Then it is
   removed, which must leave none of its files in `/boot` and `/lib/modules`.
 
 With `TEST_OLD_PKG=<package>`, an older version's kernel package of the same
@@ -63,6 +64,10 @@ hierarchy the init system mounted, or in one it mounts itself, it looks for a
 file only the v1 interface has (`memory.limit_in_bytes`, `cpuset.cpus`). A
 missing controller fails the test; `v2` in the output means the system uses
 that controller on cgroup v2, so v1 cannot be checked there.
+
+The hook also reports who may create [user namespaces](INSTALLING.md#user-namespaces).
+This must be what `TEST_USERNS` in the distro's conf says: `root` on Debian 7-10,
+`nobody` on CentOS 7, otherwise `all`.
 
 The test also lists the initrd (`lsinitramfs`, `lsinitrd`) and fails if
 `hv_vmbus` or `hv_storvsc` is neither in it nor built into the kernel

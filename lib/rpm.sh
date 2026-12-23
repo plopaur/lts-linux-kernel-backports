@@ -37,6 +37,8 @@ build_rpm() {
             case $f in */kernel-devel-*) continue ;; esac
             rpm -qp --scripts "$f" 2>/dev/null | grep -q '^lts_boot_space() {$' \
                 || die "$f has no /boot space check"
+            rpm -qp --scripts "$f" 2>/dev/null | grep -q '^lts_userns_default() {$' \
+                || die "$f does not set the user namespace default"
             rpm -qpl "$f" 2>/dev/null | grep -q '^/boot/initramfs-' || die "$f does not own its initramfs"
         done
     fi
@@ -74,7 +76,8 @@ done'
 
 # patch_spec_boot_check <kernel.spec>
 # Add a %pre that refuses to install when /boot has too little space, and a
-# check at the end of %post that the initramfs exists (lib/scriptlets/).
+# check at the end of %post that the initramfs exists (lib/scriptlets/); before
+# that check, which can fail, %post sets the user namespace default.
 # The kernel's files take 23 MB (vmlinuz, System.map, config); 25 are assumed,
 # and 40 for the initramfs (11 to 26 MB on minimal systems).
 patch_spec_boot_check() {
@@ -87,13 +90,13 @@ patch_spec_boot_check() {
     sed -i -e "/^%post\$/{
         e cat '$tmp'
         }" "$spec"
-    { grep -v '^#' "$dir/initramfs-check.sh"; echo; } > "$tmp"
+    { grep -v '^#' "$dir/userns-default.sh"; grep -v '^#' "$dir/initramfs-check.sh"; echo; } > "$tmp"
     sed -i -e "/^%preun\$/{
         e cat '$tmp'
         }" "$spec"
     rm -f "$tmp"
     sed -i -e 's/@KVER@/%{KERNELRELEASE}/g' -e 's/@FILES_KB@/25600/g' -e 's/@INITRD_KB@/40960/g' "$spec"
-    log "kernel.spec: %pre checks the space in /boot, %post the initramfs"
+    log "kernel.spec: %pre checks the space in /boot, %post sets the user namespace default and checks the initramfs"
 }
 
 # patch_spec_initramfs <kernel.spec>

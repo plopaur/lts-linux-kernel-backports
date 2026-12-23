@@ -43,6 +43,11 @@
 # Hyper-V or Azure VM finds no root disk; QEMU cannot boot that path, so only
 # the contents are checked (listed with the distro's lsinitramfs or lsinitrd).
 #
+# The hook also reports who may create user namespaces, which must be what
+# TEST_USERNS in the conf says (default all): the packages keep the rule of
+# Debian 7-10 (root) and CentOS 7 (nobody) with a sysctl file, unless there is a
+# setting already (checked in the test with a small /boot).
+#
 # TEST_PLATFORMS (default "kvm") names the boots, each with the devices of one
 # hypervisor; the hook checks that their drivers bound (udev loads modules):
 #   kvm     root on virtio-blk; virtio-net, -scsi, -balloon, -rng. Under KVM
@@ -67,7 +72,7 @@ set -euo pipefail
 distro=${1:?usage: $0 <distro> <package-dir>}
 pkgdir=$(readlink -f "${2:?usage: $0 <distro> <package-dir>}")
 load_distro "$distro"
-TEST_IMAGE="" TEST_SETUP="" TEST_RELEASES=""
+TEST_IMAGE="" TEST_SETUP="" TEST_RELEASES="" TEST_USERNS=all
 # shellcheck source=/dev/null
 . "$DISTRO_DIR/$distro.conf"
 release=${TEST_RELEASE:-}
@@ -169,7 +174,10 @@ case $PKGFILE in
            installed() { rpm -q kernel 2>/dev/null | grep -q "^$(echo "$PKGFILE" | sed 's/\.rpm$//')\$"; } ;;
 esac
 if [ "$1" = fits ]; then
+    # A setting of the administrator: the package must not add its own.
+    mkdir -p /etc/sysctl.d; echo 'user.max_user_namespaces=100' > /etc/sysctl.d/local.conf
     install > /tmp/out 2>&1 || fail "refused or failed, but there is enough space"
+    [ ! -e /etc/sysctl.d/90-lts-userns.conf ] || fail "user namespace default written despite an own setting"
     installed && [ -n "$(initrd)" ] || fail "installed, but no initrd"
     echo "enough space: installed, $(df -Pk /boot | { read -r _; read -r _ _ u _; echo $((u / 1024)); }) MB used"
     remove > /tmp/out 2>&1 || fail "cannot be removed"
@@ -299,6 +307,8 @@ cat > /usr/local/sbin/lts-boot-ok <<'HOOK'
         echo "LTS-CGROUP1 $ctl $res"
         [ -z "$mnt" ] || { umount "$mnt"; rmdir "$mnt"; }
     done
+    # User namespaces: the sysctls that decide who may create them.
+    echo "LTS-USERNS clone=$(cat /proc/sys/kernel/unprivileged_userns_clone) max=$(cat /proc/sys/user/max_user_namespaces)"
     # Platform checks (lts.platform=<name> on the command line), one line each:
     # "LTS-CHECK <name> ok|missing".
     say() { if [ "$2" = 0 ]; then echo "LTS-CHECK $1 ok${3:+ $3}"; else echo "LTS-CHECK $1 missing${3:+ $3}"; fi; }
@@ -491,6 +501,12 @@ for p in $platforms; do
             if grep -aq '^LTS-CGROUP1 .* missing$' "$work/kvm.txt"; then
                 die "distro test FAILED: $distro boots $kver, but a cgroup v1 controller is missing (CONFIG_MEMCG_V1, CONFIG_CPUSETS_V1)"
             fi
+            userns=$(sed -n 's/^LTS-USERNS //p' "$work/kvm.txt")
+            log "user namespaces: ${userns:-not reported} (expected: $TEST_USERNS may create them)"
+            case $TEST_USERNS:$userns in
+                all:clone=1\ max=[1-9]*|root:clone=0\ max=[1-9]*|nobody:clone=1\ max=0) ;;
+                *) die "distro test FAILED: $distro boots $kver, but user namespaces are not for '$TEST_USERNS'" ;;
+            esac
             sed 's/^/Hyper-V root disk module: /' "$work/boot/lts-test-hyperv" >&2
             if grep -q ' missing$' "$work/boot/lts-test-hyperv"; then
                 die "distro test FAILED: $distro boots $kver, but a Hyper-V root disk module is neither built in nor in the initrd"

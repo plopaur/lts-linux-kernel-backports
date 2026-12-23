@@ -433,7 +433,7 @@ jobs:
           done
           # GPL-2.0: the source of the binaries goes into the same release. It is
           # the unmodified kernel.org tarball (signature checked as in the build);
-          # config and build scripts are the repository at the release tag.
+          # config, patches and build scripts are the repository at the release tag.
           . lib/common.sh
           . lib/fetch.sh
           fetch_kernel "$VERSION" 1

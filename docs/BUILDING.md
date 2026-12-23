@@ -29,8 +29,8 @@ What it does:
 3. Groups the requested distros by variant (`VARIANT=` in `distros/<distro>.conf`,
    one or more). Each variant is built once, even when several of its distros
    are requested. `-V <variant>` builds only that variant.
-4. Unpacks into `build/<variant>/`, copies `configs/<variant>.config` in and runs
-   `make olddefconfig`.
+4. Unpacks into `build/<variant>/`, applies the [patches](#patches), copies
+   `configs/<variant>.config` in and runs `make olddefconfig`.
 5. Checks the [compatibility options](CONFIGS.md#compatibility-options) of every
    requested distro of the variant (`REQUIRED_OPTS` in `distros/<distro>.conf`)
    and stops if a new kernel version changed one of them.
@@ -134,11 +134,11 @@ release kernels and an update of one never replaces the other.
 | `binder` | `deb` | Android binder IPC and binderfs, built in (Debian/Ubuntu ship it as the module `binder_linux`, which needs their own patch), no device created at boot: for Waydroid |
 
 **binder caveat:** binderfs can be mounted inside a user namespace, so on a
-system that allows unprivileged user namespaces (Debian 11 and later by
-default) every local user can reach the binder code, which has had serious
-security holes. Meant for desktops running Waydroid, not for production
-servers. Users of an extra get no automatic updates: each new kernel is a new
-run.
+system that allows unprivileged [user namespaces](INSTALLING.md#user-namespaces)
+(Debian 11 and later by default) every local user can reach the binder code,
+which has had serious security holes. Meant for desktops running Waydroid, not
+for production servers. Users of an extra get no automatic updates: each new
+kernel is a new run.
 
 ```sh
 ./build.sh -x binder -d debian-bullseye-11              # locally
@@ -152,6 +152,23 @@ workflow artifacts for 30 days (download needs a GitHub login), named
 A new extra also needs its name in the `extra` options of
 `.github/workflows/build.yml`.
 
+## Patches
+
+`patches/*.patch` are applied to the kernel.org source of every variant, with
+`patch -p1` right after unpacking. There is one:
+
+| Patch | From | Why |
+|---|---|---|
+| `add-sysctl-to-disallow-unprivileged-CLONE_NEWUSER-by-default.patch` | Debian's `linux` package (6.12.117-1), unchanged | the sysctl `kernel.unprivileged_userns_clone`, with which the packages keep the [user namespace rule](INSTALLING.md#user-namespaces) of Debian 7-10 |
+
+Keep it at that if possible: each patch has to be carried along with every new
+kernel. Lines may have moved, but the lines around a change must be the same
+(no fuzz); if a new point release changes them, the build stops with
+`does not apply`. Then take the current version from
+[Debian's package](https://salsa.debian.org/kernel-team/linux/-/tree/debian/latest/debian/patches/debian)
+or adapt it. The kernel's options are not affected, so the
+[config check](CONFIGS.md#config-check) works without the patches.
+
 ## Adding a distro
 
 Create `distros/<name>.conf`:
@@ -160,6 +177,7 @@ Create `distros/<name>.conf`:
 VARIANT=deb        # or ubuntu, el; several: VARIANT="deb deb-686-pae"
 REQUIRED_OPTS=( CONFIG_DEVTMPFS=y CONFIG_MODULE_COMPRESS=n ... )
 # optional, for tests/distro-test.sh:
+TEST_USERNS=root   # who may create user namespaces: all (default), root, nobody
 TEST_IMAGE=docker.io/debian/eol:buster
 TEST_SETUP='apt-get update
 apt-get install -y --no-install-recommends systemd-sysv udev kmod initramfs-tools busybox'
@@ -197,10 +215,11 @@ lib/fetch.sh      version lookup, download, signature check, unpacking
 lib/config.sh     olddefconfig and compatibility checks
 lib/deb.sh        .deb packaging
 lib/rpm.sh        .rpm packaging (CentOS 7 and later)
-lib/scriptlets/   install checks added to the packages (/boot space, initramfs)
+lib/scriptlets/   added to the packages' install scripts (/boot space, initramfs, user namespaces)
 docs/             installing, building, configs, testing and releases (this file and others)
 configs/          kernel configs per variant (deb, ubuntu, deb-686-pae, el), generated
 variants/         per-variant settings: format, kernel suffix, config
+patches/          patches on top of the kernel.org source (Debian's user namespace sysctl)
 extras/           option fragments built only on request, never released (binder)
 distros/          per-distro settings: variant, compatibility checks, test image
 keys/             kernel.org release signing keys (Torvalds, Kroah-Hartman)

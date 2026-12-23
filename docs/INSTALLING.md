@@ -8,7 +8,7 @@ summary in the README:
 - [Checking the downloads](#checking-the-downloads)
 - [Headers and external modules](#headers-and-external-modules)
 - [CPU microcode](#cpu-microcode)
-- [User namespaces](#user-namespaces): off by default on Debian 7-10 and CentOS 7, on with this kernel
+- [User namespaces](#user-namespaces): who may create them, per distribution
 - [Secure Boot](#secure-boot)
 - [Hyper-V](#hyper-v): integration daemons, file copy, Secure Boot
 - [32-bit kernels (`deb-686-pae`)](#32-bit-kernels-deb-686-pae)
@@ -141,9 +141,10 @@ uname -v                                        # #5 SMP PREEMPT_DYNAMIC ...
   `--ignore-missing` needs coreutils 8.25 or later, which wheezy (8.13),
   trusty (8.21) and CentOS 7 (8.22) do not have.
 - Each release also contains the kernel source it was built from
-  (`linux-<version>.tar.xz`, unmodified from kernel.org, with its signature
-  `linux-<version>.tar.sign`); the configs and scripts are this repository at
-  the release tag.
+  (`linux-<version>.tar.xz`, as published on kernel.org, with its signature
+  `linux-<version>.tar.sign`); the configs, scripts and the
+  [patches](BUILDING.md#patches) applied to it are this repository at the
+  release tag.
 
 ## Headers and external modules
 
@@ -217,33 +218,48 @@ With user namespaces any local user can become root inside a namespace of their
 own and reach kernel code that is otherwise for root only (nftables, mounts,
 network setup). Many local privilege escalations of the last years started
 there. Some distributions therefore restrict them, with patches of their own
-that the kernel.org kernel does not have. With this kernel every user can
-create them on every distribution:
+that the kernel.org kernel does not have. These packages keep the rule of
+Debian 7-10 and CentOS 7:
 
-| Distribution              | Its own kernel                                  | This kernel |
-|---------------------------|-------------------------------------------------|-------------|
-| Debian 7-10               | root only (since Debian 8: `kernel.unprivileged_userns_clone=0`) | every user |
-| CentOS 7                  | nobody (`user.max_user_namespaces=0`)           | every user  |
-| Ubuntu 24.04              | restricted by AppArmor (`kernel.apparmor_restrict_unprivileged_userns=1`) | every user |
-| Debian 11-12, Ubuntu 14.04-22.04, CentOS 8 and Stream 9 | every user        | every user  |
+| Distribution              | Who may create them with its own kernel | With this kernel |
+|---------------------------|-----------------------------------------|------------------|
+| Debian 7-10               | only root                               | only root (`kernel.unprivileged_userns_clone = 0`) |
+| CentOS 7                  | nobody                                  | nobody (`user.max_user_namespaces = 0`) |
+| Ubuntu 24.04              | restricted by AppArmor                  | **every user**   |
+| Debian 11-12, Ubuntu 14.04-22.04, CentOS 8 and Stream 9 | every user | every user      |
 
-The settings `kernel.unprivileged_userns_clone` and
-`kernel.apparmor_restrict_unprivileged_userns` do not exist in this kernel; a
-file in `/etc/sysctl.d` that sets them has no effect. If other people or
-exposed services have an account on the system and nothing needs user
-namespaces, turn them off, best before the first boot of the new kernel:
+Releases up to v6.12.123-1 do not have this: with them every user can create
+user namespaces on every distribution.
+
+**How it works:** the kernel has Debian's patch for the sysctl
+`kernel.unprivileged_userns_clone` (see [Patches](BUILDING.md#patches)), which is
+1 (every user) unless something sets it. On Debian 7-10 and CentOS 7 the
+package writes the restriction to `/etc/sysctl.d/90-lts-userns.conf` when it is
+installed; it applies from the next boot. It does not write the file if
+
+- the file exists already, also a changed one;
+- one of the two settings is in `/etc/sysctl.conf` or a `sysctl.d` directory;
+- the distribution's kernel is running and allows user namespaces at that
+  moment, e.g. because a script turned them on.
+
+**To allow them** on Debian 7-10 or CentOS 7 (e.g. for rootless containers), set the
+value in that file to 1, on CentOS 7 to e.g. 10000. Do not delete the file, or the
+next kernel package writes it again. Only after an upgrade to a newer release
+of the distribution delete it: it stays when the kernels are removed.
+
+**To restrict them** on the other distributions, if nothing there needs them:
 
 ```sh
-echo 'user.max_user_namespaces = 0' | sudo tee /etc/sysctl.d/90-userns.conf
-sudo sysctl -p /etc/sysctl.d/90-userns.conf   # now; kernels before 4.9 do not know it: only from the next boot
-cat /proc/sys/user/max_user_namespaces        # after the reboot: 0
+echo 'kernel.unprivileged_userns_clone = 0' | sudo tee /etc/sysctl.d/90-userns.conf   # only root
+sudo sysctl -p /etc/sysctl.d/90-userns.conf   # at once, if this kernel is running
 ```
 
-This also applies to root, unlike Debian's setting. What needs user namespaces
-then fails with `No space left on device`: rootless Podman and Docker,
-unprivileged LXC containers, Flatpak, the sandbox of Chrome and Firefox, and
-systemd services with `PrivateUsers=`. Docker and LXC containers started by root
-normally do not need them.
+This is worth it above all on Ubuntu 24.04, whose setting
+`kernel.apparmor_restrict_unprivileged_userns` does not exist in this kernel.
+What a normal user starts and needs them then fails with `Operation not
+permitted`: rootless Podman and Docker, unprivileged LXC containers, Flatpak
+and the sandbox of Chrome and Firefox. Docker and LXC started by root keep
+working. `user.max_user_namespaces = 0` turns them off for root as well.
 
 ## Secure Boot
 

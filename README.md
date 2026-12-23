@@ -218,17 +218,12 @@ How to update it on physical machines, per distribution and in VMs:
 
 ### User namespaces
 
-Debian 7-10 and CentOS 7 do not let normal users create user namespaces, and
-Ubuntu 24.04 restricts them, because they make many local privilege
-escalations possible. These are patches of the distributions; with this kernel
-every user can create them. Unless something needs them (rootless containers,
-browser sandboxes), turn them off:
-
-```sh
-echo 'user.max_user_namespaces = 0' | sudo tee /etc/sysctl.d/90-userns.conf   # from the next boot
-```
-
-Defaults per distribution and what this affects:
+User namespaces make many local privilege escalations possible, so Debian 7-10
+let only root create them and CentOS 7 nobody. Packages of releases after
+v6.12.123-1 keep it that way, with a file in `/etc/sysctl.d`, unless you have a
+setting of your own; with older ones every user can. Ubuntu 24.04's
+restriction, which needs its own AppArmor patches, is missing: consider
+`kernel.unprivileged_userns_clone = 0` there. How to allow or restrict them:
 [User namespaces](docs/INSTALLING.md#user-namespaces).
 
 ### Secure Boot
@@ -334,8 +329,10 @@ Debian, HZ 1000 and frame pointers on Ubuntu, `PREEMPT_VOLUNTARY` everywhere,
 SELinux on the RHEL family so file labels keep being maintained as with the
 stock kernel. Options that only distribution patches provide (Secure Boot
 lockdown, RHEL's `RHEL_DIFFERENCES`, Debian's runtime switch for x32, which is
-therefore off, the restrictions of [user namespaces](#user-namespaces)) cannot
-be carried over. How the configs are generated, and how
+therefore off, Ubuntu 24.04's AppArmor restriction of user namespaces) cannot be
+carried over. The one exception is Debian's switch for
+[user namespaces](#user-namespaces), the only [patch](docs/BUILDING.md#patches)
+on top of the kernel.org source. How the configs are generated, and how
 to regenerate them, is described in
 [How the configs are generated](docs/CONFIGS.md#how-the-configs-are-generated).
 
@@ -378,4 +375,5 @@ Building the kernels yourself and maintaining this repository is described in
 ## License
 
 The scripts in this repository are released under the [MIT License](LICENSE).
-The Linux kernel they download and build is licensed under GPL-2.0.
+The Linux kernel they download and build is licensed under GPL-2.0, and so are
+the patches to it in `patches/`.

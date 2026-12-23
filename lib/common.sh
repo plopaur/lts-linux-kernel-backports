@@ -11,6 +11,7 @@ CONFIG_DIR=$ROOT_DIR/configs
 DISTRO_DIR=$ROOT_DIR/distros
 VARIANT_DIR=$ROOT_DIR/variants
 EXTRA_DIR=$ROOT_DIR/extras
+PATCH_DIR=$ROOT_DIR/patches
 
 log()  { printf '\033[1;34m==>\033[0m %s\n' "$*" >&2; }
 warn() { printf '\033[1;33mWARN:\033[0m %s\n' "$*" >&2; }
@@ -127,7 +128,7 @@ static_link_ok() {
 
 check_prereqs() {
     local fmt=$1 missing=() cmd
-    local cmds=(gcc make bc flex bison perl gawk xz zstd tar curl gpg rsync cpio pkg-config)
+    local cmds=(gcc make patch bc flex bison perl gawk xz zstd tar curl gpg rsync cpio pkg-config)
     case $fmt in
         "") ;;
         deb) cmds+=(dpkg-deb dpkg-buildpackage) ;;

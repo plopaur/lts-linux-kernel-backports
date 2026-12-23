@@ -119,3 +119,16 @@ extract_kernel() {
     tar -xf "$DOWNLOAD_DIR/linux-$ver.tar.xz" -C "$dest"
     printf '%s\n' "$dest/linux-$ver"
 }
+
+# apply_patches <srcdir>
+# Apply patches/*.patch. Moved lines are fine, but the lines around a change must
+# be the same (no fuzz): rather no build than a security check in the wrong place.
+apply_patches() {
+    local src=$1 p
+    for p in "$PATCH_DIR"/*.patch; do
+        [ -e "$p" ] || continue
+        log "applying patch $(basename "$p")"
+        patch -d "$src" -p1 --fuzz=0 --forward --batch --no-backup-if-mismatch < "$p" >&2 \
+            || die "$p does not apply to $(basename "$src"); update it (see docs/BUILDING.md, Patches)"
+    done
+}
