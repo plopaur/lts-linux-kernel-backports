@@ -25,7 +25,8 @@ Linux 6.12.121-plopaur-lts-deb
 - **Familiar:** the configs are the distributions' own, carried over to 6.12,
   plus the guest drivers of all common hypervisors.
 - **Tested:** CI boots each release with the userspace of every distro above.
-- **Verifiable:** unmodified kernel code, public builds, signed provenance; see
+- **Verifiable:** kernel.org source plus seven small patches from Debian, public
+  builds, signed provenance; see
   [Can I trust these kernels?](#can-i-trust-these-kernels)
 
 It is a stopgap until you can migrate, [not a replacement for migration](#why).
@@ -74,10 +75,14 @@ A kernel from a stranger deserves suspicion. What you can check yourself:
 
 - **The source is kernel.org's.** The build downloads the release tarball and
   stops unless it is signed by a kernel.org release key
-  ([`lib/fetch.sh`](lib/fetch.sh)). The kernel code is not patched. Only the
-  packaging scripts in `scripts/package` are, e.g. for the check for
+  ([`lib/fetch.sh`](lib/fetch.sh)). The same tarball is attached to each release.
+- **The changes to it are few and short.** The files in [`patches/`](patches) are
+  taken unchanged from Debian's kernel package and keep the distributions'
+  [security defaults](#security-defaults); [Patches](docs/BUILDING.md#patches) says
+  what each one does. Releases up to v6.12.123-1 have none. The build also changes
+  the packaging scripts in `scripts/package`, e.g. for the check for
   [space in /boot](#space-in-boot) ([`lib/deb.sh`](lib/deb.sh),
-  [`lib/rpm.sh`](lib/rpm.sh)). The same tarball is attached to each release.
+  [`lib/rpm.sh`](lib/rpm.sh)).
 - **The builds are public.** GitHub Actions builds the released packages from this
   repository, with [public logs](https://github.com/plopaur/lts-linux-kernel-backports/actions/workflows/build.yml).
   A signed attestation ties each file to the commit and the run that built it:
