@@ -38,13 +38,15 @@ fetch_kernel() {
     local base=$CDN_URL/v$major.x/linux-$ver
     local tarball=$DOWNLOAD_DIR/linux-$ver.tar.xz sig=$DOWNLOAD_DIR/linux-$ver.tar.sign
     mkdir -p "$DOWNLOAD_DIR"
+    # --retry alone does not repeat after "connection reset by peer"
+    local retry=(--retry 5 --retry-all-errors)
     if [ ! -s "$tarball" ]; then
         log "downloading linux-$ver.tar.xz"
-        curl -fL --retry 3 -o "$tarball.part" "$base.tar.xz" && mv "$tarball.part" "$tarball" \
+        curl -fL "${retry[@]}" -o "$tarball.part" "$base.tar.xz" && mv "$tarball.part" "$tarball" \
             || die "download of $base.tar.xz failed"
     fi
     if [ "$verify" = 1 ]; then
-        [ -s "$sig" ] || curl -fsSL --retry 3 -o "$sig" "$base.tar.sign" \
+        [ -s "$sig" ] || curl -fsSL "${retry[@]}" -o "$sig" "$base.tar.sign" \
             || die "download of $base.tar.sign failed"
         verify_kernel "$tarball" "$sig"
     else
