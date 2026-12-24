@@ -121,7 +121,7 @@ Debian and Ubuntu (64-bit; the 32-bit packages end in `-deb-686-pae_..._i386.deb
 
 ```sh
 # on a recent machine: download and check (version and revision of the release)
-v=6.12.123 r=1 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
+v=6.12.123 r=2 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all \
      "$base/linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb" \
@@ -131,7 +131,7 @@ scp linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb old-host:
 
 # on the old target
 df -h /boot                      # less than 100 MB free: first remove an old kernel, see below
-v=6.12.123 r=1 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
+v=6.12.123 r=2 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
 sudo dpkg -i linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb
 # reboot only if the initrd exists; if not, /boot was full, see below
 ls -lh /boot/initrd.img-$v-plopaur-lts-$s && sudo reboot
@@ -144,7 +144,7 @@ CentOS (`el`):
 
 ```sh
 # on a recent machine: download and check
-v=6.12.123 r=1
+v=6.12.123 r=2
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all \
      "$base/kernel-${v}_plopaur_lts_el-$r.x86_64.rpm" \
@@ -154,7 +154,7 @@ scp kernel-${v}_plopaur_lts_el-$r.x86_64.rpm old-host:
 
 # on the old target
 df -h /boot                      # less than 100 MB free: first remove an old kernel, see below
-v=6.12.123 r=1
+v=6.12.123 r=2
 sudo rpm -ivh kernel-${v}_plopaur_lts_el-$r.x86_64.rpm
 sudo grubby --default-kernel     # /boot/vmlinuz-6.12.123-plopaur-lts-el
 # reboot only if the initrd exists; if not, /boot was full, see below
