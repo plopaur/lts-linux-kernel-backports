@@ -56,6 +56,13 @@ What it does:
      removed. The scripts are patched into the kernel's
      `scripts/package/builddeb` and `kernel.spec`; the build stops if they are
      missing from the packages.
+   - The revision (`-r`) is part of the kernel release, so every revision is a kernel
+     and a package of its own. For the debs a metapackage
+     (`linux-image-plopaur-lts-deb-6.12`, `linux-headers-...`) depends on the newest one,
+     for updates with apt. It is for an apt repository and not part of the releases.
+   - The rpm is called `kernel6.12-plopaur-lts-el`, not `kernel`: `yum` and `dnf` keep
+     only the newest few packages of a name and would remove the distribution's kernel.
+     It provides `installonlypkg(kernel)`, so they install a new version next to the old one.
    - All host programs in the headers packages (modpost, sign-file, ...) are
      linked statically (`HOSTLDFLAGS=-static`,
      `HOSTPKG_CONFIG="pkg-config --static"`), so they run on the target's old
@@ -125,8 +132,8 @@ An extra adds a few options on top of a variant's config for a handful of
 users, without changing `configs/` or the releases: it is built only on request
 and never published as a release. Each one is a fragment
 `extras/<name>.config` with a `# Variants:` line naming the variants it is
-for. The kernel gets a name of its own, `<version><variant suffix>-<name>`
-(e.g. `6.12.121-plopaur-lts-deb-binder`), so its packages install next to the
+for. The kernel gets a name of its own, `<version>-<revision><variant suffix>-<name>`
+(e.g. `6.12.123-3-plopaur-lts-deb-binder`), so its packages install next to the
 release kernels and an update of one never replaces the other.
 
 | Extra | Variants | What it adds |

@@ -21,7 +21,7 @@ gets as far as "Unable to mount root fs" (there is no disk).
 userspace of a distribution: in a container of the distro's image
 (`TEST_IMAGE` in `distros/<distro>.conf`) it installs the init system, udev and
 the initrd tool (`TEST_SETUP`), then the kernel package with the distro's own
-tools (`dpkg -i` with initramfs-tools, or `rpm -i` plus `dracut`), and adds a
+tools (`dpkg -i` with initramfs-tools, then its metapackage, or `rpm -i` plus `dracut`), and adds a
 boot hook (`rc.local`). The container's file system
 becomes an ext4 disk (`mke2fs -d`, no root needed) that QEMU boots with that
 kernel and initrd. The test passes when the hook reports `LTS-BOOT-OK <uname -r>`
@@ -47,7 +47,7 @@ neither step may change a file of the other kernel, and nothing of the old one
 may be left. The boot below then runs on that upgraded system. CI uses the newest
 release with an older kernel version; without one (or if the download fails) the
 kernel is installed alone, with a warning. Not covered: the boot menu (the
-images have no boot loader) and a new revision of the same version.
+images have no boot loader).
 
 A package that does not install or fails these checks fails the test; only a
 problem before that (image, mirror) counts as setup problem.
@@ -114,7 +114,7 @@ boot fine emulated. `TEST_ACCEL=kvm` or `TEST_ACCEL=tcg` overrides the choice.
 ```sh
 tests/distro-test.sh debian-buster-10 out/deb
 TEST_LOG=boot.log tests/distro-test.sh centos-7 out/el    # keep the console log
-TEST_OLD_PKG=kernel-6.12.122_plopaur_lts_el-1.x86_64.rpm tests/distro-test.sh centos-7 out/el   # upgrade
+TEST_OLD_PKG=kernel6.12-plopaur-lts-el-6.12.123-3.x86_64.rpm tests/distro-test.sh centos-7 out/el   # upgrade
 TEST_PLATFORMS="kvm vmware hyperv" tests/distro-test.sh centos-stream-9 out/el   # hyperv needs KVM
 ```
 

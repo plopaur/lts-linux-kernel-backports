@@ -20,6 +20,7 @@ dist=${1:?usage: $0 <dist-dir>}
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
 major=${VERSION%%.*}
+rev=${TAG##*-}
 repo=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY
 readme=$repo/blob/main/README.md
 details=$repo/blob/$TAG/docs/INSTALLING.md   # as of this release
@@ -72,15 +73,17 @@ echo "|---|---|---|"
 jq -r '.include | sort_by(.variant as $v | ["deb", "ubuntu", "ubuntu-legacy", "deb-686-pae", "el"] | (index($v) // 99), $v)[]
        | [.variant, .format, .suffix, .distros, .title] | @tsv' <<<"$MATRIX" |
 while IFS=$'\t' read -r variant fmt suffix distros title; do
+  kver=$VERSION-$rev$suffix   # uname -r
+  rpm=kernel${VERSION%.*}$suffix
   # files: the kernel, then the headers (optional, linked below the commands)
   case $fmt in
-    deb) files=("$dist"/linux-image-$VERSION${suffix}_*.deb "$dist"/linux-headers-$VERSION${suffix}_*.deb)
-         check="grep ' linux-image-$VERSION${suffix}_' SHA256SUMS | sha256sum -c -"
-         initrd=/boot/initrd.img-$VERSION$suffix
+    deb) files=("$dist"/linux-image-${kver}_*.deb "$dist"/linux-headers-${kver}_*.deb)
+         check="grep ' linux-image-${kver}_' SHA256SUMS | sha256sum -c -"
+         initrd=/boot/initrd.img-$kver
          cmd="sudo dpkg -i" ;;
-    rpm) files=("$dist"/kernel-$VERSION${suffix//-/_}-*.x86_64.rpm "$dist"/kernel-devel-$VERSION${suffix//-/_}-*.x86_64.rpm)
-         check="grep ' kernel-$VERSION${suffix//-/_}-' SHA256SUMS | sha256sum -c -"
-         initrd=/boot/initramfs-$VERSION$suffix.img
+    rpm) files=("$dist"/$rpm-$VERSION-$rev.x86_64.rpm "$dist"/$rpm-devel-$VERSION-$rev.x86_64.rpm)
+         check="grep ' $rpm-$VERSION-$rev' SHA256SUMS | sha256sum -c -"
+         initrd=/boot/initramfs-$kver.img
          cmd="sudo rpm -ivh" ;;
   esac
   for f in "${files[@]}"; do
@@ -92,13 +95,17 @@ while IFS=$'\t' read -r variant fmt suffix distros title; do
   fi
   arch=x86_64
   if [ "$fmt" = deb ]; then arch=${kernel##*_}; arch=${arch%.deb}; fi
-  echo "| $title | [${kernel%%-[0-9]*} ($arch .$fmt)]($url/$kernel) | [${headers%%-[0-9]*} ($arch .$fmt)]($url/$headers) |"
+  case $fmt in
+    deb) names=(linux-image linux-headers) ;;
+    rpm) names=(kernel kernel-devel) ;;
+  esac
+  echo "| $title | [${names[0]} ($arch .$fmt)]($url/$kernel) | [${names[1]} ($arch .$fmt)]($url/$headers) |"
   {
   echo
   echo "<details>"
   echo "<summary><b>$title</b></summary>"
   echo
-  echo "Kernel \`$VERSION$suffix\`:"
+  echo "Kernel \`$kver\`:"
   echo
   echo '```sh'
   echo "# on a recent machine: download and check"
@@ -113,13 +120,13 @@ while IFS=$'\t' read -r variant fmt suffix distros title; do
   echo "df -h /boot   # less than 100 MB free: first remove an old kernel, see below"
   echo "$cmd $kernel"
   if [ "$fmt" = rpm ]; then
-    echo "sudo grubby --default-kernel   # /boot/vmlinuz-$VERSION$suffix"
+    echo "sudo grubby --default-kernel   # /boot/vmlinuz-$kver"
   fi
   echo "# reboot only if the initrd exists; if not, /boot was full, see below"
   echo "ls -lh $initrd && sudo reboot"
   echo
   echo "# after the reboot"
-  echo "uname -r   # $VERSION$suffix"
+  echo "uname -r   # $kver"
   echo '```'
   echo
   echo "Optional, only to build external modules (DKMS): [\`$headers\`]($url/$headers)"
@@ -140,16 +147,18 @@ para "- **Security defaults:** user namespaces, io_uring and perf are open to no
      "[Security defaults]($details#security-defaults)."
 para "- **Ubuntu 14.04 to 20.04:** use the \`-ubuntu-legacy\` packages; up to v6.12.123-1" \
      "these releases had the \`-ubuntu\` ones. Remove the old kernel under its old name."
+para "- **New names:** in releases after v6.12.123-2 the revision is part of the kernel's name, and the" \
+     "CentOS package is called \`kernel6.12-plopaur-lts-el\` instead of \`kernel\`. Remove older" \
+     "kernels under their old name, see [Older names]($details#older-names)."
 para "- **Fallback:** the distribution's own kernel stays installed; choose it in the" \
      "boot menu if the new one does not boot."
 echo
 echo "### Install commands"
 echo
-if [ "${TAG##*-}" -gt 1 ]; then
-  para "**Already installed an earlier revision of $VERSION?** This one replaces it." \
-       "On Debian and Ubuntu the commands are the same. On CentOS, \`rpm -ivh\` refuses it" \
-       "until the earlier revision is removed, see" \
-       "[New revision of the same version]($details#new-revision-of-the-same-version)."
+if [ "$rev" -gt 1 ]; then
+  para "**Already installed an earlier revision of $VERSION?** This one is installed next" \
+       "to it, like a new version. Remove the earlier one once this one works, see" \
+       "[Space in /boot]($details#space-in-boot)."
   echo
 fi
 echo "Open the entry of your distribution:"

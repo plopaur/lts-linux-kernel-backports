@@ -35,7 +35,8 @@ revision (`v6.12.121-1`, `v6.12.121-2`, ...). If one does, nothing is built
 and the run ends after a few seconds. If not, it builds revision 1 for every
 distro and, when all builds and tests pass, publishes a release with every
 package, the kernel source tarball and its signature, a `SHA256SUMS` file and a
-signed build provenance attestation for each of these files. The release notes
+signed build provenance attestation for each of these files. The debs' metapackages
+(see [Building](BUILDING.md)) are only in the workflow artifacts. The release notes
 (written by `.github/release-notes.sh`) contain the install commands for each
 variant and, if there are any, the subjects of this repository's commits since
 the previous release. If a build fails, no release is made and the next

@@ -67,6 +67,24 @@ load_variant() {
     [ -f "$CONFIG" ] || die "config file '$CONFIG' for variant '$name' not found"
 }
 
+# Names. The revision is part of the kernel release (uname -r), so that every
+# revision is a kernel of its own and can be installed next to the others, e.g.
+# 6.12.123-3-plopaur-lts-deb. <suffix> is the variant's LOCALVERSION.
+# kernel_release <version> <revision> <suffix>
+kernel_release() { printf '%s-%s%s\n' "$1" "$2" "$3"; }
+
+# kernel_series <version>: 6.12.123 -> 6.12
+kernel_series() { cut -d. -f1,2 <<<"$1"; }
+
+# meta_name <image|headers> <version> <suffix>: the deb that depends on the
+# newest kernel of the series. The series is at the end: linux-image-<digit>...
+# is what apt and the scripts here take for a kernel.
+meta_name() { printf 'linux-%s%s-%s\n' "$1" "$3" "$(kernel_series "$2")"; }
+
+# rpm_name <version> <suffix>: kernel6.12-plopaur-lts-el. Not just "kernel", see
+# patch_spec_name in lib/rpm.sh.
+rpm_name() { printf 'kernel%s%s\n' "$(kernel_series "$1")" "$2"; }
+
 # List all extra names (basename of extras/*.config).
 list_extras() {
     local f

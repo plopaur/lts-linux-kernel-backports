@@ -66,10 +66,10 @@ variants() {
         case $fmt in
             deb) arch=amd64; case $suffix in *-686*) arch=i386 ;; esac
                  for p in image headers; do
-                     touch "$work/dist/linux-$p-$VERSION${suffix}_$VERSION-${r}_$arch.deb"
+                     touch "$work/dist/linux-$p-$VERSION-$r${suffix}_$VERSION-${r}_$arch.deb"
                  done ;;
-            rpm) for p in kernel kernel-devel; do
-                     touch "$work/dist/$p-$VERSION${suffix//-/_}-$r.x86_64.rpm"
+            rpm) for p in "" -devel; do
+                     touch "$work/dist/kernel${VERSION%.*}$suffix$p-$VERSION-$r.x86_64.rpm"
                  done ;;
         esac
     done < <(jq -r '.include[] | [.format, .suffix] | @tsv' <<<"$MATRIX")
@@ -89,7 +89,7 @@ links_ok() {   # every package link and curl/dpkg/rpm file name exists in dist/
     while read -r f; do
         n=$((n + 1))
         [ -e "$work/dist/$f" ] || { echo "  no such file: $f"; rc=1; }
-    done < <(grep -oE '(linux-(image|headers)|kernel(-devel)?)-[0-9][A-Za-z0-9._-]*\.(deb|rpm)' "$work/notes.md" | sort -u)
+    done < <(grep -oE '(linux-(image|headers)-|kernel)[0-9][A-Za-z0-9._-]*\.(deb|rpm)' "$work/notes.md" | sort -u)
     [ "$n" = "$(find "$work/dist" -type f | wc -l)" ] || { echo "  $n of the files in dist/ are named"; rc=1; }
     return $rc
 }

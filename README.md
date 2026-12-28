@@ -121,47 +121,47 @@ Debian and Ubuntu (64-bit; the 32-bit packages end in `-deb-686-pae_..._i386.deb
 
 ```sh
 # on a recent machine: download and check (version and revision of the release)
-v=6.12.123 r=2 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
+v=6.12.123 r=3 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all \
-     "$base/linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb" \
+     "$base/linux-image-$v-$r-plopaur-lts-${s}_$v-${r}_amd64.deb" \
      "$base/SHA256SUMS"
-grep " linux-image-$v-plopaur-lts-${s}_" SHA256SUMS | sha256sum -c -
-scp linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb old-host:
+grep " linux-image-$v-$r-plopaur-lts-${s}_" SHA256SUMS | sha256sum -c -
+scp linux-image-$v-$r-plopaur-lts-${s}_$v-${r}_amd64.deb old-host:
 
 # on the old target
 df -h /boot                      # less than 100 MB free: first remove an old kernel, see below
-v=6.12.123 r=2 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
-sudo dpkg -i linux-image-$v-plopaur-lts-${s}_$v-${r}_amd64.deb
+v=6.12.123 r=3 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
+sudo dpkg -i linux-image-$v-$r-plopaur-lts-${s}_$v-${r}_amd64.deb
 # reboot only if the initrd exists; if not, /boot was full, see below
-ls -lh /boot/initrd.img-$v-plopaur-lts-$s && sudo reboot
+ls -lh /boot/initrd.img-$v-$r-plopaur-lts-$s && sudo reboot
 
 # after the reboot
-uname -r                         # 6.12.123-plopaur-lts-deb (or -ubuntu, -ubuntu-legacy)
+uname -r                         # 6.12.123-3-plopaur-lts-deb (or -ubuntu, -ubuntu-legacy)
 ```
 
 CentOS (`el`):
 
 ```sh
 # on a recent machine: download and check
-v=6.12.123 r=2
+v=6.12.123 r=3
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all \
-     "$base/kernel-${v}_plopaur_lts_el-$r.x86_64.rpm" \
+     "$base/kernel6.12-plopaur-lts-el-$v-$r.x86_64.rpm" \
      "$base/SHA256SUMS"
-grep " kernel-${v}_plopaur_lts_el-" SHA256SUMS | sha256sum -c -
-scp kernel-${v}_plopaur_lts_el-$r.x86_64.rpm old-host:
+grep " kernel6.12-plopaur-lts-el-$v-" SHA256SUMS | sha256sum -c -
+scp kernel6.12-plopaur-lts-el-$v-$r.x86_64.rpm old-host:
 
 # on the old target
 df -h /boot                      # less than 100 MB free: first remove an old kernel, see below
-v=6.12.123 r=2
-sudo rpm -ivh kernel-${v}_plopaur_lts_el-$r.x86_64.rpm
-sudo grubby --default-kernel     # /boot/vmlinuz-6.12.123-plopaur-lts-el
+v=6.12.123 r=3
+sudo rpm -ivh kernel6.12-plopaur-lts-el-$v-$r.x86_64.rpm
+sudo grubby --default-kernel     # /boot/vmlinuz-6.12.123-3-plopaur-lts-el
 # reboot only if the initrd exists; if not, /boot was full, see below
-ls -lh /boot/initramfs-$v-plopaur-lts-el.img && sudo reboot
+ls -lh /boot/initramfs-$v-$r-plopaur-lts-el.img && sudo reboot
 
 # after the reboot
-uname -r                         # 6.12.123-plopaur-lts-el
+uname -r                         # 6.12.123-3-plopaur-lts-el
 ```
 
 ### Space in /boot
@@ -178,13 +178,13 @@ v6.12.123-1 refuse to install when there is too little space.
 - **After the new kernel has booted and works:** remove the previous version.
 
 ```sh
-sudo dpkg -P linux-image-<old version>-plopaur-lts-deb       # Debian; Ubuntu: -ubuntu, -ubuntu-legacy
-sudo rpm -e kernel-<old version>_plopaur_lts_el-<revision>   # CentOS
+sudo dpkg -P linux-image-<old version>-<revision>-plopaur-lts-deb       # Debian; Ubuntu: -ubuntu, -ubuntu-legacy
+sudo rpm -e kernel6.12-plopaur-lts-el-<old version>-<revision>            # CentOS
 ```
 
-A new revision of the same version (e.g. v6.12.121-5 after -4) replaces the
-old one; on CentOS the old one has to be removed first, see
-[New revision of the same version](docs/INSTALLING.md#new-revision-of-the-same-version).
+A new revision of the same version (e.g. v6.12.123-4 after -3) is a kernel of its
+own, too. Releases up to v6.12.123-2 had other package names:
+[Older names](docs/INSTALLING.md#older-names).
 
 How to list the installed kernels, and what to do if `/boot` was full:
 [Space in /boot](docs/INSTALLING.md#space-in-boot).
@@ -310,11 +310,11 @@ gets the same packages, built from `configs/<variant>.config`:
 
 | Variant       | For                                     | Based on the config of    | Kernel release (`uname -r`)         | Format       | Default LSM |
 |---------------|-----------------------------------------|---------------------------|-------------------------------------|--------------|-------------|
-| `deb`         | Debian 7-12                             | Debian 12 6.12 (amd64)    | `<version>-plopaur-lts-deb`         | .deb, amd64  | AppArmor    |
-| `ubuntu`      | Ubuntu 22.04, 24.04                     | Ubuntu 24.04 6.8          | `<version>-plopaur-lts-ubuntu`      | .deb, amd64  | AppArmor    |
-| `ubuntu-legacy` | Ubuntu 14.04-20.04                    | Ubuntu 24.04 6.8, defaults of 20.04 | `<version>-plopaur-lts-ubuntu-legacy` | .deb, amd64 | AppArmor |
-| `deb-686-pae` | Debian 7-12, Ubuntu 14.04-18.04         | Debian 12 6.1 (686-pae)   | `<version>-plopaur-lts-deb-686-pae` | .deb, i386   | AppArmor    |
-| `el`          | CentOS 7, 8 / Stream 8, Stream 9        | CentOS Stream 9 5.14      | `<version>-plopaur-lts-el`          | .rpm, x86_64 | SELinux     |
+| `deb`         | Debian 7-12                             | Debian 12 6.12 (amd64)    | `<version>-<revision>-plopaur-lts-deb`         | .deb, amd64  | AppArmor    |
+| `ubuntu`      | Ubuntu 22.04, 24.04                     | Ubuntu 24.04 6.8          | `<version>-<revision>-plopaur-lts-ubuntu`      | .deb, amd64  | AppArmor    |
+| `ubuntu-legacy` | Ubuntu 14.04-20.04                    | Ubuntu 24.04 6.8, defaults of 20.04 | `<version>-<revision>-plopaur-lts-ubuntu-legacy` | .deb, amd64 | AppArmor |
+| `deb-686-pae` | Debian 7-12, Ubuntu 14.04-18.04         | Debian 12 6.1 (686-pae)   | `<version>-<revision>-plopaur-lts-deb-686-pae` | .deb, i386   | AppArmor    |
+| `el`          | CentOS 7, 8 / Stream 8, Stream 9        | CentOS Stream 9 5.14      | `<version>-<revision>-plopaur-lts-el`          | .rpm, x86_64 | SELinux     |
 
 Each variant is meant as a drop-in replacement for the distributions' own
 kernels, so its config is the distribution's own config of the newest kernel
@@ -360,16 +360,16 @@ The suffix contains the project owner's GitHub name, so `uname -r` shows where a
 kernel comes from and it can never be mistaken for a distribution kernel:
 
 ```
-Debian:         Linux host 6.12.121-plopaur-lts-deb #1 SMP PREEMPT_DYNAMIC ... x86_64 GNU/Linux
-Ubuntu:         Linux host 6.12.121-plopaur-lts-ubuntu #1 SMP PREEMPT_DYNAMIC ... x86_64 GNU/Linux
-32-bit:         Linux host 6.12.121-plopaur-lts-deb-686-pae #1 SMP PREEMPT_DYNAMIC ... i686 GNU/Linux
-RHEL family:    Linux host 6.12.121-plopaur-lts-el #1 SMP PREEMPT_DYNAMIC ... x86_64 x86_64 x86_64 GNU/Linux
+Debian:         Linux host 6.12.123-3-plopaur-lts-deb #3 SMP PREEMPT_DYNAMIC ... x86_64 GNU/Linux
+Ubuntu:         Linux host 6.12.123-3-plopaur-lts-ubuntu #3 SMP PREEMPT_DYNAMIC ... x86_64 GNU/Linux
+32-bit:         Linux host 6.12.123-3-plopaur-lts-deb-686-pae #3 SMP PREEMPT_DYNAMIC ... i686 GNU/Linux
+RHEL family:    Linux host 6.12.123-3-plopaur-lts-el #3 SMP PREEMPT_DYNAMIC ... x86_64 x86_64 x86_64 GNU/Linux
 ```
 
-`#1` is the package revision. Packages: `linux-image-<version>-plopaur-lts-deb`
-(or `-ubuntu`, `-ubuntu-legacy`, `-deb-686-pae`),
-`linux-headers-...` (deb); `kernel-<version>_plopaur_lts_el` and `kernel-devel`
-(rpm, which does not allow `-` in versions).
+The number after the version is the revision of the release. Packages:
+`linux-image-<version>-<revision>-plopaur-lts-deb` (or `-ubuntu`, `-ubuntu-legacy`,
+`-deb-686-pae`), `linux-headers-...` (deb); `kernel6.12-plopaur-lts-el` and
+`kernel6.12-plopaur-lts-el-devel` (rpm).
 
 ## Development
 

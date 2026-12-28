@@ -19,8 +19,8 @@ lts_boot_space() {
 		[ "$size" -le "$initrd" ] || initrd=$size
 	done
 	need=$((@FILES_KB@ + initrd))
-	# A new revision replaces the files of the old one: the kernel, then the
-	# initrd, are only there twice for a moment.
+	# The same package again replaces its files: the kernel, then the initrd,
+	# are only there twice for a moment.
 	if [ -e "/boot/vmlinuz-@KVER@" ]; then
 		need=$initrd
 		[ "$need" -ge @FILES_KB@ ] || need=@FILES_KB@

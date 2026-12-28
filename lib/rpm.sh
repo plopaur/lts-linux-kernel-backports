@@ -1,13 +1,16 @@
 # shellcheck shell=bash
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Philipp Lopaur
-# Build RPM packages (kernel, kernel-devel) for old RPM-based distros.
+# Build RPM packages (kernel6.12-plopaur-lts-el and its -devel) for old
+# RPM-based distros.
 
-# build_rpm <srcdir> <version> <localversion> <jobs> <outdir> <revision>
+# build_rpm <srcdir> <version> <suffix> <jobs> <outdir> <revision>
 build_rpm() {
-    local src=$1 ver=$2 lv=$3 jobs=$4 out=$5 rev=$6 f scripts files
+    local src=$1 ver=$2 lv=$3 jobs=$4 out=$5 rev=$6 f scripts files kver name
+    kver=$(kernel_release "$ver" "$rev" "$lv") name=$(rpm_name "$ver" "$lv")
     command -v rpmbuild >/dev/null || die "rpmbuild not found (sudo apt install rpm)"
-    log "building .rpm packages for $ver$lv with $jobs jobs"
+    log "building .rpm packages for $kver with $jobs jobs"
+    patch_spec_name "$src/scripts/package/kernel.spec" "$name" "$ver"
     patch_spec_post "$src/scripts/package/kernel.spec"
     patch_spec_boot_check "$src/scripts/package/kernel.spec"
     patch_spec_initramfs "$src/scripts/package/kernel.spec"
@@ -17,24 +20,33 @@ build_rpm() {
     #  - rpm v4 package format (rpm >= 6 writes v6 by default)
     #  - gzip payload instead of zstd/xz
     #  - sha256 file digests
+    # No links in /usr/lib/.build-id, which rpm makes on some build hosts (not on
+    # GitHub's): the host programs in -devel can be the same in two versions, whose
+    # links would then conflict, so that only one could be installed.
     make -C "$src" -j"$jobs" binrpm-pkg "${STATIC_HOSTPROGS[@]}" \
-        LOCALVERSION="$lv" \
-        RPMOPTS="--define '_rpmformat 4' \
+        LOCALVERSION="${kver#"$ver"}" \
+        RPMOPTS="--define '_rpmformat 4' --define '_build_id_links none' \
 --define '_binary_payload w9.gzdio' --define '_source_payload w9.gzdio' \
 --define '_binary_filedigest_algorithm 8' --define '_source_filedigest_algorithm 8'"
     mkdir -p "$out"
     for f in "$src"/rpmbuild/RPMS/*/*.rpm; do
         [ -e "$f" ] || die "no rpm packages produced"
-        # kernel-headers (headers for user programs) is not shipped: it
-        # obsoletes the distribution's own, which glibc-headers is built against.
-        case $f in */kernel-headers-*.rpm) rm -f "$f"; continue ;; esac
+        # -headers (headers for user programs) is not shipped: it obsoletes the
+        # distribution's own kernel-headers, which glibc-headers is built against.
+        case $f in */"$name"-headers-*.rpm) rm -f "$f"; continue ;; esac
         mv -f "$f" "$out/"
     done
     if command -v rpm >/dev/null; then
-        for f in "$out"/kernel-*"${ver}"*.rpm; do
+        for f in "$out/$name"-*"$ver-$rev".*.rpm; do
+            [ -e "$f" ] || die "no $name package produced"
             [ "$(rpm -qp --qf '%{PAYLOADCOMPRESSOR}' "$f" 2>/dev/null)" = gzip ] \
                 || die "$f does not have a gzip payload"
-            case $f in */kernel-devel-*) continue ;; esac
+            if grep -q '/\.build-id/' <<<"$(rpm -qpl "$f" 2>/dev/null)"; then
+                die "$f has build-id links, two versions would conflict"
+            fi
+            grep -qxF 'installonlypkg(kernel)' <<<"$(rpm -qp --provides "$f" 2>/dev/null)" \
+                || die "$f does not provide installonlypkg(kernel)"
+            case $f in */"$name"-devel-*) continue ;; esac
             # not "rpm | grep -q": with pipefail that fails when grep exits first
             scripts=$(rpm -qp --scripts "$f" 2>/dev/null) files=$(rpm -qpl "$f" 2>/dev/null)
             grep -q '^lts_boot_space() {$' <<<"$scripts" \
@@ -46,6 +58,32 @@ build_rpm() {
     fi
     log "packages in ${out#"$ROOT_DIR"/}:"
     ls -1 "$out"/*.rpm >&2
+}
+
+# patch_spec_name <kernel.spec> <name> <version>
+# The spec calls the package "kernel", like the distribution's own. yum and dnf
+# keep only the newest installonly_limit (5 on CentOS 7, 3 later) packages of a
+# name and would delete the distribution's kernel, the fallback, after a few
+# updates; "rpm -U" would do so at once. So a name of its own, with the series, as
+# an update must not jump to the next one. "installonlypkg(kernel)" tells yum and
+# dnf to install a new version next to the old one, as with "kernel". The version
+# is the plain one (the spec's has the suffix in it). "kernel" and "kernel-devel"
+# are also provided, for packages that need one.
+patch_spec_name() {
+    local spec=$1 name=$2 ver=$3
+    sed -i -e "s/^Name: kernel\$/Name: $name/" -e "s/^Version: .*/Version: $ver/" \
+        -e 's/^%description -n kernel-devel$/%description devel/' \
+        -e '/^Provides: kernel-%{KERNELRELEASE}$/a\
+Provides: kernel = %{version}-%{release}\
+Provides: installonlypkg(kernel)' \
+        -e '/^%package devel$/a\
+Provides: kernel-devel = %{version}-%{release}\
+Provides: installonlypkg(kernel)' "$spec"
+    grep -qx "Name: $name" "$spec" && grep -qx "Version: $ver" "$spec" &&
+        grep -qx '%description devel' "$spec" &&
+        [ "$(grep -cxF 'Provides: installonlypkg(kernel)' "$spec")" = 2 ] \
+        || die "could not change the package name in $spec"
+    log "kernel.spec: package name $name"
 }
 
 # patch_spec_post <kernel.spec>

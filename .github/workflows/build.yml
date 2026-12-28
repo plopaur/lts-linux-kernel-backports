@@ -279,8 +279,9 @@ jobs:
         env:
           VARIANT: ${{ matrix.variant }}
         run: |
-          for pkg in out/$VARIANT/linux-image-*.deb out/$VARIANT/kernel-[0-9]*.rpm; do
+          for pkg in out/$VARIANT/linux-image-[0-9]*.deb out/$VARIANT/kernel[0-9]*.rpm; do
             [ -e "$pkg" ] || continue
+            case $pkg in *-devel-*.rpm) continue ;; esac
             tests/boot-test.sh "$pkg"
           done
 
@@ -298,8 +299,9 @@ jobs:
         run: |
           mkdir previous
           case $FORMAT in
-            deb) pattern="linux-image-*${SUFFIX}_*.deb" ;;
-            rpm) pattern="kernel-[0-9]*_${SUFFIX//-/_}-*.rpm"; pattern=${pattern/__/_} ;;
+            deb) patterns=("linux-image-[0-9]*${SUFFIX}_*.deb") ;;
+            # The second one: the names up to v6.12.123-2.
+            rpm) patterns=("kernel[0-9]*${SUFFIX}-[0-9]*.rpm" "kernel-[0-9]*${SUFFIX//-/_}-*.rpm") ;;
           esac
           skip() { echo "::warning::no upgrade test: $1"; rm -f previous/*; exit 0; }
           tags=$(gh release list --limit 100 --json tagName -q '.[].tagName') || skip "cannot list the releases"
@@ -307,10 +309,12 @@ jobs:
           prev=$({ grep -E '^v[0-9.]+-[0-9]+$' <<<"$tags" | grep -v "^v${VERSION//./\\.}-" || true; echo "v$VERSION-0"; } |
             sort -V | grep -B1 -x "v$VERSION-0" | head -n1)
           [ "$prev" != "v$VERSION-0" ] || skip "no release older than $VERSION"
-          gh release download "$prev" -D previous -p "$pattern" -p SHA256SUMS || skip "cannot download $pattern of $prev"
+          args=(-p SHA256SUMS)
+          for p in "${patterns[@]}"; do args+=(-p "$p"); done
+          gh release download "$prev" -D previous "${args[@]}" || skip "cannot download ${patterns[*]} of $prev"
           (cd previous && sha256sum -c --ignore-missing SHA256SUMS && rm SHA256SUMS) || skip "damaged download of $prev"
           set -- previous/*
-          [ $# = 1 ] || skip "$# packages match $pattern in $prev"
+          { [ $# = 1 ] && [ -e "$1" ]; } || skip "not one package matches ${patterns[*]} in $prev"
           echo "OLD_PKG=$1" >> "$GITHUB_ENV"
           echo "Upgrade test from $1"
 
@@ -427,6 +431,9 @@ jobs:
           mkdir dist
           for f in artifacts/linux-*/*; do
             name=$(basename "$f")
+            # The metapackages (linux-image-plopaur-lts-deb-6.12) are only useful
+            # in an apt repository; dpkg -i of one would fail.
+            case $name in linux-image-[!0-9]*|linux-headers-[!0-9]*) continue ;; esac
             # Variants must not produce packages with the same file name.
             [ ! -e "dist/$name" ] || { echo "::error::duplicate package $name"; exit 1; }
             cp "$f" "dist/$name"

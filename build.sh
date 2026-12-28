@@ -25,7 +25,8 @@ Usage: $(basename "$0") [options]
                         extra names, the others are skipped
   -f, --format FMT      deb|rpm, overrides the variant's PKG setting
   -j, --jobs N          parallel make jobs (default: nproc)
-  -r, --revision N      package revision, e.g. 6.12.119-N (default: 1)
+  -r, --revision N      package revision, part of the kernel's name, e.g.
+                        6.12.119-N-plopaur-lts-deb (default: 1)
       --no-verify       skip GPG signature verification
       --keep-build      keep build/<variant>/ after a successful build
       --config-only     stop after config + compatibility check (no compile)
@@ -111,6 +112,8 @@ if [ -n "$EXTRA" ]; then
     VARIANTS=("${kept[@]}")
 fi
 
+[[ $REVISION =~ ^[1-9][0-9]*$ ]] || die "the revision must be a number from 1: '$REVISION'"
+
 if [ "$PRINT_VARIANTS" = 1 ]; then
     for v in "${VARIANTS[@]}"; do
         load_variant "$v"
@@ -155,7 +158,7 @@ fetch_kernel "$VERSION" "$VERIFY"
 for v in "${VARIANTS[@]}"; do
     load_variant "$v"
     fmt=${FORMAT:-$PKG} lv=$LOCALVERSION cfg=$CONFIG
-    log "=== $v: linux $VERSION$lv ($fmt, $KARCH) for ${VARIANT_DISTROS[$v]} ==="
+    log "=== $v: linux $(kernel_release "$VERSION" "$REVISION" "$lv") ($fmt, $KARCH) for ${VARIANT_DISTROS[$v]} ==="
     # Every make call below (also those inside dpkg-buildpackage and rpmbuild)
     # builds for this architecture with this compiler.
     export ARCH=$KARCH CROSS_COMPILE

@@ -8,7 +8,7 @@
 # Takes TEST_IMAGE (a container image of the distro) and TEST_SETUP (shell
 # commands that install the init system, udev and the initrd tool) from
 # distros/<distro>.conf. In a container of that image it installs the kernel
-# package from <package-dir> (linux-image-*.deb or kernel-*.rpm, whatever the
+# package from <package-dir> (linux-image-<version>*.deb or kernel6.12-*.rpm, whatever the
 # distro's variant produces) with the distro's own tools, builds the initrd and
 # adds a boot hook (rc.local) that prints
 # "LTS-BOOT-OK <uname -r>" and powers off. The hook reports on a second serial
@@ -100,17 +100,19 @@ done
 
 # The package in <package-dir> decides the variant (64-bit or 32-bit).
 pkg="" arch=""
-for f in "$pkgdir"/linux-image-*.deb "$pkgdir"/kernel-[0-9]*.rpm; do
+for f in "$pkgdir"/linux-image-[0-9]*.deb "$pkgdir"/kernel[0-9]*.rpm; do
     [ -e "$f" ] || continue
+    case $f in *-devel-*.rpm) continue ;; esac
     [ -z "$pkg" ] || die "more than one kernel package in $pkgdir"
     pkg=$f
 done
-[ -n "$pkg" ] || die "no linux-image-*.deb or kernel-*.rpm in $pkgdir"
+[ -n "$pkg" ] || die "no linux-image-[0-9]*.deb or kernel[0-9]*.rpm in $pkgdir"
 # pkg_kver <package>: the kernel release (uname -r) in it.
 pkg_kver() {
     case $1 in
         *.deb) dpkg-deb -f "$1" Package | sed 's/^linux-image-//' ;;
-        *.rpm) rpm -qp --qf '%{VERSION}' "$1" 2>/dev/null | tr _ - ;;
+        # "kernel-<uname -r>", also in packages up to v6.12.123-2 (name "kernel")
+        *.rpm) rpm -qp --provides "$1" 2>/dev/null | sed -n 's/^kernel-\([0-9][^ ]*-.*\)$/\1/p' ;;
     esac
 }
 kver=$(pkg_kver "$pkg")
@@ -142,9 +144,9 @@ esac
 variant=""
 for v in $VARIANT; do
     load_variant "$v"
-    # Also a build with an extra (extras/<name>.config): <version><suffix>-<name>.
+    # <version>-<revision><suffix>, also with an extra (extras/<name>.config): -<name>.
     for x in "" $(list_extras); do
-        [ "$kver" != "${kver%%-*}$LOCALVERSION${x:+-$x}" ] || variant=$v
+        [[ ! $kver =~ ^[0-9.]+-[0-9]+"$LOCALVERSION${x:+-$x}"$ ]] || variant=$v
     done
 done
 [ -n "$variant" ] || die "$(basename "$pkg") ($kver) is not from a variant of $distro ($VARIANT)"
@@ -172,7 +174,7 @@ case $PKGFILE in
            installed() { dpkg -s "linux-image-$KVER" 2>/dev/null | grep -q '^Status: .* installed$'; } ;;
     *.rpm) install() { rpm -ivh --nodeps "$pkg"; }
            remove() { rpm -e "${PKGFILE%.*.rpm}"; }
-           installed() { rpm -q kernel 2>/dev/null | grep -q "^$(echo "$PKGFILE" | sed 's/\.rpm$//')\$"; } ;;
+           installed() { rpm -q "${PKGFILE%.rpm}" >/dev/null 2>&1; } ;;
 esac
 if [ "$1" = fits ]; then
     # A setting of the administrator: the package must not add its own.
@@ -234,6 +236,8 @@ case $PKGFILE in
         cat /boot/lts-test-install.log
         # bindeb-pkg's postinst runs the initramfs-tools hook; make sure.
         [ -e "/boot/initrd.img-$KVER" ] || update-initramfs -c -k "$KVER"
+        # Its metapackage: old dpkg must be able to read it, its dependency match.
+        dpkg -i /pkgs/linux-image-[!0-9]*.deb || { echo "metapackage does not install"; exit 1; }
         initrd=/boot/initrd.img-$KVER ;;
     *.rpm)
         rpm -ivh --nodeps "$pkg" > /boot/lts-test-install.log 2>&1 || { cat /boot/lts-test-install.log; exit 1; }

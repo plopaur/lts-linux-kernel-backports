@@ -4,7 +4,7 @@ Background for [installing](../README.md#installing) the packages, beyond the
 summary in the README:
 
 - [Space in /boot](#space-in-boot): removing old kernels, `/boot` was full
-- [New revision of the same version](#new-revision-of-the-same-version)
+- [Older names](#older-names): packages up to v6.12.123-2
 - [Checking the downloads](#checking-the-downloads)
 - [Headers and external modules](#headers-and-external-modules)
 - [CPU microcode](#cpu-microcode)
@@ -39,7 +39,7 @@ already there is larger) they refuse to install and change nothing. To install a
 skip the check:
 
 ```sh
-sudo LTS_SKIP_BOOT_CHECK=1 dpkg -i linux-image-...      # or rpm -ivh kernel-...
+sudo LTS_SKIP_BOOT_CHECK=1 dpkg -i linux-image-...      # or rpm -ivh kernel6.12-...
 ```
 
 List the installed kernels; keep the running one and one of the
@@ -49,27 +49,28 @@ distribution's own:
 uname -r                                  # running: do not remove
 df -h /boot
 dpkg -l 'linux-image*' | grep '^i'        # Debian, Ubuntu
-rpm -q kernel                             # CentOS
+rpm -qa 'kernel*' | sort                  # CentOS
 ```
 
 Remove an old version, on Debian and Ubuntu (suffix `-deb`, `-ubuntu`,
 `-ubuntu-legacy` or `-deb-686-pae`; the headers only if they are installed):
 
 ```sh
-old=6.12.122-plopaur-lts-deb
+old=6.12.123-3-plopaur-lts-deb
 sudo dpkg -P linux-headers-$old           # only if installed
 sudo dpkg -P linux-image-$old             # also removes its initrd
 ```
 
-On CentOS always give the full name with version and revision: the
-distribution's kernels are also called `kernel`. For the same reason install with
-`rpm -ivh`, never `rpm -U`, which removes all other kernels:
+On CentOS give the full name with version and revision, else `rpm -e` refuses as soon
+as several versions are installed:
 
 ```sh
-sudo rpm -e kernel-devel-6.12.122_plopaur_lts_el-1   # only if installed
-sudo rpm -e kernel-6.12.122_plopaur_lts_el-1
-sudo rm -f /boot/initramfs-6.12.122-plopaur-lts-el.img   # CentOS 7 leaves it behind up to v6.12.123-1
+sudo rpm -e kernel6.12-plopaur-lts-el-devel-6.12.123-3   # only if installed
+sudo rpm -e kernel6.12-plopaur-lts-el-6.12.123-3         # also removes its initramfs
 ```
+
+Install with `rpm -ivh`, never with `rpm -U`, which removes all older versions at once.
+Kernels up to v6.12.123-2 have [other names](#older-names).
 
 ### /boot was full
 
@@ -86,51 +87,47 @@ yet; remove an old kernel as above, then:
 sudo dpkg --configure -a
 
 # CentOS: remove the new kernel and install it again
-sudo rpm -e kernel-6.12.123_plopaur_lts_el-1
-sudo rpm -ivh kernel-6.12.123_plopaur_lts_el-1.x86_64.rpm
+sudo rpm -e kernel6.12-plopaur-lts-el-6.12.123-3
+sudo rpm -ivh kernel6.12-plopaur-lts-el-6.12.123-3.x86_64.rpm
 ```
 
 On Ubuntu 14.04 to 20.04 the kernels are called `-ubuntu-legacy` in releases after
 v6.12.123-1, before that `-ubuntu`: install the new one, then remove the old one
 under its old name.
 
-## New revision of the same version
+## Older names
 
-Sometimes a kernel version is released again, e.g. v6.12.121-5 after
-v6.12.121-4. Both revisions have the same `uname -r` and the same files, so
-unlike a new version, a new revision replaces the old one. The fallback is then
-another kernel: make sure one of the distribution's own is still installed.
+In releases after v6.12.123-2 two names are different:
 
-Debian and Ubuntu: install it as usual. `dpkg` replaces the old revision and
-rebuilds the initrd. `/boot` needs about 55 MB for that for a moment, but no
-additional space afterwards:
+| | up to v6.12.123-2 | later |
+|---|---|---|
+| `uname -r` | `6.12.123-plopaur-lts-deb` | `6.12.123-3-plopaur-lts-deb`, with the revision |
+| Debian, Ubuntu package | `linux-image-6.12.123-plopaur-lts-deb` | `linux-image-6.12.123-3-plopaur-lts-deb` |
+| CentOS package | `kernel`, version `6.12.123_plopaur_lts_el` | `kernel6.12-plopaur-lts-el`, version `6.12.123` |
 
-```sh
-sudo dpkg -i linux-image-6.12.121-plopaur-lts-deb_6.12.121-5_amd64.deb
-```
+- **Every revision is a kernel of its own.** v6.12.123-4 is installed next to v6.12.123-3,
+  like a new version, and the older one stays as a fallback. Before, it replaced the
+  older one, and on CentOS that one had to be removed first.
+- **The CentOS package no longer has the name of the distribution's kernel.** `yum` and
+  `dnf` only keep the newest few packages of a name (`installonly_limit`), and `rpm -U`
+  only one: with the same name they could remove the distribution's kernel, the fallback.
 
-CentOS: `rpm -ivh` alone refuses it (`conflicts with file from package`) and
-changes nothing. Remove the old revision and install the new one directly
-after it, also when the old one is running; do not reboot in between. Do not use
-`rpm -U`: it also removes the distribution's kernels, and with them the fallback.
-Have 50 MB free in `/boot` first, or the new revision may refuse to install after
-the old one is gone.
+The new kernel is installed next to an old one as usual. Remove the old one under its
+old name when the new one works:
 
 ```sh
-rpm -q kernel                                   # one of the distribution's own must be listed
-df -h /boot                                     # 50 MB free?
-sudo rpm -e kernel-6.12.121_plopaur_lts_el-4 &&
-sudo rpm -ivh kernel-6.12.121_plopaur_lts_el-5.x86_64.rpm
+# Debian, Ubuntu (suffix -deb, -ubuntu, -ubuntu-legacy or -deb-686-pae)
+sudo dpkg -P linux-headers-6.12.122-plopaur-lts-deb      # only if installed
+sudo dpkg -P linux-image-6.12.122-plopaur-lts-deb
+
+# CentOS: always with version and revision, "kernel" is also the distribution's
+sudo rpm -e kernel-devel-6.12.122_plopaur_lts_el-1       # only if installed
+sudo rpm -e kernel-6.12.122_plopaur_lts_el-1
+sudo rm -f /boot/initramfs-6.12.122-plopaur-lts-el.img   # CentOS 7 leaves it behind up to v6.12.123-1
 ```
 
-Do the same with `kernel-devel` if it is installed. Until the reboot, the old
-revision keeps running with the new one's modules on disk, so reboot soon,
-after checking that the initrd exists (see [/boot was full](#boot-was-full)).
-`uname -r` does not change; the revision is the number in `uname -v`:
-
-```sh
-uname -v                                        # #5 SMP PREEMPT_DYNAMIC ...
-```
+Do not use `rpm -U` for these old packages: it removes all other packages named
+`kernel`, the distribution's too.
 
 ## Checking the downloads
 
@@ -342,7 +339,7 @@ The guest drivers of all hypervisors are listed under
   (not tested):
 
   ```sh
-  new=6.12.121-plopaur-lts-ubuntu
+  new=6.12.123-3-plopaur-lts-ubuntu
   old=$(dirname "$(ls /usr/lib/linux-tools/*/hv_kvp_daemon | sort -V | tail -n 1)")
   sudo mkdir -p /usr/lib/linux-tools/$new
   for f in hv_kvp_daemon hv_vss_daemon lsvmbus; do sudo ln -s "$old/$f" /usr/lib/linux-tools/$new/; done

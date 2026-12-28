@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Philipp Lopaur
 # Boot the kernel from a built package in QEMU on the oldest CPU model it targets.
 #
-# Usage: tests/boot-test.sh <linux-image-*.deb | kernel-*.rpm>
+# Usage: tests/boot-test.sh <linux-image-*.deb | kernel6.12-*.rpm>
 #
 # 64-bit packages boot on qemu64 (no SSE4, POPCNT, AVX or BMI), 32-bit (i386)
 # packages on a Pentium II with PAE (i686 with MMX, no SSE). A kernel compiled
@@ -12,7 +12,7 @@
 # success condition. QEMU_CPU overrides the CPU model (e.g. QEMU_CPU=max).
 set -euo pipefail
 
-pkg=$(readlink -f "${1:?usage: $0 <linux-image-*.deb | kernel-*.rpm>}")
+pkg=$(readlink -f "${1:?usage: $0 <linux-image-*.deb | kernel6.12-*.rpm>}")
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
