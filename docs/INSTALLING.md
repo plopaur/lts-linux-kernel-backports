@@ -200,7 +200,11 @@ of the steps below, rebuild the initrd and reboot.
   package of the oldest supported release if its dependencies can be met.
   Then `sudo update-initramfs -u -k all`.
 - **RHEL family:** `microcode_ctl` (Intel) and `linux-firmware` (AMD); dracut
-  adds the microcode to the initrd. CentOS 7 and 8 get no updates any more.
+  adds the microcode to the initrd. In releases up to v6.12.123-2 CentOS 8's
+  dracut left it out ("Disabling early microcode, because kernel does not
+  support it"), even with `--early-microcode`: it looks for two options in the
+  kernel's config file that Linux 6.12 no longer has. Later packages name them.
+  CentOS 7 and 8 get no updates any more.
   Intel publishes its microcode at
   [Intel-Linux-Processor-Microcode-Data-Files](https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files):
   copy its `intel-ucode/` files to `/lib/firmware/intel-ucode/`, then

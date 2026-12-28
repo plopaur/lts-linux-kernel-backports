@@ -6,7 +6,7 @@
 
 # build_rpm <srcdir> <version> <suffix> <jobs> <outdir> <revision>
 build_rpm() {
-    local src=$1 ver=$2 lv=$3 jobs=$4 out=$5 rev=$6 f scripts files kver name
+    local src=$1 ver=$2 lv=$3 jobs=$4 out=$5 rev=$6 f scripts files config kver name
     kver=$(kernel_release "$ver" "$rev" "$lv") name=$(rpm_name "$ver" "$lv")
     command -v rpmbuild >/dev/null || die "rpmbuild not found (sudo apt install rpm)"
     log "building .rpm packages for $kver with $jobs jobs"
@@ -14,6 +14,7 @@ build_rpm() {
     patch_spec_post "$src/scripts/package/kernel.spec"
     patch_spec_boot_check "$src/scripts/package/kernel.spec"
     patch_spec_initramfs "$src/scripts/package/kernel.spec"
+    patch_spec_microcode "$src/scripts/package/kernel.spec"
     # The rpm release is taken from .version + 1 (scripts/build-version).
     echo $((rev - 1)) > "$src/.version"
     # Make old rpm (4.11 on CentOS 7) able to install the result:
@@ -54,6 +55,11 @@ build_rpm() {
             grep -q '^lts_sysctl_defaults() {$' <<<"$scripts" \
                 || die "$f does not set the sysctl defaults"
             grep -q '^/boot/initramfs-' <<<"$files" || die "$f does not own its initramfs"
+            config=$(rpm2cpio "$f" | cpio -i --quiet --to-stdout "*/lib/modules/$kver/config")
+            grep -qx 'CONFIG_MICROCODE=y' <<<"$config" &&
+                grep -qx 'CONFIG_MICROCODE_INTEL=y' <<<"$config" &&
+                grep -qx 'CONFIG_MICROCODE_AMD=y' <<<"$config" \
+                || die "$f: CentOS 8's dracut would leave out the microcode"
         done
     fi
     log "packages in ${out#"$ROOT_DIR"/}:"
@@ -152,4 +158,22 @@ patch_spec_initramfs() {
         }" "$spec"
     grep -qF "$line" "$spec" || die "could not add the initramfs to the file list in $spec"
     log "kernel.spec: the package owns its initramfs"
+}
+
+# patch_spec_microcode <kernel.spec>
+# dracut leaves the CPU microcode out of the initramfs if the kernel's config file
+# has neither CONFIG_MICROCODE_INTEL nor CONFIG_MICROCODE_AMD, even with
+# --early-microcode. Since Linux 6.6 both are part of CONFIG_MICROCODE. Red Hat
+# fixed the check in later versions, too late for CentOS Linux 8. So add the old
+# names to the installed config file; the kernel itself is built without them.
+patch_spec_microcode() {
+    local spec=$1
+    local copy='cp .config %{buildroot}/lib/modules/%{KERNELRELEASE}/config'
+    # The next line of the spec may be anything, so one command of its own.
+    # shellcheck disable=SC2016 # spec text
+    local add='if grep -qx CONFIG_MICROCODE=y .config; then printf "%%s\\n" "" "# Part of CONFIG_MICROCODE since Linux 6.6, for old versions of dracut:" CONFIG_MICROCODE_INTEL=y CONFIG_MICROCODE_AMD=y >> %{buildroot}/lib/modules/%{KERNELRELEASE}/config; fi'
+    [ "$(grep -cxF "$copy" "$spec")" = 1 ] || die "could not find the config file in $spec"
+    sed -i "\\|^${copy//./\\.}\$|r /dev/stdin" "$spec" <<<"$add"
+    grep -A1 -xF "$copy" "$spec" | grep -qxF "$add" || die "could not patch the config file in $spec"
+    log "kernel.spec: config file names the microcode options for old dracut"
 }

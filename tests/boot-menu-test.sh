@@ -3,7 +3,8 @@
 # Copyright (c) 2026 Philipp Lopaur
 # Install a kernel package in a distribution's cloud image and let its own boot
 # loader choose: does the new kernel boot by default, and the distribution's
-# again once the package is removed?
+# again once the package is removed? And does its initramfs have the CPU
+# microcode, if the distribution's kernel gets it there?
 #
 # Usage: tests/boot-menu-test.sh <cloud-image.qcow2> <kernel6.12-*.rpm>
 #
@@ -29,6 +30,8 @@ show() {
     say "$1: default $(grubby --default-kernel)"
     grubby --info=ALL | grep -E '^(index|kernel|title)=' | sed 's/^/    /'
 }
+# The microcode file at the start of an initramfs.
+microcode() { lsinitrd "$1" 2>/dev/null | grep -oE 'kernel/x86/microcode/[A-Za-z]+\.bin' | head -n1; }
 mkdir -p $dir
 case $(cat $dir/step 2>/dev/null) in
     "")
@@ -43,6 +46,13 @@ case $(cat $dir/step 2>/dev/null) in
         say "installing $(cat $dir/package)"
         rpm -i /mnt/seed/kernel.rpm || end "FAILED: the package does not install"
         ls /boot/initramfs-"$(cat $dir/kver)".img || end "FAILED: no initramfs"
+        # Compare with a new initramfs for the distribution's kernel, built the same way.
+        dracut -f /var/tmp/distro.img "$(uname -r)"
+        distro_mc=$(microcode /var/tmp/distro.img)
+        new_mc=$(microcode /boot/initramfs-"$(cat $dir/kver)".img)
+        say "microcode for $(sed -n 's/^vendor_id.*: //p' /proc/cpuinfo | head -n1) in the initramfs:" \
+            "distribution's kernel ${distro_mc:-none}, new kernel ${new_mc:-none}"
+        [ -n "$new_mc" ] || [ -z "$distro_mc" ] || end "FAILED: no microcode in the new kernel's initramfs"
         show "installed"
         echo installed > $dir/step ;;
     installed)

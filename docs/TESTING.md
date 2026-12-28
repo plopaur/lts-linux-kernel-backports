@@ -149,6 +149,9 @@ builds; run it by hand (needs KVM, takes a few minutes). The images are at
 <https://cloud.centos.org/centos/>. Revision 3 of 6.12.123 passed on CentOS 7,
 Stream 8 and Stream 9 (BIOS boot).
 
+It also fails if the new kernel's initramfs has no CPU microcode although one
+built for the distribution's kernel has it.
+
 ## Release notes test
 
 The release notes are only written when a release is published. So that a
