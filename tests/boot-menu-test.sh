@@ -30,8 +30,8 @@ show() {
     say "$1: default $(grubby --default-kernel)"
     grubby --info=ALL | grep -E '^(index|kernel|title)=' | sed 's/^/    /'
 }
-# The microcode file at the start of an initramfs.
-microcode() { lsinitrd "$1" 2>/dev/null | grep -oE 'kernel/x86/microcode/[A-Za-z]+\.bin' | head -n1; }
+# The microcode files at the start of an initramfs.
+microcode() { lsinitrd "$1" 2>/dev/null | grep -oE 'kernel/x86/microcode/[A-Za-z]+\.bin' | sort -u; }
 mkdir -p $dir
 case $(cat $dir/step 2>/dev/null) in
     "")
@@ -50,9 +50,11 @@ case $(cat $dir/step 2>/dev/null) in
         dracut -f /var/tmp/distro.img "$(uname -r)"
         distro_mc=$(microcode /var/tmp/distro.img)
         new_mc=$(microcode /boot/initramfs-"$(cat $dir/kver)".img)
-        say "microcode for $(sed -n 's/^vendor_id.*: //p' /proc/cpuinfo | head -n1) in the initramfs:" \
-            "distribution's kernel ${distro_mc:-none}, new kernel ${new_mc:-none}"
-        [ -n "$new_mc" ] || [ -z "$distro_mc" ] || end "FAILED: no microcode in the new kernel's initramfs"
+        say "microcode in the initramfs: distribution's kernel" ${distro_mc:-none}
+        say "microcode in the initramfs: new kernel" ${new_mc:-none}
+        for f in $distro_mc; do
+            case $new_mc in *"$f"*) ;; *) end "FAILED: no $f in the new kernel's initramfs" ;; esac
+        done
         show "installed"
         echo installed > $dir/step ;;
     installed)

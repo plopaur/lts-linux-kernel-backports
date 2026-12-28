@@ -144,9 +144,9 @@ esac
 variant=""
 for v in $VARIANT; do
     load_variant "$v"
-    # <version>-<revision><suffix>, also with an extra (extras/<name>.config): -<name>.
+    # <version>-<revision><suffix> (rpm: "." instead of "-" before it), also with an extra (extras/<name>.config): -<name>.
     for x in "" $(list_extras); do
-        [[ ! $kver =~ ^[0-9.]+-[0-9]+"$LOCALVERSION${x:+-$x}"$ ]] || variant=$v
+        [[ ! $kver =~ ^[0-9.]+-[0-9]+[-.]"${LOCALVERSION#-}${x:+-$x}"$ ]] || variant=$v
     done
 done
 [ -n "$variant" ] || die "$(basename "$pkg") ($kver) is not from a variant of $distro ($VARIANT)"

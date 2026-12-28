@@ -8,7 +8,7 @@ build_deb() {
     local src=$1 ver=$2 lv=$3 jobs=$4 out=$5 rev=$6
     local parent f kver
     parent=$(dirname "$src")
-    kver=$(kernel_release "$ver" "$rev" "$lv")
+    kver=$(kernel_release "$ver" "$rev" "$lv" deb)
     log "building .deb packages for $kver with $jobs jobs"
     patch_builddeb "$src"
     # gzip-compressed members: old dpkg (wheezy 1.16, trusty 1.17) can't read zstd.
@@ -47,7 +47,7 @@ build_deb() {
 # as automatically installed, and "apt-get autoremove" would keep them all.
 build_meta_debs() {
     local ver=$1 lv=$2 out=$3 rev=$4 kver kind name real arch tmp
-    kver=$(kernel_release "$ver" "$rev" "$lv")
+    kver=$(kernel_release "$ver" "$rev" "$lv" deb)
     for kind in image headers; do
         real=$(find "$out" -name "linux-$kind-${kver}_$ver-${rev}_*.deb")
         [ -f "$real" ] || die "no linux-$kind package for its metapackage"

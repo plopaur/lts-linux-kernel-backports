@@ -75,6 +75,7 @@ jq -r '.include | sort_by(.variant as $v | ["deb", "ubuntu", "ubuntu-legacy", "d
 while IFS=$'\t' read -r variant fmt suffix distros title; do
   kver=$VERSION-$rev$suffix   # uname -r
   rpm=kernel${VERSION%.*}$suffix
+  [ "$fmt" != rpm ] || kver=$VERSION-$rev.${suffix#-}   # see kernel_release in lib/common.sh
   # files: the kernel, then the headers (optional, linked below the commands)
   case $fmt in
     deb) files=("$dist"/linux-image-${kver}_*.deb "$dist"/linux-headers-${kver}_*.deb)

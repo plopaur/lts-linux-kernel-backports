@@ -156,12 +156,12 @@ scp kernel6.12-plopaur-lts-el-$v-$r.x86_64.rpm old-host:
 df -h /boot                      # less than 100 MB free: first remove an old kernel, see below
 v=6.12.123 r=3
 sudo rpm -ivh kernel6.12-plopaur-lts-el-$v-$r.x86_64.rpm
-sudo grubby --default-kernel     # /boot/vmlinuz-6.12.123-3-plopaur-lts-el
+sudo grubby --default-kernel     # /boot/vmlinuz-6.12.123-3.plopaur-lts-el
 # reboot only if the initrd exists; if not, /boot was full, see below
-ls -lh /boot/initramfs-$v-$r-plopaur-lts-el.img && sudo reboot
+ls -lh /boot/initramfs-$v-$r.plopaur-lts-el.img && sudo reboot
 
 # after the reboot
-uname -r                         # 6.12.123-3-plopaur-lts-el
+uname -r                         # 6.12.123-3.plopaur-lts-el
 ```
 
 ### Space in /boot
@@ -314,7 +314,7 @@ gets the same packages, built from `configs/<variant>.config`:
 | `ubuntu`      | Ubuntu 22.04, 24.04                     | Ubuntu 24.04 6.8          | `<version>-<revision>-plopaur-lts-ubuntu`      | .deb, amd64  | AppArmor    |
 | `ubuntu-legacy` | Ubuntu 14.04-20.04                    | Ubuntu 24.04 6.8, defaults of 20.04 | `<version>-<revision>-plopaur-lts-ubuntu-legacy` | .deb, amd64 | AppArmor |
 | `deb-686-pae` | Debian 7-12, Ubuntu 14.04-18.04         | Debian 12 6.1 (686-pae)   | `<version>-<revision>-plopaur-lts-deb-686-pae` | .deb, i386   | AppArmor    |
-| `el`          | CentOS 7, 8 / Stream 8, Stream 9        | CentOS Stream 9 5.14      | `<version>-<revision>-plopaur-lts-el`          | .rpm, x86_64 | SELinux     |
+| `el`          | CentOS 7, 8 / Stream 8, Stream 9        | CentOS Stream 9 5.14      | `<version>-<revision>.plopaur-lts-el`          | .rpm, x86_64 | SELinux     |
 
 Each variant is meant as a drop-in replacement for the distributions' own
 kernels, so its config is the distribution's own config of the newest kernel
@@ -363,7 +363,7 @@ kernel comes from and it can never be mistaken for a distribution kernel:
 Debian:         Linux host 6.12.123-3-plopaur-lts-deb #3 SMP PREEMPT_DYNAMIC ... x86_64 GNU/Linux
 Ubuntu:         Linux host 6.12.123-3-plopaur-lts-ubuntu #3 SMP PREEMPT_DYNAMIC ... x86_64 GNU/Linux
 32-bit:         Linux host 6.12.123-3-plopaur-lts-deb-686-pae #3 SMP PREEMPT_DYNAMIC ... i686 GNU/Linux
-RHEL family:    Linux host 6.12.123-3-plopaur-lts-el #3 SMP PREEMPT_DYNAMIC ... x86_64 x86_64 x86_64 GNU/Linux
+RHEL family:    Linux host 6.12.123-3.plopaur-lts-el #3 SMP PREEMPT_DYNAMIC ... x86_64 x86_64 x86_64 GNU/Linux
 ```
 
 The number after the version is the revision of the release. Packages:

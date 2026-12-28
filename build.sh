@@ -158,7 +158,7 @@ fetch_kernel "$VERSION" "$VERIFY"
 for v in "${VARIANTS[@]}"; do
     load_variant "$v"
     fmt=${FORMAT:-$PKG} lv=$LOCALVERSION cfg=$CONFIG
-    log "=== $v: linux $(kernel_release "$VERSION" "$REVISION" "$lv") ($fmt, $KARCH) for ${VARIANT_DISTROS[$v]} ==="
+    log "=== $v: linux $(kernel_release "$VERSION" "$REVISION" "$lv" "$fmt") ($fmt, $KARCH) for ${VARIANT_DISTROS[$v]} ==="
     # Every make call below (also those inside dpkg-buildpackage and rpmbuild)
     # builds for this architecture with this compiler.
     export ARCH=$KARCH CROSS_COMPILE

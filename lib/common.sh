@@ -70,8 +70,16 @@ load_variant() {
 # Names. The revision is part of the kernel release (uname -r), so that every
 # revision is a kernel of its own and can be installed next to the others, e.g.
 # 6.12.123-3-plopaur-lts-deb. <suffix> is the variant's LOCALVERSION.
-# kernel_release <version> <revision> <suffix>
-kernel_release() { printf '%s-%s%s\n' "$1" "$2" "$3"; }
+# For rpm 6.12.123-3.plopaur-lts-el, with a dot like Red Hat's 5.14.0-775.el9: their
+# microcode_ctl wants a number between the first "-" and the next ".", else it
+# keeps the Intel microcode out of the initramfs.
+# kernel_release <version> <revision> <suffix> <deb|rpm>
+kernel_release() {
+    case $4 in
+        rpm) printf '%s-%s.%s\n' "$1" "$2" "${3#-}" ;;
+        *)   printf '%s-%s%s\n' "$1" "$2" "$3" ;;
+    esac
+}
 
 # kernel_series <version>: 6.12.123 -> 6.12
 kernel_series() { cut -d. -f1,2 <<<"$1"; }

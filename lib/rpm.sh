@@ -7,7 +7,7 @@
 # build_rpm <srcdir> <version> <suffix> <jobs> <outdir> <revision>
 build_rpm() {
     local src=$1 ver=$2 lv=$3 jobs=$4 out=$5 rev=$6 f scripts files config kver name
-    kver=$(kernel_release "$ver" "$rev" "$lv") name=$(rpm_name "$ver" "$lv")
+    kver=$(kernel_release "$ver" "$rev" "$lv" rpm) name=$(rpm_name "$ver" "$lv")
     command -v rpmbuild >/dev/null || die "rpmbuild not found (sudo apt install rpm)"
     log "building .rpm packages for $kver with $jobs jobs"
     patch_spec_name "$src/scripts/package/kernel.spec" "$name" "$ver"
