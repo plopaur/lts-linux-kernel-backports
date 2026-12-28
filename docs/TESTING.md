@@ -47,7 +47,7 @@ neither step may change a file of the other kernel, and nothing of the old one
 may be left. The boot below then runs on that upgraded system. CI uses the newest
 release with an older kernel version; without one (or if the download fails) the
 kernel is installed alone, with a warning. Not covered: the boot menu (the
-images have no boot loader).
+images have no boot loader), see [Boot menu test](#boot-menu-test).
 
 A package that does not install or fails these checks fails the test; only a
 problem before that (image, mirror) counts as setup problem.
@@ -138,6 +138,16 @@ TEST_RELEASE=7.0 tests/distro-test.sh centos-7 out/el
 
 In CI the results are listed in the run summary, and the console logs are
 uploaded as `distro-boot-logs-*`.
+
+## Boot menu test
+
+`tests/boot-menu-test.sh <cloud-image.qcow2> <kernel6.12-*.rpm>` installs the
+package with `rpm -i` in a CentOS cloud image, which has a boot loader, and
+reboots: the new kernel must be the default. Then it removes the package and
+reboots again: the distribution's kernel must be back. Not part of the CI
+builds; run it by hand (needs KVM, takes a few minutes). The images are at
+<https://cloud.centos.org/centos/>. Revision 3 of 6.12.123 passed on CentOS 7,
+Stream 8 and Stream 9 (BIOS boot).
 
 ## Release notes test
 

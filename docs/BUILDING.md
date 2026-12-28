@@ -243,6 +243,7 @@ downloads/        kernel tarballs and signatures (cache, not in git)
 build/, out/      build trees and finished packages per variant (not in git)
 tests/boot-test.sh  boots a built kernel in QEMU on its baseline CPU (x86-64 or i686+PAE)
 tests/distro-test.sh  boots a built kernel with a distro's real userspace in QEMU
+tests/boot-menu-test.sh  does the boot loader of a CentOS cloud image pick the new kernel (run by hand)
 tests/release-notes-test.sh  tests .github/release-notes.sh with sample file names
 reference/        the distributions' own kernel configs and module lists, compared with 6.12
 tools/trigger-build.sh  starts the release build when kernel.org has a new kernel
