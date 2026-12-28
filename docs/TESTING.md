@@ -146,11 +146,11 @@ package with `rpm -i` in a CentOS cloud image, which has a boot loader, and
 reboots: the new kernel must be the default. Then it removes the package and
 reboots again: the distribution's kernel must be back. Not part of the CI
 builds; run it by hand (needs KVM, takes a few minutes). The images are at
-<https://cloud.centos.org/centos/>. Revision 3 of 6.12.123 passed on CentOS 7,
+<https://cloud.centos.org/centos/>. Revision 3 of 6.12.123 passed on CentOS 7, 8,
 Stream 8 and Stream 9 (BIOS boot).
 
-It also fails if the new kernel's initramfs has no CPU microcode although one
-built for the distribution's kernel has it.
+It also fails if a CPU microcode file (Intel, AMD) that the distribution's
+kernel gets in its initramfs is missing in the new kernel's.
 
 ## Release notes test
 

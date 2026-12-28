@@ -185,37 +185,20 @@ The kernel takes microcode only from the BIOS/UEFI or early from the initrd.
 Loading it on the running system (late loading) is off, as in the current
 distribution kernels; the older ones (e.g. CentOS 7 and 8, Debian 7-10)
 allowed it, so a tool that loads microcode at runtime, such as CentOS 7's
-`microcode.service`, finds no interface and may report an error. After any
-of the steps below, rebuild the initrd and reboot.
+`microcode.service`, finds no interface and may report an error.
 
-- **Physical machines:** a BIOS/UEFI update from the vendor brings current
-  microcode and works for every distribution. For many AMD desktop and laptop
-  CPUs it is the only way: AMD publishes Linux microcode files mostly for
-  server CPUs.
-- **Debian, Ubuntu:** install `intel-microcode` or `amd64-microcode` (Debian:
-  section `non-free`, from Debian 12 `non-free-firmware`); their initramfs hook
-  puts the microcode into the initrd. Supported releases (Debian 12, Ubuntu
-  22.04 and 24.04) get updates of these packages as security updates; Ubuntu
-  14.04-20.04 with Ubuntu Pro (ESM). For the older Debian releases, take the
-  package of the oldest supported release if its dependencies can be met.
-  Then `sudo update-initramfs -u -k all`.
-- **RHEL family:** `microcode_ctl` (Intel) and `linux-firmware` (AMD); dracut
-  adds the microcode to the initrd. In releases up to v6.12.123-2 CentOS 8's
-  dracut left it out ("Disabling early microcode, because kernel does not
-  support it"), even with `--early-microcode`: it looks for two options in the
-  kernel's config file that Linux 6.12 no longer has. Later packages name them.
-  CentOS 7 and 8 get no updates any more.
-  Intel publishes its microcode at
-  [Intel-Linux-Processor-Microcode-Data-Files](https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files):
-  copy its `intel-ucode/` files to `/lib/firmware/intel-ucode/`, then
-  `sudo dracut -f --early-microcode --kver <new kernel version>`.
-- **Virtual machines:** a guest cannot load microcode; it runs with the
-  host's. Update the host (BIOS/UEFI and microcode, or the hypervisor's own
-  patches such as ESXi updates), and make sure the VM's CPU model passes the
-  mitigation features to the guest (KVM/libvirt: `host-passthrough` or
-  `host-model`; VMware: the VM hardware version and EVC mode). New CPU features
-  often only reach a VM after a full power off and on, not after a reboot
-  from inside.
+- **Virtual machines:** update the host; a guest cannot load microcode.
+- **Physical machines:** a BIOS/UEFI update from the vendor is the best way and
+  works for every distribution.
+- **No BIOS/UEFI update to be had:** put the current microcode into the initrd.
+  [CPU microcode on old distributions](MICROCODE.md) has a checklist for each
+  distribution, Intel and AMD, and says where the distribution's own packages
+  are still good enough.
+
+On CentOS, releases up to v6.12.123-2 left the microcode of the distribution's
+packages out of the initramfs: Intel's on all versions, AMD's on CentOS 8
+("Disabling early microcode, because kernel does not support it"). Install a newer
+release to get it.
 
 ## Security defaults
 

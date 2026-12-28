@@ -219,8 +219,9 @@ of date. Check after the first boot:
 grep . /sys/devices/system/cpu/vulnerabilities/*   # look for "Vulnerable", above all "no microcode"
 ```
 
-How to update it on physical machines, per distribution and in VMs:
-[CPU microcode](docs/INSTALLING.md#cpu-microcode).
+No BIOS/UEFI update for the machine? How to put current Intel or AMD microcode
+into the initrd, a checklist for each distribution:
+[CPU microcode on old distributions](docs/MICROCODE.md).
 
 ### Security defaults
 
