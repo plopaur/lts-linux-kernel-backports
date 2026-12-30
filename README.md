@@ -121,7 +121,7 @@ Debian and Ubuntu (64-bit; the 32-bit packages end in `-deb-686-pae_..._i386.deb
 
 ```sh
 # on a recent machine: download and check (version and revision of the release)
-v=6.12.123 r=3 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
+v=6.12.124 r=1 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all \
      "$base/linux-image-$v-$r-plopaur-lts-${s}_$v-${r}_amd64.deb" \
@@ -131,20 +131,20 @@ scp linux-image-$v-$r-plopaur-lts-${s}_$v-${r}_amd64.deb old-host:
 
 # on the old target
 df -h /boot                      # less than 100 MB free: first remove an old kernel, see below
-v=6.12.123 r=3 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
+v=6.12.124 r=1 s=deb      # Ubuntu 22.04, 24.04: s=ubuntu; 14.04-20.04: s=ubuntu-legacy
 sudo dpkg -i linux-image-$v-$r-plopaur-lts-${s}_$v-${r}_amd64.deb
 # reboot only if the initrd exists; if not, /boot was full, see below
 ls -lh /boot/initrd.img-$v-$r-plopaur-lts-$s && sudo reboot
 
 # after the reboot
-uname -r                         # 6.12.123-3-plopaur-lts-deb (or -ubuntu, -ubuntu-legacy)
+uname -r                         # 6.12.124-1-plopaur-lts-deb (or -ubuntu, -ubuntu-legacy)
 ```
 
 CentOS (`el`):
 
 ```sh
 # on a recent machine: download and check
-v=6.12.123 r=3
+v=6.12.124 r=1
 base=https://github.com/plopaur/lts-linux-kernel-backports/releases/download/v$v-$r
 curl -fL --remote-name-all \
      "$base/kernel6.12-plopaur-lts-el-$v-$r.x86_64.rpm" \
@@ -154,14 +154,14 @@ scp kernel6.12-plopaur-lts-el-$v-$r.x86_64.rpm old-host:
 
 # on the old target
 df -h /boot                      # less than 100 MB free: first remove an old kernel, see below
-v=6.12.123 r=3
+v=6.12.124 r=1
 sudo rpm -ivh kernel6.12-plopaur-lts-el-$v-$r.x86_64.rpm
-sudo grubby --default-kernel     # /boot/vmlinuz-6.12.123-3.plopaur-lts-el
+sudo grubby --default-kernel     # /boot/vmlinuz-6.12.124-1.plopaur-lts-el
 # reboot only if the initrd exists; if not, /boot was full, see below
 ls -lh /boot/initramfs-$v-$r.plopaur-lts-el.img && sudo reboot
 
 # after the reboot
-uname -r                         # 6.12.123-3.plopaur-lts-el
+uname -r                         # 6.12.124-1.plopaur-lts-el
 ```
 
 ### Space in /boot
